@@ -8,6 +8,7 @@ next-env.d.ts
 .DS_Store
 .qr-iphone.png
 .eval/
+.claude/
 
 # Kết quả kiểm thử (tạo lại mỗi lần chạy)
 tests/report/
