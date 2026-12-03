@@ -211,6 +211,17 @@ Apple bắt buộc hai cỡ vì app hỗ trợ cả iPad. Ảnh tạo tự độ
 |---|---|---|
 | iPhone 6,9 inch | 1290 × 2796 | `iphone/` |
 | iPad 13 inch | 2064 × 2752 | `ipad/` |
+| Google Play · điện thoại | 1080 × 1920 | `android-phone/` |
+| Google Play · máy tính bảng 7 và 10 inch | 1620 × 2880 | `android-tablet/` |
+
+Google Play chỉ nhận ảnh tỉ lệ 9:16 hoặc 16:9 (điện thoại: 2–8 ảnh, mỗi cạnh 320–3840 px; máy tính bảng: ít nhất 4 ảnh, 1080–7680 px), nên không dùng lại được ảnh iPhone 1290 × 2796. Chỉ chụp hai bộ Android: `STORE_DEVICES=android-phone,android-tablet npm run store:screenshots`.
+
+Đồ hoạ khác của Google Play nằm ở `docs/store/play/`:
+
+| File | Yêu cầu của Play | Tạo bằng |
+|---|---|---|
+| `feature-graphic-1024x500.png` | Ảnh bìa, bắt buộc. 1024 × 500, PNG 24-bit không có kênh alpha | `node scripts/make-play-graphics.mjs` (chạy sau khi đã chụp bộ `android-phone/`) |
+| `icon-512.png` | Biểu tượng. 512 × 512, PNG 32-bit có kênh alpha, tối đa 1024 KB | `python scripts/make_icons.py` |
 
 | # | Màn | Chú thích gợi ý |
 |---|---|---|

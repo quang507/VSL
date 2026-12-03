@@ -1,6 +1,10 @@
 // Chụp ảnh màn hình cho App Store / Google Play từ bản build tĩnh (out/).
 // iPhone 6,9": 1290×2796 (430×932 @3x) · iPad 13": 2064×2752 (1032×1376 @2x).
+// Google Play bắt buộc tỉ lệ 9:16 (ảnh iPhone 1290×2796 dài quá, bị từ chối):
+//   điện thoại 1080×1920 (405×720 @8/3) · máy tính bảng 1620×2880 (810×1440 @2x), dùng chung cho mục 7 inch và 10 inch.
 // Chạy: npm run build && npm run store:screenshots
+//   STORE_DEVICES=android-phone,android-tablet  chỉ chụp các bộ này (mặc định: tất cả)
+//   PW_CHANNEL=chrome                           dùng Chrome cài sẵn khi máy chưa có Chromium của Playwright
 import { chromium } from "@playwright/test";
 import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
@@ -11,9 +15,11 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PORT = 3190;
 const base = `http://localhost:${PORT}`;
 const DEVICES = [
-  { dir: "iphone", viewport: { width: 430, height: 932 }, scale: 3 },
+  { dir: "iphone", viewport: { width: 430, height: 932 }, scale: 3, mobile: true },
   { dir: "ipad", viewport: { width: 1032, height: 1376 }, scale: 2 },
-];
+  { dir: "android-phone", viewport: { width: 405, height: 720 }, scale: 8 / 3, mobile: true },
+  { dir: "android-tablet", viewport: { width: 810, height: 1440 }, scale: 2 },
+].filter((d) => !process.env.STORE_DEVICES || process.env.STORE_DEVICES.split(",").includes(d.dir));
 const SHOTS = [
   ["1-lo-trinh", "/"],
   ["2-xem-mau", "/practice/?word=C%E1%BA%A3m%20%C6%A1n&lesson=chao-hoi"],
@@ -55,11 +61,11 @@ const waitUp = async () => {
 
 try {
   await waitUp();
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
   for (const d of DEVICES) {
     const out = join(root, "docs", "store", "screenshots", d.dir);
     mkdirSync(out, { recursive: true });
-    const ctx = await browser.newContext({ viewport: d.viewport, deviceScaleFactor: d.scale, locale: "vi-VN", isMobile: d.dir === "iphone", hasTouch: true });
+    const ctx = await browser.newContext({ viewport: d.viewport, deviceScaleFactor: d.scale, locale: "vi-VN", isMobile: !!d.mobile, hasTouch: true });
     await ctx.addInitScript(seed);
     const page = await ctx.newPage();
     for (const [name, path] of SHOTS) {

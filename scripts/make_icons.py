@@ -95,6 +95,9 @@ def main():
     # bản 1024 cho App Store Connect / Google Play
     os.makedirs(P("docs", "store"), exist_ok=True)
     M.convert("RGB").save(P("docs", "store", "icon-1024.png"))
+    # Google Play: đúng 512×512, PNG 32-bit CÓ kênh alpha, không bo góc (Play tự bo)
+    os.makedirs(P("docs", "store", "play"), exist_ok=True)
+    M.resize((512, 512), Image.LANCZOS).convert("RGBA").save(P("docs", "store", "play", "icon-512.png"))
     print("Đã tạo", n, "file icon/splash")
 
 
