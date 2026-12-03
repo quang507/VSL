@@ -6,10 +6,13 @@
 // Lưu ý: track.stop() do mình gọi KHÔNG bắn "ended", nên không bị mở lại vòng vòng.
 
 export const CAMERA_CONSTRAINTS: MediaStreamConstraints = {
+  // Chỉ dùng "ideal": camera không đạt được thì trình duyệt chọn mức gần nhất. Đừng thêm min/exact:
+  // camera không đáp ứng nổi thì getUserMedia từ chối hẳn và app báo "Chưa mở được camera"
+  // (kiểm bằng tests/e2e/camera.unit.ts).
   video: {
     facingMode: "user",
-    width: { ideal: 1280, min: 640 },
-    height: { ideal: 720, min: 480 },
+    width: { ideal: 1280 },
+    height: { ideal: 720 },
     aspectRatio: { ideal: 16 / 9 },
   },
   audio: false,
