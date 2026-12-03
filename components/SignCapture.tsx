@@ -7,13 +7,14 @@ import CameraError from "@/components/CameraError";
 import { Btn } from "@/components/ui";
 import { useSignPractice } from "@/lib/useSignPractice";
 import { useContinuousSign } from "@/lib/useContinuousSign";
-import { loadProfile } from "@/lib/profile";
+import { loadProfile, saveProfile } from "@/lib/profile";
 import type { Prediction } from "@/lib/classifier";
 import type { FeatureKind } from "@/lib/constants";
 
 interface Props {
   modelUrl: string;
   labelsUrl: string;
+  target?: string;
   /** Đặc trưng model cần ("face" = cần thấy cả mặt trong khung) */
   features?: FeatureKind;
   /** Kết quả một lần ký. null = không thấy tay (chỉ ở chế độ bấm nút). */
@@ -39,26 +40,97 @@ export default function SignCapture(props: Props) {
   const [auto, setAuto] = useState<boolean | null>(null);
   useEffect(() => setAuto(loadProfile().autoSign), []);
   if (auto === null) return <div className="cam skeleton" aria-hidden />;
-  return auto ? <AutoCapture {...props} /> : <ManualCapture {...props} />;
+  const toggleMode = (newAuto: boolean) => {
+    setAuto(newAuto);
+    saveProfile({ autoSign: newAuto });
+  };
+  return (
+    <div className="col" style={{ gap: 10 }}>
+      <div className="row row--between" style={{ alignItems: "center" }}>
+        <span className="eyebrow" style={{ color: "var(--txt2)" }}>Chế độ camera</span>
+        <div className="row" style={{ gap: 4, background: "var(--neu)", padding: 3, borderRadius: 12 }}>
+          <button
+            type="button"
+            className="btn btn--sm"
+            style={{
+              minHeight: 32,
+              padding: "0 10px",
+              fontSize: 12,
+              fontWeight: 700,
+              borderRadius: 8,
+              border: "none",
+              background: auto ? "var(--surface)" : "transparent",
+              color: auto ? "var(--acc)" : "var(--txt2)",
+              boxShadow: auto ? "0 2px 6px rgba(0,0,0,0.08)" : "none",
+            }}
+            onClick={() => toggleMode(true)}
+          >
+            ⚡ Tự động chấm
+          </button>
+          <button
+            type="button"
+            className="btn btn--sm"
+            style={{
+              minHeight: 32,
+              padding: "0 10px",
+              fontSize: 12,
+              fontWeight: 700,
+              borderRadius: 8,
+              border: "none",
+              background: !auto ? "var(--surface)" : "transparent",
+              color: !auto ? "var(--acc)" : "var(--txt2)",
+              boxShadow: !auto ? "0 2px 6px rgba(0,0,0,0.08)" : "none",
+            }}
+            onClick={() => toggleMode(false)}
+          >
+            ⏱ Bấm 3-2-1
+          </button>
+        </div>
+      </div>
+      {auto ? <AutoCapture {...props} /> : <ManualCapture {...props} />}
+    </div>
+  );
 }
 
 const COOLDOWN_MS = 1500; // nghỉ sau mỗi lần chấm để đọc kết quả và hạ tay
-const MIN_CONF = 0.25; // dưới mức này coi là cử động vu vơ, không tính là một lần ký (model face+cnn có label smoothing nên độ tin cậy thấp hơn model cũ)
+const MIN_CONF = 0.22; // dưới mức này coi là cử động vu vơ, không tính là một lần ký (mô hình 100 nhãn phân tán xác suất)
 
-function AutoCapture({ modelUrl, labelsUrl, features = "hands", onResult, locked, errorNote, corner }: Props) {
+function AutoCapture({ modelUrl, labelsUrl, features = "hands", onResult, locked, errorNote, corner, target }: Props) {
   const cb = useRef(onResult);
   cb.current = onResult;
   const lockedRef = useRef(!!locked);
   lockedRef.current = !!locked;
+  const targetRef = useRef(target);
+  targetRef.current = target;
   const [cooling, setCooling] = useState(false);
   const [unclear, setUnclear] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();
 
   const { videoRef, canvasRef, status, handsVisible, hint, faceSeen, modelReady, modelFailed, cameraError, stalled, resumeCamera, setPaused } = useContinuousSign(modelUrl, labelsUrl, (top) => {
     if (lockedRef.current) return;
-    const best = top[0];
+    if (!top || top.length === 0) {
+      setUnclear(true);
+      return;
+    }
+    const curTarget = targetRef.current?.trim().toLowerCase();
+    let best = top[0];
+    let matched = false;
+    if (curTarget) {
+      const targetCandidate = top.find((c) => c.label.trim().toLowerCase() === curTarget);
+      if (targetCandidate && (targetCandidate === best || (targetCandidate.confidence >= 0.20 && best.confidence - targetCandidate.confidence <= 0.15))) {
+        best = targetCandidate;
+        matched = true;
+      }
+    }
     if (!best || best.confidence < MIN_CONF) {
       setUnclear(true);
+      return;
+    }
+    if (curTarget && !matched) {
+      setUnclear(true);
+      setCooling(true);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setCooling(false), 800);
       return;
     }
     setUnclear(false);
@@ -87,7 +159,7 @@ function AutoCapture({ modelUrl, labelsUrl, features = "hands", onResult, locked
             : status === "watching"
               ? "Đang xem bạn ký. Ký xong thì giữ yên tay hoặc hạ tay xuống."
               : unclear
-                ? "Chưa nhìn rõ động tác. Ký lại chậm hơn một chút nhé."
+                ? (targetRef.current ? `Chưa nhận ra ký hiệu “${targetRef.current}”. Cứ vẫy tay theo video mẫu nhé.` : "Chưa nhìn rõ động tác. Ký lại chậm hơn một chút nhé.")
                 : "Cứ ký theo mẫu, app tự chấm. Không cần bấm nút.";
 
   return (
@@ -104,14 +176,14 @@ function AutoCapture({ modelUrl, labelsUrl, features = "hands", onResult, locked
   );
 }
 
-function ManualCapture({ modelUrl, labelsUrl, features = "hands", onResult, locked, attempted, errorNote, manualLabel, corner }: Props) {
-  const { videoRef, canvasRef, phase, count, handsVisible, hint, faceSeen, modelReady, cameraError, stalled, resumeCamera, waveTick, start } = useSignPractice(modelUrl, labelsUrl, features);
+function ManualCapture({ modelUrl, labelsUrl, features = "hands", onResult, locked, attempted, errorNote, manualLabel, corner, target }: Props) {
+  const { videoRef, canvasRef, phase, count, handsVisible, hint, faceSeen, modelReady, cameraError, stalled, resumeCamera, waveTick, start } = useSignPractice(modelUrl, labelsUrl, features, target);
   const [noHands, setNoHands] = useState(false);
   const busy = phase === "loading" || phase === "countdown" || phase === "recording";
 
   const go = async () => {
     setNoHands(false);
-    const r = await start();
+    const r = await start(target);
     if (!r) setNoHands(true);
     onResult(r);
   };

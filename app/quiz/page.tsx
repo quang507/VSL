@@ -4,7 +4,7 @@ import { asset } from "@/lib/base";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { X, ArrowRight, SkipForward, RotateCcw, CheckCircle2, AlertCircle } from "lucide-react";
-import { CONFIDENCE_THRESHOLD, MODEL_URL, LABELS_URL, WORD_FEATURES } from "@/lib/constants";
+import { wordThreshold, MODEL_URL, LABELS_URL, WORD_FEATURES } from "@/lib/constants";
 import SignCapture from "@/components/SignCapture";
 import LoopVideo from "@/components/LoopVideo";
 import { useAutoAdvance } from "@/lib/useAutoAdvance";
@@ -91,7 +91,7 @@ function QuizInner() {
 
   const onResult = (result: Prediction | null) => {
     setPred(result);
-    const ok = !!(result && result.label === target && result.confidence >= CONFIDENCE_THRESHOLD);
+    const ok = !!(result && result.label === target && result.confidence >= wordThreshold(target));
     if (result) {
       const p = recordAttempt(target, ok);
       const prof = loadProfile();
@@ -123,7 +123,7 @@ function QuizInner() {
   };
 
   const correct = quizMode === "camera"
-    ? !!pred && pred.label === target && pred.confidence >= CONFIDENCE_THRESHOLD
+    ? !!pred && pred.label === target && pred.confidence >= wordThreshold(target)
     : selectedChoice === target;
   const auto = typeof window !== "undefined" ? loadProfile().autoSign : true;
   const adv = useAutoAdvance(auto && graded && correct && !finished, () => next());
@@ -510,7 +510,7 @@ function QuizInner() {
             <h1 className="d4">“{target || "…"}”</h1>
           </div>
 
-          <SignCapture modelUrl={MODEL_URL} labelsUrl={LABELS_URL} features={WORD_FEATURES} onResult={onResult} locked={graded} manualLabel="Ký hiệu" errorNote="Bạn có thể bỏ qua câu này." />
+          <SignCapture modelUrl={MODEL_URL} labelsUrl={LABELS_URL} features={WORD_FEATURES} onResult={onResult} locked={graded} manualLabel="Ký hiệu" errorNote="Bạn có thể bỏ qua câu này." target={target} />
 
           {pred && (
             <section className="card card--row" aria-live="polite" style={{ border: `2.5px solid ${correct ? "var(--grn)" : "var(--red)"}` }}>

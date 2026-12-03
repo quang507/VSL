@@ -11,7 +11,7 @@ export const SEG = {
   WINDOW_MS: 200, // so với vị trí ~0,2 giây trước: đủ dài để nhiễu của bộ dò tay không bị tính là chuyển động
   STILL_SPEED: 0.12, // toạ độ chuẩn hoá (0..1) mỗi giây; dưới mức này coi là đứng yên
   STILL_MS: 500, // đứng yên chừng này thì chốt lần ký
-  MIN_MOVE_MS: 350, // chuyển động ít hơn thế thì coi là cử động vu vơ, không chấm
+  MIN_MOVE_MS: 500, // chuyển động ít hơn 0,5s coi là cử động vu vơ/chỉnh tư thế, không chấm
   // Không thấy tay chừng này thì chốt. Phải dài: bộ dò hay mất dấu tay 0,5–0,9 giây ngay giữa lúc ký
   // (tay lướt nhanh, che mặt), chốt sớm sẽ cắt đôi động tác.
   GONE_MS: 1000,

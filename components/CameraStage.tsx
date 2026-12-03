@@ -58,6 +58,7 @@ export default function CameraStage({
           </Pill>
         </div>
       )}
+      {phase === "recording" && <div className="cam-progress" aria-hidden />}
       {error ? (
         <div className="cam-veil">
           <span className="col" style={{ alignItems: "center", gap: 10 }}>

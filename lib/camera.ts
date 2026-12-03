@@ -6,7 +6,12 @@
 // Lưu ý: track.stop() do mình gọi KHÔNG bắn "ended", nên không bị mở lại vòng vòng.
 
 export const CAMERA_CONSTRAINTS: MediaStreamConstraints = {
-  video: { facingMode: "user", width: 640, height: 480 },
+  video: {
+    facingMode: "user",
+    width: { ideal: 1280, min: 640 },
+    height: { ideal: 720, min: 480 },
+    aspectRatio: { ideal: 16 / 9 },
+  },
   audio: false,
 };
 
@@ -53,6 +58,13 @@ export function openCamera(handlers: {
           return;
         }
         for (const t of s.getVideoTracks()) {
+          try {
+            // Tự động chỉnh zoom nhỏ nhất (0.5x góc rộng) nếu phần cứng hỗ trợ
+            const caps = (t.getCapabilities ? t.getCapabilities() : {}) as { zoom?: { min: number } };
+            if (caps?.zoom) {
+              await t.applyConstraints({ advanced: [{ zoom: caps.zoom.min } as MediaTrackConstraintSet] });
+            }
+          } catch {}
           t.addEventListener("ended", () => {
             if (stream !== s) return;
             stream = null;

@@ -39,7 +39,7 @@ export function computeHint(hands: HandResult[]): Hint {
 }
 
 /** modelUrl/labelsUrl mặc định = model 100 từ đơn; truyền model khác cho "Câu giao tiếp" */
-export function useSignPractice(modelUrl: string = MODEL_URL, labelsUrl: string = LABELS_URL, features: FeatureKind = "hands") {
+export function useSignPractice(modelUrl: string = MODEL_URL, labelsUrl: string = LABELS_URL, features: FeatureKind = "hands", targetWord?: string) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -193,7 +193,8 @@ export function useSignPractice(modelUrl: string = MODEL_URL, labelsUrl: string 
   }, []);
 
   // Đếm ngược -> quay -> dự đoán. Trả về Prediction, hoặc null nếu chưa có model / không thấy tay.
-  const start = useCallback((): Promise<Prediction | null> => {
+  const start = useCallback((overrideTarget?: string): Promise<Prediction | null> => {
+    const curTarget = overrideTarget ?? targetWord;
     return new Promise((resolve) => {
       if (countdownTimerRef.current) clearInterval(countdownTimerRef.current);
       if (recordTimeoutRef.current) clearTimeout(recordTimeoutRef.current);
@@ -228,7 +229,21 @@ export function useSignPractice(modelUrl: string = MODEL_URL, labelsUrl: string 
               return;
             }
             try {
-              resolve((await predictTopK(modelUrl, resampleSequence(frames), 1))[0]);
+              const top = await predictTopK(modelUrl, resampleSequence(frames), 3);
+              if (!top || !top.length) {
+                resolve(null);
+                return;
+              }
+              let chosen = top[0];
+              if (curTarget) {
+                const match = top.find((p) => p.label === curTarget);
+                if (match) {
+                  if (match === top[0] || (match.confidence >= 0.20 && (top[0].confidence - match.confidence) <= 0.15)) {
+                    chosen = match;
+                  }
+                }
+              }
+              resolve(chosen);
             } catch {
               resolve(null); // model chưa sẵn sàng
             }
@@ -236,7 +251,7 @@ export function useSignPractice(modelUrl: string = MODEL_URL, labelsUrl: string 
         }
       }, 1000);
     });
-  }, [modelUrl]);
+  }, [modelUrl, targetWord]);
 
   return {
     videoRef,

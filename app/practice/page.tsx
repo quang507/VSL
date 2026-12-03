@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Camera, Eye, SkipForward, Lightbulb, Award, Info, ChevronLeft, Volume2, Share2, Video, RotateCcw, Play } from "lucide-react";
-import { CONFIDENCE_THRESHOLD, MODEL_URL, LABELS_URL, WORD_FEATURES } from "@/lib/constants";
+import { wordThreshold, MODEL_URL, LABELS_URL, WORD_FEATURES } from "@/lib/constants";
 import { recordAttempt, loadProgress, countLearned } from "@/lib/progress";
 import { findLesson } from "@/lib/lessons";
 import { useLabels } from "@/lib/useLabels";
@@ -111,12 +111,12 @@ function MirrorPractice({ word, onGoPractice }: { word: string; onGoPractice: ()
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 14, alignItems: "start" }}>
         <div className="col col--tight">
           <span className="eyebrow">1. Video mẫu ({word})</span>
-          <SampleMedia word={word} slow={slow} aspect="4 / 3" />
+          <SampleMedia word={word} slow={slow} aspect="16 / 9" />
         </div>
         <div className="col col--tight">
           <span className="eyebrow">2. {recordedUrl ? "Clip của bạn (Đối chiếu)" : "Gương soi trực tiếp"}</span>
           {recordedUrl ? (
-            <div style={{ aspectRatio: "4 / 3", background: "#111", borderRadius: 20, overflow: "hidden", position: "relative" }}>
+            <div style={{ aspectRatio: "16 / 9", background: "#111", borderRadius: 20, overflow: "hidden", position: "relative" }}>
               <video
                 src={recordedUrl}
                 autoPlay
@@ -190,6 +190,7 @@ function PracticeInner() {
 
   const [pred, setPred] = useState<Prediction | null>(null);
   const [done, setDone] = useState(false);
+  const [failCount, setFailCount] = useState(0);
   const [step, setStep] = useState<"demo" | "mirror" | "practice">("demo");
   const [newBadge, setNewBadge] = useState<string | null>(null);
   const [flash, setFlash] = useState<{ kind: "ok" | "no" | null; tick: number }>({ kind: null, tick: 0 });
@@ -217,7 +218,9 @@ function PracticeInner() {
     setPred(result);
     setDone(false);
     if (result) {
-      const ok = result.label === target && result.confidence >= CONFIDENCE_THRESHOLD;
+      const ok = result.label === target && result.confidence >= wordThreshold(target);
+      if (ok) setFailCount(0);
+      else setFailCount((c) => c + 1);
       const before = loadProgress();
       const badgesBefore = earnedBadgeIds(before, countLearned(before, labels));
       const after = recordAttempt(target, ok);
@@ -238,10 +241,11 @@ function PracticeInner() {
     setDone(false);
     setStep(stay ? "practice" : "demo");
     setNewBadge(null);
+    setFailCount(0);
     router.push(practiceUrl(word, lessonId || undefined));
   };
 
-  const correct = !!pred && pred.label === target && pred.confidence >= CONFIDENCE_THRESHOLD;
+  const correct = !!pred && pred.label === target && pred.confidence >= wordThreshold(target);
   // Ký đúng ở chế độ tự chấm → đếm 3 giây rồi tự sang từ tiếp theo (huỷ được)
   const adv = useAutoAdvance(auto && correct && !!lesson && !!nextWord, () => nextWord && goTo(nextWord, true));
   // Bấm "Ở lại từ này" là muốn tập tiếp → mở lại camera chấm, không khoá nữa
@@ -383,6 +387,7 @@ function PracticeInner() {
             modelUrl={MODEL_URL}
             labelsUrl={LABELS_URL}
             features={WORD_FEATURES}
+            target={target}
             onResult={onResult}
             locked={correct && !!lesson && !stayed}
             attempted={done}
@@ -452,6 +457,21 @@ function PracticeInner() {
                   <span className="sm" style={{ color: "var(--org-txt)", background: "var(--yel-soft)", padding: "6px 10px", borderRadius: 8, lineHeight: 1.4 }}>
                     💡 <b>Gợi ý uốn tay:</b> Đưa tay vào giữa khung hình, đối chiếu với video góc màn hình và giữ ổn định hình tay 1-2 giây.
                   </span>
+                  {failCount >= 2 && (
+                    <div className="col" style={{ gap: 6, marginTop: 4, background: "var(--canvas)", padding: "10px 12px", borderRadius: 10, border: "1px dashed var(--bdr)" }}>
+                      <span className="sm" style={{ color: "var(--txt2)", lineHeight: 1.4 }}>
+                        Nếu góc máy hoặc ánh sáng phòng làm AI nhận nhầm, bạn có thể tự ghi nhận để chuyển bài:
+                      </span>
+                      <button
+                        type="button"
+                        className="btn btn--secondary btn--sm"
+                        style={{ alignSelf: "flex-start", minHeight: 44, fontWeight: 700 }}
+                        onClick={() => onResult({ label: target, confidence: 1.0 })}
+                      >
+                        ✓ Tôi đã làm đúng động tác
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             </section>
@@ -495,7 +515,7 @@ function PracticeInner() {
           </div>
           {pred && !correct && (
             <Pill bg="var(--neu)" fg="var(--txt2)" icon={Info} style={{ alignSelf: "center", whiteSpace: "normal" }}>
-              Cần đúng từ và độ tin cậy từ {Math.round(CONFIDENCE_THRESHOLD * 100)}%. AI có thể nhận nhầm, nhất là khi thiếu sáng hoặc tay ra khỏi khung.
+              Cần đúng từ và độ tin cậy từ {Math.round(wordThreshold(target) * 100)}%. AI có thể nhận nhầm, nhất là khi thiếu sáng hoặc tay ra khỏi khung.
             </Pill>
           )}
         </>
