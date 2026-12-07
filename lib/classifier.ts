@@ -1,7 +1,8 @@
 // Load model TF.js + dự đoán nhãn từ chuỗi landmark.
 // Hỗ trợ nhiều model (từ đơn, câu giao tiếp…) — mỗi model nạp 1 lần rồi dùng lại.
 import * as tf from "@tensorflow/tfjs";
-import { MODEL_URL, LABELS_URL, SEQ_LEN } from "./constants";
+import { MODEL_URL, LABELS_URL, SEQ_LEN, MODEL_PARTNERS } from "./constants";
+import { averageProbs } from "./ensemble";
 
 export interface Prediction {
   label: string;
@@ -9,7 +10,8 @@ export interface Prediction {
 }
 
 interface Loaded {
-  model: tf.LayersModel;
+  /** Model chính đứng đầu, sau là các model đi kèm (MODEL_PARTNERS) */
+  models: tf.LayersModel[];
   labels: string[];
 }
 
@@ -20,21 +22,24 @@ export async function loadModel(modelUrl: string, labelsUrl: string): Promise<Lo
   let p = cache.get(modelUrl);
   if (!p) {
     p = (async () => {
-      const [m, res] = await Promise.all([tf.loadLayersModel(modelUrl), fetch(labelsUrl)]);
+      const [main, res] = await Promise.all([tf.loadLayersModel(modelUrl), fetch(labelsUrl)]);
       const labels: string[] = await res.json();
+      // Model đi kèm tải lỗi (mạng yếu) thì vẫn chạy bằng model chính
+      const partners = await Promise.all((MODEL_PARTNERS[modelUrl] ?? []).map((u) => tf.loadLayersModel(u).catch(() => null)));
+      const models = [main, ...partners.filter((m): m is tf.LayersModel => m !== null)];
       // Khởi động: lần predict đầu trên WebGL mất vài giây (biên dịch shader).
       // Chạy trước 1 lần với input rỗng để lúc người dùng ký xong có kết quả ngay.
-      const nfeat = Number(m.inputs[0].shape[2]);
+      const nfeat = Number(main.inputs[0].shape[2]);
       const zero = tf.zeros([1, SEQ_LEN, nfeat]);
-      let warm: tf.Tensor | null = null;
       try {
-        warm = m.predict(zero) as tf.Tensor;
-        await warm.data();
+        for (const m of models) {
+          const warm = m.predict(zero) as tf.Tensor;
+          await warm.data().finally(() => warm.dispose());
+        }
       } finally {
         zero.dispose();
-        warm?.dispose();
       }
-      const l = { model: m, labels };
+      const l = { models, labels };
       ready.set(modelUrl, l);
       return l;
     })();
@@ -48,20 +53,20 @@ export async function loadModel(modelUrl: string, labelsUrl: string): Promise<Lo
 export async function predictTopK(modelUrl: string, sequence: Float32Array, k = 3): Promise<Prediction[]> {
   const l = ready.get(modelUrl);
   if (!l) throw new Error("Model chưa load");
-  const nfeat = Number(l.model.inputs[0].shape[2]);
+  const nfeat = Number(l.models[0].inputs[0].shape[2]);
   if (sequence.length !== SEQ_LEN * nfeat) throw new Error(`Model cần ${nfeat} số/frame, nhận ${sequence.length / SEQ_LEN}`);
   const input = tf.tensor(sequence, [1, SEQ_LEN, nfeat]);
-  let output: tf.Tensor | null = null;
+  const outputs: tf.Tensor[] = [];
   try {
-    output = l.model.predict(input) as tf.Tensor;
-    const probs = (await output.data()) as Float32Array;
-    return Array.from(probs)
+    for (const m of l.models) outputs.push(m.predict(input) as tf.Tensor);
+    const probs = averageProbs(await Promise.all(outputs.map(async (o) => (await o.data()) as Float32Array)));
+    return probs
       .map((c, i) => ({ label: l.labels[i] ?? "?", confidence: c }))
       .sort((a, b) => b.confidence - a.confidence)
       .slice(0, k);
   } finally {
     input.dispose();
-    output?.dispose();
+    outputs.forEach((o) => o.dispose());
   }
 }
 
