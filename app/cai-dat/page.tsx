@@ -214,7 +214,7 @@ export default function Settings() {
 
       <Dialog open={regionOpen} onClose={() => setRegionOpen(false)}>
         <span className="h3">Chọn vùng ký hiệu</span>
-        <span className="bm">Tiến độ và từ đã thuộc vẫn giữ nguyên khi đổi vùng.</span>
+        <span className="bm">Hiện chỉ đổi video trong Từ điển; bài học và chấm bằng camera chưa chia theo vùng. Tiến độ và từ đã thuộc vẫn giữ nguyên.</span>
         <div className="col" style={{ width: "100%" }}>
           {REGIONS.map((r) => {
             const sel = r.id === profile.region;

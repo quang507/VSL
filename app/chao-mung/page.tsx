@@ -158,7 +158,7 @@ export default function Onboarding() {
         <>
           <h1 className="h2">Bạn dùng ký hiệu vùng nào?</h1>
           <p className="bm" style={{ margin: 0 }}>
-            Ký hiệu có thể khác nhau giữa các vùng. Bạn đổi lại được bất cứ lúc nào.
+            Ký hiệu có thể khác nhau giữa các vùng. Hiện lựa chọn này chỉ đổi video trong Từ điển; bài học và chấm bằng camera chưa chia theo vùng. Bạn đổi lại được bất cứ lúc nào.
           </p>
           <div className="col">
             {REGIONS.map((r) => {
