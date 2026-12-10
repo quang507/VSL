@@ -4,7 +4,7 @@ import { asset } from "@/lib/base";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { X, ArrowRight, SkipForward, RotateCcw, CheckCircle2, AlertCircle } from "lucide-react";
-import { wordThreshold, MODEL_URL, LABELS_URL, WORD_FEATURES } from "@/lib/constants";
+import { MODEL_URL, LABELS_URL, WORD_FEATURES } from "@/lib/constants";
 import SignCapture from "@/components/SignCapture";
 import LoopVideo from "@/components/LoopVideo";
 import { useAutoAdvance } from "@/lib/useAutoAdvance";
@@ -13,6 +13,7 @@ import { recordAttempt, loadProgress, dueWords, recordCheckpoint } from "@/lib/p
 import { signal, fireConfetti } from "@/lib/feedback";
 import { loadProfile } from "@/lib/profile";
 import type { Prediction } from "@/lib/classifier";
+import { isCorrect } from "@/lib/verdict";
 import Flash from "@/components/Flash";
 import { Bar, Btn, IconBtn, Pill, Ring, Sticker, Segmented } from "@/components/ui";
 
@@ -91,7 +92,7 @@ function QuizInner() {
 
   const onResult = (result: Prediction | null) => {
     setPred(result);
-    const ok = !!(result && result.label === target && result.confidence >= wordThreshold(target));
+    const ok = isCorrect(result, target);
     if (result) {
       const p = recordAttempt(target, ok);
       const prof = loadProfile();
@@ -123,7 +124,7 @@ function QuizInner() {
   };
 
   const correct = quizMode === "camera"
-    ? !!pred && pred.label === target && pred.confidence >= wordThreshold(target)
+    ? isCorrect(pred, target)
     : selectedChoice === target;
   const auto = typeof window !== "undefined" ? loadProfile().autoSign : true;
   const adv = useAutoAdvance(auto && graded && correct && !finished, () => next());

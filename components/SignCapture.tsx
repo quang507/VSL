@@ -10,6 +10,7 @@ import { useContinuousSign } from "@/lib/useContinuousSign";
 import { loadProfile, saveProfile } from "@/lib/profile";
 import type { Prediction } from "@/lib/classifier";
 import type { FeatureKind } from "@/lib/constants";
+import { pickForTarget } from "@/lib/verdict";
 
 interface Props {
   modelUrl: string;
@@ -113,15 +114,8 @@ function AutoCapture({ modelUrl, labelsUrl, features = "hands", onResult, locked
       return;
     }
     const curTarget = targetRef.current?.trim().toLowerCase();
-    let best = top[0];
-    let matched = false;
-    if (curTarget) {
-      const targetCandidate = top.find((c) => c.label.trim().toLowerCase() === curTarget);
-      if (targetCandidate && (targetCandidate === best || (targetCandidate.confidence >= 0.20 && best.confidence - targetCandidate.confidence <= 0.15))) {
-        best = targetCandidate;
-        matched = true;
-      }
-    }
+    const best = pickForTarget(top, curTarget);
+    const matched = !!curTarget && !!best && best.label.trim().toLowerCase() === curTarget;
     if (!best || best.confidence < MIN_CONF) {
       setUnclear(true);
       return;

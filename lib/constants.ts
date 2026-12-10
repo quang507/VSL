@@ -45,6 +45,18 @@ export const WORD_THRESHOLDS: Record<string, number> = {
 };
 /** Độ tin cậy tối thiểu để coi lần ký từ `word` là đúng (model từ đơn) */
 export const wordThreshold = (word: string): number => WORD_THRESHOLDS[word] ?? CONFIDENCE_THRESHOLD;
+// "Đứng đầu rõ ràng" (lib/verdict.ts): chưa tới ngưỡng trên nhưng từ đang tập đứng đầu, điểm ≥ CLEAR_LEAD_MIN và
+// gấp ≥ CLEAR_LEAD_RATIO lần từ đứng thứ hai thì vẫn tính Đúng.
+// Lý do (10/12/2026): người dùng ký "Chào" được "Chào 35%" và bị báo Chưa đúng; chính video mẫu "Chào" cũng chỉ
+// 30–54%, trong khi từ thứ hai 7–14%. Đo trên 180 lần ký của 96 từ (video mẫu phát vào camera giả, khung thấy cả
+// người; scripts/capture-segments.cjs + scripts/calibrate-verdict.cjs): báo Đúng 144 → 150, ký từ khác mà lọt 7 → 8
+// (thêm "Xe máy" bị nhận thành "Đi 38%"). Tỉ lệ 1,5 cứu thêm 6 lần nhưng lọt thêm 1, nên giữ 2.
+// Khung NGỒI SÁT (chỉ thấy từ ngực trở lên, 108 lần ký của 58 từ; 43 từ không ghi được lần nào vì động tác nằm
+// ngoài khung): model chỉ chọn đúng từ 58 lần, báo Đúng 48 → 50, lọt 22 → 27. Ở khung này luật mới gần như không
+// giúp; thứ cần sửa là nhắc người dùng lùi ra (computeHint chỉ xét cỡ bàn tay, ngồi sát vẫn báo "Tốt rồi").
+// Chưa đo được: người ký SAI động tác của chính từ đang tập. 30 lần còn trượt phần lớn là model chọn nhầm từ.
+export const CLEAR_LEAD_MIN = 0.25;
+export const CLEAR_LEAD_RATIO = 2;
 // Model câu giao tiếp vẫn là model cũ (không smoothing) → giữ ngưỡng cũ
 export const PHRASE_CONFIDENCE_THRESHOLD = 0.6;
 
