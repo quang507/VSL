@@ -174,8 +174,8 @@ Khác biệt chính so với hiện tại:
 | 1. Chào mừng còn một màn (chọn vùng), vào thẳng từ đầu tiên; mục tiêu hỏi ở Lộ trình sau 3 từ đã thuộc; bỏ câu hỏi trình độ và tên | Xong |
 | 2. Màn "Trước khi mở camera" ở lần dùng camera đầu tiên, máy chỉ hỏi quyền sau khi bấm "Mở camera" | Xong |
 | 3. Kết quả ba mức: Đúng, Gần đúng (app thấy đúng từ nhưng chưa chắc), Chưa đúng | Xong |
-| 4. Gần đúng có ngay "Tự so với mẫu" và "Tôi đã ký đúng"; app thấy từ khác thì vẫn chờ 2 lần trượt | Xong. Chưa gộp với phần tự so của 3.315 từ trong Từ điển |
-| 5. Bỏ khoá từng từ trong chặng; chặng sau vẫn mở bằng bài vượt chặng | Xong, một phần: chưa mở xem video các chặng chưa vượt |
+| 4. Gần đúng có ngay "Tự so với mẫu" và "Tôi đã ký đúng"; app thấy từ khác thì vẫn chờ 2 lần trượt. 3.315 từ Từ điển dùng chung "Tự so với mẫu" | Xong (11/12) |
+| 5. Bỏ khoá từng từ trong chặng; chặng chưa vượt mở xem trước được, kèm ghi chú | Xong (11/12) |
 
 Người đã biết ký không còn được đánh dấu sẵn từ đã thuộc; họ bấm thẳng vào từ muốn tập, hoặc thi vượt chặng.
 
