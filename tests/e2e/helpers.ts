@@ -6,7 +6,7 @@ export async function seedUser(page: Page, opts: { progress?: boolean; saved?: s
     ({ withProgress, saved }) => {
       if (sessionStorage.getItem("__seeded")) return; // chỉ gieo 1 lần mỗi tab
       sessionStorage.setItem("__seeded", "1");
-      localStorage.setItem("vsl-profile-v1", JSON.stringify({ name: "Minh", region: "hcm", onboarded: true, vibrate: true, flash: true, slowVideo: false }));
+      localStorage.setItem("vsl-profile-v1", JSON.stringify({ name: "Minh", region: "hcm", onboarded: true, vibrate: true, flash: true, slowVideo: false, cameraIntroSeen: true }));
       const now = Date.now();
       const key = (d: number) => {
         const t = new Date(now - d * 864e5);

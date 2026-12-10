@@ -3,22 +3,32 @@ import { seedUser, MAIN_PAGES } from "./helpers";
 
 // Mỗi test = một nhiệm vụ trong kịch bản usability (docs/TEST_PLAN.md mục 6), chạy tự động.
 
-test("N1 · Onboarding: người mới đặt tên, vùng, mục tiêu rồi vào học", async ({ page }) => {
+test("N1 · Onboarding: người mới chọn vùng rồi vào thẳng từ đầu tiên", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/chao-mung/);
   await page.getByRole("button", { name: "Bắt đầu" }).click();
-  await page.getByLabel("Tên hiển thị").fill("Lan");
-  await page.getByRole("button", { name: "Tiếp tục" }).click();
   await page.getByRole("button", { name: /Hà Nội/ }).click();
-  await page.getByRole("button", { name: "Tiếp tục" }).click();
-  await page.getByRole("button", { name: /Mới bắt đầu/ }).click(); // bước khảo sát trình độ (5 bước)
-  await page.getByRole("button", { name: "Tiếp tục" }).click();
-  await page.getByRole("button", { name: /Nghiêm túc/ }).click();
-  await page.getByRole("button", { name: "Tiếp tục" }).click();
-  await page.getByRole("button", { name: "Vào học" }).click();
-  await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByText(/, Lan$/)).toBeVisible();
+  await page.getByRole("button", { name: "Học từ đầu tiên" }).click();
+  await expect(page).toHaveURL(/practice/);
+  await expect(page.getByRole("heading", { level: 1 })).not.toHaveText("—");
+  const profile = await page.evaluate(() => JSON.parse(localStorage.getItem("vsl-profile-v1") || "{}"));
+  expect(profile).toMatchObject({ region: "hn", onboarded: true, goalAsked: false });
+});
+
+test("N1b · Mục tiêu mỗi ngày được hỏi sau 3 từ đã thuộc, chọn xong thì không hỏi nữa", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem("__seeded")) return;
+    sessionStorage.setItem("__seeded", "1");
+    localStorage.setItem("vsl-profile-v1", JSON.stringify({ region: "hcm", onboarded: true, goalAsked: false }));
+    const w = { attempts: 1, correct: 1, box: 1, due: Date.now() + 9e7, last: Date.now() };
+    localStorage.setItem("vsl-progress-v1", JSON.stringify({ words: { Chào: w, "Cảm ơn": w, "Xin lỗi": w }, streak: 1, bestStreak: 1, score: 30, days: {}, dailyGoal: 5, soundOn: true }));
+  });
+  await page.goto("/");
+  await expect(page.getByText(/Mỗi ngày muốn ký đúng bao nhiêu lần/)).toBeVisible();
+  await page.getByRole("button", { name: /10 lần mỗi ngày/ }).click();
   await expect(page.getByText("0 / 10 lần ký đúng")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/Mỗi ngày muốn ký đúng bao nhiêu lần/)).toHaveCount(0);
 });
 
 test("N2 · Học tiếp: từ Lộ trình mở đúng bài đang học", async ({ page }) => {
@@ -29,10 +39,12 @@ test("N2 · Học tiếp: từ Lộ trình mở đúng bài đang học", async 
   await card.getByRole("link", { name: /Học tiếp/ }).click();
   await expect(page).toHaveURL(/practice/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(word);
-  // Bài bị khoá không bấm được (không phải link)
+  // Từ trong chặng không khoá: bấm được từ bất kỳ. Chặng sau vẫn khoá tới khi vượt chặng (không phải link).
   await page.goBack();
-  await expect(page.getByLabel(/chưa mở$/).first()).toBeVisible();
-  expect(await page.getByLabel(/chưa mở$/).first().evaluate((el) => el.tagName)).not.toBe("A");
+  await expect(page.getByLabel(/chưa mở$/)).toHaveCount(0);
+  const lockedStage = page.getByLabel(/chưa mở khóa/).first();
+  await expect(lockedStage).toBeVisible();
+  expect(await lockedStage.evaluate((el) => el.tagName)).not.toBe("A");
 });
 
 test("N3 · Tra từ không dấu, cả hai nguồn", async ({ page }) => {
@@ -100,12 +112,26 @@ test("N7 · Thanh điều hướng đi được 4 tab; nút tìm mở ô tìm", 
 test.describe("camera", () => {
   test.describe.configure({ mode: "serial", timeout: 120_000 });
 
-  test("N8 · Luyện với camera: thấy khung camera và gợi ý đưa tay vào khung", async ({ page, browserName }) => {
+  test("N8 · Lần đầu mở camera thấy màn căn khung hình; bấm Mở camera mới vào camera, lần sau vào thẳng", async ({ page, browserName }) => {
     test.skip(browserName !== "chromium" || test.info().project.name !== "android-chromium", "camera giả chỉ có trên Chromium Android");
     await seedUser(page);
+    await page.addInitScript(() => {
+      const p = JSON.parse(localStorage.getItem("vsl-profile-v1") || "{}");
+      if (!sessionStorage.getItem("__intro")) {
+        sessionStorage.setItem("__intro", "1");
+        delete p.cameraIntroSeen;
+        localStorage.setItem("vsl-profile-v1", JSON.stringify(p));
+      }
+    });
     await page.goto("/practice/?word=Ch%C3%A0o&lesson=chao-hoi");
     await page.getByRole("button", { name: /Tập trước camera/ }).click();
-    await expect(page.getByText(/Đưa tay vào khung|Tay sắp ra ngoài/)).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("heading", { name: "Trước khi mở camera" })).toBeVisible();
+    await page.getByRole("button", { name: "Mở camera" }).click();
+    await expect(page.getByText(/Đưa tay vào khung|Tay sắp ra ngoài|Lùi ra/)).toBeVisible({ timeout: 20_000 });
+    await page.reload();
+    await page.getByRole("button", { name: /Tập trước camera/ }).click();
+    await expect(page.getByRole("heading", { name: "Trước khi mở camera" })).toHaveCount(0);
+    await expect(page.getByText(/Đưa tay vào khung|Tay sắp ra ngoài|Lùi ra/)).toBeVisible({ timeout: 20_000 });
   });
 
   test("N9 · Không cần mạng ngoài: chặn mọi máy chủ khác, vẫn học và luyện camera được", async ({ page }) => {
@@ -123,7 +149,7 @@ test.describe("camera", () => {
     await expect(page.locator(".media video")).toHaveJSProperty("readyState", 4);
     await page.getByRole("button", { name: /Tập trước camera/ }).click();
     // Bộ nhận diện tay và model đều nằm trong app
-    await expect(page.getByText(/Đưa tay vào khung|Tay sắp ra ngoài/)).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText(/Đưa tay vào khung|Tay sắp ra ngoài|Lùi ra/)).toBeVisible({ timeout: 20_000 });
     // Chế độ tự chấm: không có nút bấm, app chờ người dùng ký
     await expect(page.getByRole("status").filter({ hasText: "app tự chấm" })).toBeVisible({ timeout: 20_000 });
     await expect(page.getByRole("button", { name: "Bắt đầu ký" })).toHaveCount(0);

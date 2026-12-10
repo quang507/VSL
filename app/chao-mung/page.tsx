@@ -3,64 +3,26 @@
 import { asset } from "@/lib/base";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, MapPin, Check, ShieldCheck, Sparkles, Compass, GraduationCap } from "lucide-react";
-import { Bar, Btn, IconBtn, IconCircle } from "@/components/ui";
-import LoopVideo from "@/components/LoopVideo";
-import { REGIONS, saveProfile, type Region, type ExperienceLevel } from "@/lib/profile";
-import { setDailyGoal, markWordsLearned } from "@/lib/progress";
+import { ChevronLeft, MapPin, Check } from "lucide-react";
+import { Btn, IconBtn, IconCircle } from "@/components/ui";
+import { REGIONS, saveProfile, type Region } from "@/lib/profile";
+import { useLabels } from "@/lib/useLabels";
+import { buildLessons } from "@/lib/lessons";
+import { practiceUrl } from "@/lib/nav";
 
-const GOALS = [
-  { v: 3, t: "Nhẹ nhàng", s: "3 lần ký đúng mỗi ngày" },
-  { v: 5, t: "Đều đặn", s: "5 lần ký đúng mỗi ngày" },
-  { v: 10, t: "Nghiêm túc", s: "10 lần ký đúng mỗi ngày" },
-  { v: 15, t: "Tăng tốc", s: "15 lần ký đúng mỗi ngày" },
-];
-
-const LEVELS: { id: ExperienceLevel; title: string; desc: string; icon: typeof Compass; badge: string }[] = [
-  {
-    id: "beginner",
-    title: "Mới bắt đầu hoàn toàn",
-    desc: "Chưa biết ngôn ngữ ký hiệu. Học từng cử chỉ nền tảng từ Chặng 1.",
-    icon: Compass,
-    badge: "Người mới",
-  },
-  {
-    id: "intermediate",
-    title: "Đã biết cơ bản",
-    desc: "Đã thuộc một số từ và cử chỉ quen thuộc. Mở khóa Chặng 1, bắt đầu ngay từ Chặng 2.",
-    icon: Sparkles,
-    badge: "Vượt cấp",
-  },
-  {
-    id: "advanced",
-    title: "Đã giao tiếp được",
-    desc: "Tự tin ký hiệu trong đời sống. Mở khóa các bài để tự do rèn luyện và kiểm tra tốc độ.",
-    icon: GraduationCap,
-    badge: "Nâng cao",
-  },
-];
-
+// Luồng chào mừng (docs/NGHIEN_CUU_UX.md mục 8): cho người học thấy ký hiệu đầu tiên càng sớm càng tốt.
+// Chỉ hỏi vùng ký hiệu; tên đổi trong Cài đặt, mục tiêu mỗi ngày hỏi ở Lộ trình sau 3 từ đầu tiên,
+// camera được giải thích ngay lúc mở camera lần đầu (màn bài học).
 export default function Onboarding() {
   const router = useRouter();
   const [step, setStep] = useState(0);
-  const [name, setName] = useState("");
   const [region, setRegion] = useState<Region>("hcm");
-  const [level, setLevel] = useState<ExperienceLevel>("beginner");
-  const [goal, setGoal] = useState(5);
-  const total = 5;
+  const { labels } = useLabels();
 
   const finish = () => {
-    saveProfile({ name: name.trim(), region, experienceLevel: level, onboarded: true });
-    setDailyGoal(goal);
-    if (level === "intermediate") {
-      markWordsLearned(["Bệnh nhân", "Bệnh viện", "Bộ y tế", "Cách ly", "Khu cách ly", "Khẩu trang", "Lây bệnh", "Sốt", "Virus", "Phục hồi", "Cứu", "Nôn ói", "Ho", "Xuất viện", "Khai báo"]);
-    } else if (level === "advanced") {
-      markWordsLearned([
-        "Bệnh nhân", "Bệnh viện", "Bộ y tế", "Cách ly", "Khu cách ly", "Khẩu trang", "Lây bệnh", "Sốt", "Virus", "Phục hồi", "Cứu", "Nôn ói", "Ho", "Xuất viện", "Khai báo",
-        "Chào", "Cảm ơn", "Xin lỗi", "Xin phép", "Mời vào", "Đồng ý", "Vâng lời", "Chấp nhận",
-      ]);
-    }
-    router.replace("/");
+    saveProfile({ region, onboarded: true, goalAsked: false });
+    const first = buildLessons(labels)[0];
+    router.replace(first?.words[0] ? practiceUrl(first.words[0], first.id) : "/");
   };
 
   // Figma · Onboarding · "Screen / Welcome" (302:9472). App không có tài khoản → thay khối
@@ -130,189 +92,38 @@ export default function Onboarding() {
   return (
     <main className="app" style={{ gap: 22 }}>
       <div className="topbar" style={{ gap: 14 }}>
-        <IconBtn icon={ChevronLeft} label="Quay lại" onClick={() => setStep(step - 1)} />
-        <Bar pct={(step / total) * 100} h={12} />
-        <span className="bb muted">
-          {step}/{total}
-        </span>
+        <IconBtn icon={ChevronLeft} label="Quay lại" onClick={() => setStep(0)} />
       </div>
-
-      {step === 1 && (
-        <>
-          <h1 className="h2">Bạn tên là gì?</h1>
-          <p className="bm" style={{ margin: 0 }}>
-            Tên hiển thị trong app. Có thể đổi sau trong Cài đặt.
-          </p>
-          <label className="field">
-            <span className="bb">Tên hiển thị</span>
-            <span className="input">
-              <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ví dụ: Minh" autoComplete="given-name" maxLength={30} />
-            </span>
-          </label>
-          <div className="grow" />
-          <Btn onClick={() => setStep(2)}>{name.trim() ? "Tiếp tục" : "Bỏ qua"}</Btn>
-        </>
-      )}
-
-      {step === 2 && (
-        <>
-          <h1 className="h2">Bạn dùng ký hiệu vùng nào?</h1>
-          <p className="bm" style={{ margin: 0 }}>
-            Ký hiệu có thể khác nhau giữa các vùng. Hiện lựa chọn này chỉ đổi video trong Từ điển; bài học và chấm bằng camera chưa chia theo vùng. Bạn đổi lại được bất cứ lúc nào.
-          </p>
-          <div className="col">
-            {REGIONS.map((r) => {
-              const sel = r.id === region;
-              return (
-                <button
-                  key={r.id}
-                  type="button"
-                  onClick={() => setRegion(r.id)}
-                  aria-pressed={sel}
-                  className="card card--row"
-                  style={{ border: sel ? "2.5px solid var(--brand)" : "2.5px solid transparent", background: sel ? "var(--brand-soft)" : "var(--surface)", textAlign: "left" }}
-                >
-                  <IconCircle icon={MapPin} bg={sel ? "var(--surface)" : "var(--neu)"} fg="var(--acc)" square size={48} />
-                  <span className="col col--tight grow">
-                    <span className="bb">{r.name}</span>
-                    <span className="sm">{r.sub}</span>
-                  </span>
-                  <span className="icon-circle" style={{ width: 26, height: 26, background: sel ? "var(--brand)" : "var(--surface)", border: sel ? "none" : "2px solid var(--line)", color: "#fff" }}>
-                    {sel && <Check size={16} aria-hidden />}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          <div className="grow" />
-          <Btn onClick={() => setStep(3)}>Tiếp tục</Btn>
-        </>
-      )}
-
-      {step === 3 && (
-        <>
-          <h1 className="h2">Bạn đã biết gì về ngôn ngữ ký hiệu?</h1>
-          <p className="bm" style={{ margin: 0 }}>
-            Khảo sát nhanh giúp VSLV điều chỉnh điểm xuất phát phù hợp nhất với bạn.
-          </p>
-          <div className="col" style={{ gap: 12 }}>
-            {LEVELS.map((l) => {
-              const sel = l.id === level;
-              const Icon = l.icon;
-              return (
-                <button
-                  key={l.id}
-                  type="button"
-                  onClick={() => setLevel(l.id)}
-                  aria-pressed={sel}
-                  className="card card--row"
-                  style={{
-                    border: sel ? "2.5px solid var(--brand)" : "2.5px solid transparent",
-                    background: sel ? "var(--brand-soft)" : "var(--surface)",
-                    textAlign: "left",
-                    padding: "16px 14px",
-                    gap: 14,
-                  }}
-                >
-                  <IconCircle
-                    icon={Icon}
-                    bg={sel ? "var(--surface)" : "var(--neu)"}
-                    fg={sel ? "var(--brand)" : "var(--txt2)"}
-                    square
-                    size={48}
-                  />
-                  <span className="col col--tight grow">
-                    <span className="row" style={{ gap: 8, alignItems: "center" }}>
-                      <span className="bb">{l.title}</span>
-                      <span
-                        className="pill"
-                        style={{
-                          background: sel ? "var(--brand)" : "var(--line)",
-                          color: sel ? "#fff" : "var(--txt2)",
-                          fontSize: 11,
-                          padding: "2px 8px",
-                        }}
-                      >
-                        {l.badge}
-                      </span>
-                    </span>
-                    <span className="sm">{l.desc}</span>
-                  </span>
-                  <span
-                    className="icon-circle"
-                    style={{
-                      width: 26,
-                      height: 26,
-                      background: sel ? "var(--brand)" : "var(--surface)",
-                      border: sel ? "none" : "2px solid var(--line)",
-                      color: "#fff",
-                      flexShrink: 0,
-                    }}
-                  >
-                    {sel && <Check size={16} aria-hidden />}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          <div className="grow" />
-          <Btn onClick={() => setStep(4)}>Tiếp tục</Btn>
-        </>
-      )}
-
-      {step === 4 && (
-        <>
-          <h1 className="h2">Mỗi ngày bạn muốn luyện bao nhiêu?</h1>
-          <div className="col">
-            {GOALS.map((g) => {
-              const sel = g.v === goal;
-              return (
-                <button
-                  key={g.v}
-                  type="button"
-                  onClick={() => setGoal(g.v)}
-                  aria-pressed={sel}
-                  className="card card--row"
-                  style={{ border: sel ? "2.5px solid var(--grn)" : "2.5px solid transparent", background: sel ? "var(--grn-soft)" : "var(--surface)", textAlign: "left" }}
-                >
-                  <span className="h3" style={{ width: 48, textAlign: "center" }}>
-                    {g.v}
-                  </span>
-                  <span className="col col--tight grow">
-                    <span className="bb">{g.t}</span>
-                    <span className="sm">{g.s}</span>
-                  </span>
-                  {g.v === 5 && (
-                    <span className="pill" style={{ background: "var(--grn)", color: "#fff" }}>
-                      Gợi ý
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-          <div className="grow" />
-          <Btn onClick={() => setStep(5)}>Tiếp tục</Btn>
-        </>
-      )}
-
-      {step === 5 && (
-        <>
-          <LoopVideo word="Cảm ơn" style={{ aspectRatio: "4 / 3", maxWidth: 520, width: "100%", margin: "0 auto" }} />
-          <h1 className="h2">Camera giúp chấm điểm ký hiệu</h1>
-          <div className="tile t-grn" style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
-            <IconCircle icon={ShieldCheck} bg="var(--surface)" fg="var(--grn-txt)" />
-            <span className="bm" style={{ color: "var(--txt)" }}>
-              Video không rời khỏi máy. App chỉ đọc vị trí bàn tay để chấm điểm.
-            </span>
-          </div>
-          <p className="bm" style={{ margin: 0 }}>
-            Khi luyện, trình duyệt sẽ hỏi quyền dùng camera. Bạn vẫn xem được video mẫu nếu chưa cho phép.
-          </p>
-          <div className="grow" />
-          <Btn onClick={finish}>Vào học</Btn>
-        </>
-      )}
+      <h1 className="h2">Bạn dùng ký hiệu vùng nào?</h1>
+      <p className="bm" style={{ margin: 0 }}>
+        Ký hiệu có thể khác nhau giữa các vùng. Hiện lựa chọn này chỉ đổi video trong Từ điển; bài học và chấm bằng camera chưa chia theo vùng. Bạn đổi lại được bất cứ lúc nào.
+      </p>
+      <div className="col">
+        {REGIONS.map((r) => {
+          const sel = r.id === region;
+          return (
+            <button
+              key={r.id}
+              type="button"
+              onClick={() => setRegion(r.id)}
+              aria-pressed={sel}
+              className="card card--row"
+              style={{ border: sel ? "2.5px solid var(--brand)" : "2.5px solid transparent", background: sel ? "var(--brand-soft)" : "var(--surface)", textAlign: "left" }}
+            >
+              <IconCircle icon={MapPin} bg={sel ? "var(--surface)" : "var(--neu)"} fg="var(--acc)" square size={48} />
+              <span className="col col--tight grow">
+                <span className="bb">{r.name}</span>
+                <span className="sm">{r.sub}</span>
+              </span>
+              <span className="icon-circle" style={{ width: 26, height: 26, background: sel ? "var(--brand)" : "var(--surface)", border: sel ? "none" : "2px solid var(--line)", color: "#fff" }}>
+                {sel && <Check size={16} aria-hidden />}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="grow" />
+      <Btn onClick={finish}>Học từ đầu tiên</Btn>
     </main>
   );
 }

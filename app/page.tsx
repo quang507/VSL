@@ -12,10 +12,19 @@ import { buildLessons } from "@/lib/lessons";
 import { useLabels } from "@/lib/useLabels";
 import { useProgress } from "@/lib/useProgress";
 import { useProfile } from "@/lib/profile";
-import { countLearned, dayStreak, isLearned, todayCount, dueWords, isCheckpointPassed, isLessonUnlocked, isChestClaimed, claimChest } from "@/lib/progress";
+import { countLearned, dayStreak, isLearned, todayCount, dueWords, isCheckpointPassed, isLessonUnlocked, isChestClaimed, claimChest, setDailyGoal } from "@/lib/progress";
 import { fireConfetti, signal } from "@/lib/feedback";
 import { lessonUrl, practiceUrl } from "@/lib/nav";
 import { thumbUrl } from "@/lib/theme";
+
+// Hỏi sau 3 từ đầu tiên, không hỏi lúc mới mở app (docs/NGHIEN_CUU_UX.md mục 8)
+const GOALS = [
+  { v: 3, t: "Nhẹ nhàng" },
+  { v: 5, t: "Đều đặn" },
+  { v: 10, t: "Nghiêm túc" },
+  { v: 15, t: "Tăng tốc" },
+];
+const ASK_GOAL_AFTER = 3;
 
 function greeting() {
   const h = new Date().getHours();
@@ -25,7 +34,7 @@ function greeting() {
 /** Figma · Học một bài · "01 Lộ trình" (258:7362) */
 export default function Home() {
   const router = useRouter();
-  const { profile, ready } = useProfile();
+  const { profile, ready, update } = useProfile();
   const { labels, loading } = useLabels();
   const [progress, setProgress] = useProgress();
 
@@ -167,7 +176,32 @@ export default function Home() {
         </Link>
       )}
 
-      {/* Mục tiêu hôm nay */}
+      {/* Mục tiêu hôm nay: người mới chọn mức sau khi đã ký đúng vài từ */}
+      {profile.goalAsked === false && countLearned(progress, labels) >= ASK_GOAL_AFTER ? (
+        <section className="goal" aria-labelledby="goal-ask">
+          <span id="goal-ask" className="bb" style={{ color: "var(--ink)" }}>
+            Bạn đã thuộc {countLearned(progress, labels)} từ. Mỗi ngày muốn ký đúng bao nhiêu lần?
+          </span>
+          <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+            {GOALS.map((g) => (
+              <Btn
+                key={g.v}
+                level={g.v === 5 ? "accent" : "tertiary"}
+                size="md"
+                block={false}
+                onClick={() => {
+                  setProgress(setDailyGoal(g.v));
+                  update({ goalAsked: true });
+                }}
+                ariaLabel={`${g.v} lần mỗi ngày, ${g.t.toLowerCase()}`}
+              >
+                {g.v} · {g.t}
+              </Btn>
+            ))}
+          </div>
+          <span className="sm">Đổi lại được trong Cài đặt.</span>
+        </section>
+      ) : (
       <section className="goal" aria-label="Mục tiêu hôm nay">
         <div className="goal-row">
           <span style={{ color: "var(--ink)" }}>Mục tiêu hôm nay</span>
@@ -177,6 +211,7 @@ export default function Home() {
         </div>
         <Bar pct={(today / goal) * 100} h={8} color="var(--brand)" />
       </section>
+      )}
 
       {/* Chặng hiện tại: Bản đồ lộ trình học Lingvano Node Roadmap */}
       {loading && [0, 1, 2].map((i) => <div key={i} className="skeleton" style={{ height: 74, borderRadius: 20 }} />)}
@@ -223,7 +258,8 @@ export default function Home() {
             {current.words.map((w, i) => {
               const ok = learned(w);
               const isCur = i === curWordIdx && !ok;
-              const locked = !ok && i > curWordIdx;
+              // Không khoá từng từ: người đã biết ký tự chọn từ muốn tập (docs/NGHIEN_CUU_UX.md F7). Chặng vẫn mở bằng bài vượt chặng.
+              const locked = false;
               // Zigzag shift so le kiểu Lingvano: giữa -> lệch trái -> lệch phải
               const offset = i % 3 === 1 ? -42 : i % 3 === 2 ? 42 : 0;
               // Rương báu sau mỗi 4 bài: id ổn định theo chặng để không nhận thưởng lại

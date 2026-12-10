@@ -49,7 +49,7 @@ async function run(word, s) {
   const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, permissions: ["camera"], locale: "vi-VN" });
   const page = await ctx.newPage();
   await page.addInitScript((auto) => {
-    localStorage.setItem("vsl-profile-v1", JSON.stringify({ name: "Thử", region: "hcm", onboarded: true, vibrate: false, flash: false, slowVideo: false, autoSign: auto }));
+    localStorage.setItem("vsl-profile-v1", JSON.stringify({ name: "Thử", region: "hcm", onboarded: true, vibrate: false, flash: false, slowVideo: false, autoSign: auto, cameraIntroSeen: true }));
   }, MODE === "auto");
   await page.goto(`${BASE}/practice/?word=${encodeURIComponent(word)}`);
   await page.getByRole("button", { name: /Tập trước camera/ }).click();

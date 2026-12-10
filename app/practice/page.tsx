@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Camera, Eye, SkipForward, Lightbulb, Award, Info, ChevronLeft, Volume2, Share2, Video, RotateCcw, Play } from "lucide-react";
+import { Camera, Eye, SkipForward, Award, Info, ChevronLeft, Volume2, Share2, Video, RotateCcw, Play, Columns2, ShieldCheck, ScanFace, Sun, CheckCircle2 } from "lucide-react";
 import { wordThreshold, MODEL_URL, LABELS_URL, WORD_FEATURES } from "@/lib/constants";
 import { recordAttempt, loadProgress, countLearned } from "@/lib/progress";
 import { findLesson } from "@/lib/lessons";
@@ -10,8 +10,9 @@ import { useLabels } from "@/lib/useLabels";
 import { practiceUrl, lessonUrl } from "@/lib/nav";
 import { signal, speakVietnamese, fireConfetti } from "@/lib/feedback";
 import { BADGES, earnedBadgeIds } from "@/lib/badges";
-import { loadProfile } from "@/lib/profile";
+import { loadProfile, saveProfile } from "@/lib/profile";
 import type { Prediction } from "@/lib/classifier";
+import { isCorrect } from "@/lib/verdict";
 import SignCapture from "@/components/SignCapture";
 import LoopVideo from "@/components/LoopVideo";
 import CameraStage from "@/components/CameraStage";
@@ -22,7 +23,8 @@ import Flash from "@/components/Flash";
 import SaveBtn from "@/components/SaveBtn";
 import { Bar, Btn, IconBtn, IconCircle, Pill, Ring, Segmented } from "@/components/ui";
 
-function MirrorPractice({ word, onGoPractice }: { word: string; onGoPractice: () => void }) {
+/** Tự so với mẫu: quay mình 3 giây rồi xem cạnh video mẫu. App không chấm ở đây; người học tự quyết là đã giống chưa. */
+function MirrorPractice({ word, onGoPractice, onSelfPass }: { word: string; onGoPractice: () => void; onSelfPass: () => void }) {
   const { videoRef, canvasRef, handsVisible, hint, cameraError, stalled, resumeCamera } = useSignPractice(MODEL_URL, LABELS_URL, WORD_FEATURES);
   const slow = typeof window !== "undefined" ? loadProfile().slowVideo : false;
   const [recordedUrl, setRecordedUrl] = useState<string | null>(null);
@@ -100,21 +102,19 @@ function MirrorPractice({ word, onGoPractice }: { word: string; onGoPractice: ()
   return (
     <div className="col" style={{ gap: 16 }}>
       <div className="tile t-blu" style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-        <span style={{ fontSize: 24 }} aria-hidden>
-          🪞
-        </span>
+        <IconCircle icon={Columns2} bg="var(--surface)" fg="var(--acc)" />
         <span className="bm" style={{ color: "var(--txt)" }}>
-          <strong>Chế độ Soi Gương & Đối chiếu clip (Lingvano):</strong> Vừa xem video mẫu vừa soi gương tay, hoặc tự bấm quay clip 3 giây để đặt cạnh người mẫu so khớp góc khuỷu tay và tư thế.
+          Quay 3 giây rồi xem cạnh video mẫu: dáng tay, chỗ đặt tay, hướng di chuyển. App không chấm ở bước này.
         </span>
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 14, alignItems: "start" }}>
         <div className="col col--tight">
-          <span className="eyebrow">1. Video mẫu ({word})</span>
+          <span className="eyebrow">Video mẫu</span>
           <SampleMedia word={word} slow={slow} aspect="16 / 9" />
         </div>
         <div className="col col--tight">
-          <span className="eyebrow">2. {recordedUrl ? "Clip của bạn (Đối chiếu)" : "Gương soi trực tiếp"}</span>
+          <span className="eyebrow">{recordedUrl ? "Clip của bạn" : "Camera của bạn"}</span>
           {recordedUrl ? (
             <div style={{ aspectRatio: "16 / 9", background: "#111", borderRadius: 20, overflow: "hidden", position: "relative" }}>
               <video
@@ -143,7 +143,7 @@ function MirrorPractice({ word, onGoPractice }: { word: string; onGoPractice: ()
                 }}
                 onClick={cleanupRecordedUrl}
               >
-                <RotateCcw size={16} aria-hidden /> Soi trực tiếp
+                <RotateCcw size={16} aria-hidden /> Quay lại
               </button>
             </div>
           ) : (
@@ -174,11 +174,49 @@ function MirrorPractice({ word, onGoPractice }: { word: string; onGoPractice: ()
             <Video size={20} aria-hidden /> {recording ? "Đang quay 3 giây…" : "Quay 3 giây để đối chiếu"}
           </button>
         )}
-        <Btn icon={Camera} onClick={onGoPractice} style={{ flex: 1 }}>
-          Đã thuộc động tác → Vào thi chấm điểm
-        </Btn>
+        {recordedUrl ? (
+          <Btn level="positive" icon={CheckCircle2} onClick={onSelfPass} style={{ flex: 1 }}>
+            Giống mẫu rồi, tính là đúng
+          </Btn>
+        ) : (
+          <Btn icon={Camera} onClick={onGoPractice} style={{ flex: 1 }}>
+            Ký để app chấm
+          </Btn>
+        )}
       </div>
     </div>
+  );
+}
+
+/** Lần đầu mở camera: vì sao cần, đứng thế nào. Ngồi sát máy thì app chỉ nhận đúng ~54% (thấy cả người: 89%),
+ *  nên căn khung hình trước khi ký lần đầu (docs/NGHIEN_CUU_UX.md F2, F5). Bấm nút thì máy mới hỏi quyền camera. */
+function CameraIntro({ onStart }: { onStart: () => void }) {
+  const tips: [typeof ScanFace, string, string][] = [
+    [ScanFace, "Thấy từ đầu tới bụng", "Đặt máy xa khoảng một sải tay, để cả hai bàn tay lọt vào khung."],
+    [Sun, "Đủ sáng trên mặt và tay", "Đừng ngồi quay lưng ra cửa sổ."],
+    [ShieldCheck, "Video không rời khỏi máy", "App chỉ đọc vị trí bàn tay để chấm, không ghi hình, không gửi đi đâu."],
+  ];
+  return (
+    <section className="card" style={{ gap: 16 }} aria-labelledby="cam-intro">
+      <h2 id="cam-intro" className="h3" style={{ margin: 0 }}>
+        Trước khi mở camera
+      </h2>
+      <ul className="col" style={{ listStyle: "none", margin: 0, padding: 0, gap: 14 }}>
+        {tips.map(([Icon, title, desc]) => (
+          <li key={title} className="row" style={{ gap: 12, alignItems: "flex-start" }}>
+            <IconCircle icon={Icon} size={40} bg="var(--acc-subtle)" fg="var(--acc)" />
+            <span className="col col--tight">
+              <span className="bb">{title}</span>
+              <span className="sm">{desc}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <Btn icon={Camera} onClick={onStart}>
+        Mở camera
+      </Btn>
+      <span className="sm center">Máy sẽ hỏi quyền dùng camera. Chưa muốn cho phép thì vẫn xem được video mẫu.</span>
+    </section>
   );
 }
 
@@ -196,6 +234,11 @@ function PracticeInner() {
   const [flash, setFlash] = useState<{ kind: "ok" | "no" | null; tick: number }>({ kind: null, tick: 0 });
   const slow = typeof window !== "undefined" ? loadProfile().slowVideo : false;
   const auto = typeof window !== "undefined" ? loadProfile().autoSign : true;
+  const [introSeen, setIntroSeen] = useState(() => (typeof window !== "undefined" ? !!loadProfile().cameraIntroSeen : true));
+  const startCamera = () => {
+    saveProfile({ cameraIntroSeen: true });
+    setIntroSeen(true);
+  };
 
   useEffect(() => {
     if (!newBadge) return;
@@ -218,7 +261,7 @@ function PracticeInner() {
     setPred(result);
     setDone(false);
     if (result) {
-      const ok = result.label === target && result.confidence >= wordThreshold(target);
+      const ok = isCorrect(result, target);
       if (ok) setFailCount(0);
       else setFailCount((c) => c + 1);
       const before = loadProgress();
@@ -245,12 +288,20 @@ function PracticeInner() {
     router.push(practiceUrl(word, lessonId || undefined));
   };
 
-  const correct = !!pred && pred.label === target && pred.confidence >= wordThreshold(target);
+  // Người học tự xác nhận đã ký giống mẫu (app chưa chắc, hoặc tự so với mẫu)
+  const selfPass = () => {
+    setStep("practice");
+    onResult({ label: target, confidence: 1 });
+  };
+
+  const correct = isCorrect(pred, target);
   // Ký đúng ở chế độ tự chấm → đếm 3 giây rồi tự sang từ tiếp theo (huỷ được)
   const adv = useAutoAdvance(auto && correct && !!lesson && !!nextWord, () => nextWord && goTo(nextWord, true));
   // Bấm "Ở lại từ này" là muốn tập tiếp → mở lại camera chấm, không khoá nữa
   const stayed = auto && correct && !!lesson && !!nextWord && !adv.counting;
   const confPct = pred ? Math.round(pred.confidence * 100) : 0;
+  // AI đã nhận ra đúng từ đang tập nhưng chưa đủ chắc: không được báo như thể người dùng ký từ khác
+  const nearMiss = !!pred && !correct && pred.label === target;
   const badge = BADGES.find((b) => b.id === newBadge);
 
   const shareWord = async () => {
@@ -308,7 +359,7 @@ function PracticeInner() {
 
       <div className="col col--tight">
         <span className="bm">
-          {step === "demo" ? "Xem mẫu rồi làm theo" : step === "mirror" ? "Soi gương và uốn nắn dáng tay (không chấm điểm)" : "Đến lượt bạn ký (AI tự chấm)"}
+          {step === "demo" ? "Xem mẫu rồi làm theo" : step === "mirror" ? "Tự so với mẫu (không chấm điểm)" : "Đến lượt bạn ký (app tự chấm)"}
         </span>
         <div className="row" style={{ gap: 12, alignItems: "center" }}>
           <h1 className="d4" style={{ margin: 0 }}>{target || "—"}</h1>
@@ -331,56 +382,29 @@ function PracticeInner() {
         value={step}
         onChange={(v) => setStep(v as "demo" | "mirror" | "practice")}
         items={[
-          { v: "demo", label: "1 · Xem mẫu" },
-          { v: "mirror", label: "2 · Soi gương" },
-          { v: "practice", label: "3 · Tập & chấm" },
+          { v: "demo", label: "Xem mẫu" },
+          { v: "mirror", label: "Tự so" },
+          { v: "practice", label: "Ký & chấm" },
         ]}
       />
 
       {step === "demo" ? (
         <>
           <SampleMedia word={target} slow={slow} />
-          <div className="card" style={{ gap: 12, padding: "16px 18px", background: "var(--surface)", boxShadow: "var(--shadow-tile)" }}>
-            <div className="row row--between" style={{ alignItems: "center" }}>
-              <div className="row" style={{ gap: 8, alignItems: "center" }}>
-                <IconCircle icon={Lightbulb} size={36} bg="var(--yel-soft)" fg="var(--yel-txt)" square />
-                <span className="bb">Tập rảnh tay (Hands-free)</span>
-              </div>
-              <span className="badge badge--s badge--acc">Mẹo thông minh</span>
-            </div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-              <div className="col" style={{ gap: 4, background: "var(--canvas)", padding: "10px 12px", borderRadius: 14 }}>
-                <span style={{ fontSize: 22 }}>👋</span>
-                <span className="bb" style={{ fontSize: 13, color: "var(--acc)" }}>Vẫy tay bắt đầu</span>
-                <span className="sm" style={{ fontSize: 12, color: "var(--txt2)", lineHeight: 1.3 }}>
-                  Vẫy bàn tay xoè qua lại trước camera để máy tự đếm nhịp quay.
-                </span>
-              </div>
-              <div className="col" style={{ gap: 4, background: "var(--canvas)", padding: "10px 12px", borderRadius: 14 }}>
-                <span style={{ fontSize: 22 }}>🧍‍♂️</span>
-                <span className="bb" style={{ fontSize: 13, color: "var(--acc)" }}>Lùi 1 mét</span>
-                <span className="sm" style={{ fontSize: 12, color: "var(--txt2)", lineHeight: 1.3 }}>
-                  Đứng đủ xa để camera nhìn thấy từ đầu đến bụng và hai bàn tay.
-                </span>
-              </div>
-            </div>
-          </div>
-          <div className="row" style={{ gap: 10 }}>
-            <Btn icon={Camera} onClick={() => setStep("practice")} style={{ flex: 1 }}>
+          {/* Xếp dọc: hai nút cạnh nhau bị xuống dòng chữ trên điện thoại 390px */}
+          <div className="col" style={{ gap: 10 }}>
+            <Btn icon={Camera} onClick={() => setStep("practice")}>
               Tập trước camera
             </Btn>
-            <button
-              type="button"
-              className="btn btn--secondary btn--lg"
-              onClick={() => setStep("mirror")}
-              style={{ flex: 1, minHeight: 48, fontWeight: 700 }}
-            >
-              🪞 Soi gương 50/50
-            </button>
+            <Btn level="tertiary" size="md" icon={Columns2} onClick={() => setStep("mirror")}>
+              Tự so với mẫu
+            </Btn>
           </div>
         </>
+      ) : !introSeen ? (
+        <CameraIntro onStart={startCamera} />
       ) : step === "mirror" ? (
-        <MirrorPractice word={target} onGoPractice={() => setStep("practice")} />
+        <MirrorPractice word={target} onGoPractice={() => setStep("practice")} onSelfPass={selfPass} />
       ) : (
         <>
           <SignCapture
@@ -402,7 +426,7 @@ function PracticeInner() {
                 width: "100%",
                 padding: "16px 20px",
                 borderRadius: 20,
-                background: correct ? "var(--pos)" : "var(--neg)",
+                background: correct ? "var(--pos)" : nearMiss ? "var(--warn)" : "var(--neg)",
                 color: "#fff",
                 display: "flex",
                 alignItems: "center",
@@ -428,14 +452,14 @@ function PracticeInner() {
                   }}
                   aria-hidden
                 >
-                  {correct ? "✓" : "✗"}
+                  {correct ? "✓" : nearMiss ? "≈" : "✗"}
                 </span>
                 <div className="col col--tight">
                   <span style={{ fontSize: 22, fontWeight: 800, letterSpacing: -0.5 }}>
-                    {correct ? "CHÍNH XÁC! +10 XP" : "CHƯA ĐÚNG"}
+                    {correct ? "CHÍNH XÁC! +10 XP" : nearMiss ? "GẦN ĐÚNG" : "CHƯA ĐÚNG"}
                   </span>
                   <span style={{ fontSize: 14, opacity: 0.9 }}>
-                    {correct ? `Ký chuẩn: ${target}` : `AI nhận thấy: ${pred.label}`}
+                    {correct ? `Ký chuẩn: ${target}` : nearMiss ? `Giống “${target}” nhưng app chưa chắc` : `App nhận thấy: ${pred.label}`}
                   </span>
                 </div>
               </div>
@@ -444,32 +468,31 @@ function PracticeInner() {
           )}
 
           {pred && !correct && (
-            <section className="card card--row" aria-live="polite" style={{ border: `2.5px solid var(--red)` }}>
+            <section className="card card--row" aria-live="polite" style={{ border: `2.5px solid var(${nearMiss ? "--org" : "--red"})` }}>
               <Ring pct={confPct} color="var(--org)" size={76} thick={9}>
                 <span className="bb">{confPct}%</span>
               </Ring>
               <div className="col col--tight grow">
-                <span className="h4">Chưa đúng</span>
+                <span className="h4">{nearMiss ? "Gần đúng rồi" : "Chưa đúng"}</span>
                 <div className="col" style={{ gap: 6, marginTop: 2 }}>
                   <span className="bm" style={{ fontSize: 14 }}>
-                    AI nhận ra: <b style={{ color: "var(--txt)" }}>{pred.label}</b> ({confPct}%)
+                    App nhận ra: <b style={{ color: "var(--txt)" }}>{pred.label}</b> ({confPct}%)
                   </span>
-                  <span className="sm" style={{ color: "var(--org-txt)", background: "var(--yel-soft)", padding: "6px 10px", borderRadius: 8, lineHeight: 1.4 }}>
-                    💡 <b>Gợi ý uốn tay:</b> Đưa tay vào giữa khung hình, đối chiếu với video góc màn hình và giữ ổn định hình tay 1-2 giây.
+                  <span className="sm" style={{ color: "var(--txt2)", lineHeight: 1.4 }}>
+                    {nearMiss
+                      ? "App thấy đúng từ này nhưng chưa chắc. Có thể do khung hình hoặc ánh sáng, không hẳn là bạn ký sai."
+                      : "Xem lại mẫu (có nút phát chậm), chú ý chỗ đặt tay và hướng di chuyển, rồi ký lại."}
                   </span>
-                  {failCount >= 2 && (
-                    <div className="col" style={{ gap: 6, marginTop: 4, background: "var(--canvas)", padding: "10px 12px", borderRadius: 10, border: "1px dashed var(--bdr)" }}>
-                      <span className="sm" style={{ color: "var(--txt2)", lineHeight: 1.4 }}>
-                        Nếu góc máy hoặc ánh sáng phòng làm AI nhận nhầm, bạn có thể tự ghi nhận để chuyển bài:
-                      </span>
-                      <button
-                        type="button"
-                        className="btn btn--secondary btn--sm"
-                        style={{ alignSelf: "flex-start", minHeight: 44, fontWeight: 700 }}
-                        onClick={() => onResult({ label: target, confidence: 1.0 })}
-                      >
-                        ✓ Tôi đã làm đúng động tác
-                      </button>
+                  {/* "Chưa chắc" không phải ngõ cụt: tự so với mẫu hoặc tự ghi nhận ngay lần đầu (docs/NGHIEN_CUU_UX.md F3, F4).
+                      App thấy một từ KHÁC thì mới chờ 2 lần trượt. */}
+                  {(nearMiss || failCount >= 2) && (
+                    <div className="row" style={{ gap: 8, flexWrap: "wrap", marginTop: 4 }}>
+                      <Btn level="tertiary" size="md" block={false} icon={Columns2} onClick={() => setStep("mirror")}>
+                        Tự so với mẫu
+                      </Btn>
+                      <Btn level="tertiary" size="md" block={false} icon={CheckCircle2} onClick={selfPass}>
+                        Tôi đã ký đúng
+                      </Btn>
                     </div>
                   )}
                 </div>
@@ -499,14 +522,6 @@ function PracticeInner() {
             <Btn level="tertiary" size="md" icon={Eye} onClick={() => setStep("demo")}>
               Xem lại mẫu
             </Btn>
-            <button
-              type="button"
-              className="btn btn--tertiary btn--md"
-              onClick={() => setStep("mirror")}
-              style={{ minHeight: 44, fontWeight: 600 }}
-            >
-              🪞 Soi gương 50/50
-            </button>
             {nextWord && !correct && (
               <Btn level="tertiary" size="md" icon={SkipForward} onClick={() => goTo(nextWord)}>
                 Bỏ qua
@@ -515,7 +530,7 @@ function PracticeInner() {
           </div>
           {pred && !correct && (
             <Pill bg="var(--neu)" fg="var(--txt2)" icon={Info} style={{ alignSelf: "center", whiteSpace: "normal" }}>
-              Cần đúng từ và độ tin cậy từ {Math.round(wordThreshold(target) * 100)}%. AI có thể nhận nhầm, nhất là khi thiếu sáng hoặc tay ra khỏi khung.
+              Tính Đúng khi app nhận ra đúng từ với độ tin cậy từ {Math.round(wordThreshold(target) * 100)}%, hoặc từ đó vượt rõ các từ khác. App có thể nhận nhầm, nhất là khi thiếu sáng hoặc tay ra khỏi khung.
             </Pill>
           )}
         </>

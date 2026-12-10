@@ -37,7 +37,7 @@ function seed() {
     return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
   };
   const w = (attempts, correct, box, dueIn, lastAgo) => ({ attempts, correct, box, due: now + dueIn, last: now - lastAgo });
-  localStorage.setItem("vsl-profile-v1", JSON.stringify({ name: "Minh", region: "hn", onboarded: true, vibrate: true, flash: true, slowVideo: false }));
+  localStorage.setItem("vsl-profile-v1", JSON.stringify({ name: "Minh", region: "hn", onboarded: true, vibrate: true, flash: true, slowVideo: false, cameraIntroSeen: true }));
   localStorage.setItem(
     "vsl-progress-v1",
     JSON.stringify({

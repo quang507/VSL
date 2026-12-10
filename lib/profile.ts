@@ -18,7 +18,11 @@ export interface Profile {
   leftHanded: boolean; // thuận tay trái: tự động lật gương toàn bộ video mẫu
   reminder: boolean; // nhắc nhở học hàng ngày
   reminderTime: string; // giờ nhắc học hàng ngày (vd: 20:00)
-  experienceLevel?: ExperienceLevel; // trình độ đầu vào (Lingvano Placement Test)
+  experienceLevel?: ExperienceLevel; // trình độ đầu vào (luồng chào mừng cũ, trước 12/2026; không còn hỏi)
+  /** false = chưa hỏi mục tiêu mỗi ngày (luồng chào mừng mới hỏi sau 3 từ đầu tiên). undefined = người dùng luồng cũ, đã chọn rồi */
+  goalAsked?: boolean;
+  /** Đã xem màn căn khung hình trước lần dùng camera đầu tiên */
+  cameraIntroSeen?: boolean;
 }
 
 export const REGIONS: { id: Region; name: string; sub: string }[] = [
