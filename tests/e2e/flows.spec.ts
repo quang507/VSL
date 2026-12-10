@@ -39,12 +39,12 @@ test("N2 · Học tiếp: từ Lộ trình mở đúng bài đang học", async 
   await card.getByRole("link", { name: /Học tiếp/ }).click();
   await expect(page).toHaveURL(/practice/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(word);
-  // Từ trong chặng không khoá: bấm được từ bất kỳ. Chặng sau vẫn khoá tới khi vượt chặng (không phải link).
+  // Từ trong chặng không khoá. Chặng chưa vượt vẫn mở xem được, có ghi chú là chưa mở trên lộ trình.
   await page.goBack();
   await expect(page.getByLabel(/chưa mở$/)).toHaveCount(0);
-  const lockedStage = page.getByLabel(/chưa mở khóa/).first();
-  await expect(lockedStage).toBeVisible();
-  expect(await lockedStage.evaluate((el) => el.tagName)).not.toBe("A");
+  await page.getByRole("link", { name: /chưa mở khóa trên lộ trình/ }).first().click();
+  await expect(page).toHaveURL(/lesson/);
+  await expect(page.getByRole("note")).toContainText("chưa mở trên lộ trình");
 });
 
 test("N3 · Tra từ không dấu, cả hai nguồn", async ({ page }) => {

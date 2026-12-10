@@ -3,20 +3,22 @@
 import { Suspense, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { CheckCircle2, ChevronRight, PlayCircle } from "lucide-react";
+import { CheckCircle2, ChevronRight, Lock, PlayCircle } from "lucide-react";
 import { Bar, Btn, TopBar } from "@/components/ui";
-import { findLesson } from "@/lib/lessons";
+import { buildLessons } from "@/lib/lessons";
 import { useLabels } from "@/lib/useLabels";
 import { useProgress } from "@/lib/useProgress";
 import { practiceUrl } from "@/lib/nav";
-import { isLearned, countLearned } from "@/lib/progress";
+import { isLearned, countLearned, isLessonUnlocked } from "@/lib/progress";
 import { TONE, lessonIcon } from "@/lib/theme";
 
 function LessonInner() {
   const id = useSearchParams().get("id") ?? "";
   const { labels, loading } = useLabels();
   const [progress] = useProgress();
-  const lesson = useMemo(() => findLesson(labels, id), [labels, id]);
+  const lessons = useMemo(() => buildLessons(labels), [labels]);
+  const idx = lessons.findIndex((l) => l.id === id);
+  const lesson = idx >= 0 ? lessons[idx] : undefined;
 
   if (loading)
     return (
@@ -58,6 +60,13 @@ function LessonInner() {
           </span>
         </div>
       </section>
+
+      {!isLessonUnlocked(progress, lessons, idx) && (
+        <div className="card card--row" role="note">
+          <Lock size={20} color="var(--txt2)" aria-hidden />
+          <span className="bm">Chặng này chưa mở trên lộ trình. Bạn vẫn xem và tập được; vượt chặng {idx} để nó hiện trên bản đồ.</span>
+        </div>
+      )}
 
       <Btn href={practiceUrl(firstTodo, lesson.id)} icon={PlayCircle}>
         {done === 0 ? "Bắt đầu bài học" : done === lesson.words.length ? "Ôn lại cả bài" : "Học tiếp"}

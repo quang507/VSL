@@ -1,8 +1,8 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Camera, Eye, SkipForward, Award, Info, ChevronLeft, Volume2, Share2, Video, RotateCcw, Play, Columns2, ShieldCheck, ScanFace, Sun, CheckCircle2 } from "lucide-react";
+import { Camera, Eye, SkipForward, Award, Info, ChevronLeft, Volume2, Share2, Columns2, CheckCircle2 } from "lucide-react";
 import { wordThreshold, MODEL_URL, LABELS_URL, WORD_FEATURES } from "@/lib/constants";
 import { recordAttempt, loadProgress, countLearned } from "@/lib/progress";
 import { findLesson } from "@/lib/lessons";
@@ -10,215 +10,18 @@ import { useLabels } from "@/lib/useLabels";
 import { practiceUrl, lessonUrl } from "@/lib/nav";
 import { signal, speakVietnamese, fireConfetti } from "@/lib/feedback";
 import { BADGES, earnedBadgeIds } from "@/lib/badges";
-import { loadProfile, saveProfile } from "@/lib/profile";
+import { loadProfile } from "@/lib/profile";
 import type { Prediction } from "@/lib/classifier";
 import { isCorrect } from "@/lib/verdict";
 import SignCapture from "@/components/SignCapture";
+import SelfCompare from "@/components/SelfCompare";
+import CameraIntro, { useCameraIntro } from "@/components/CameraIntro";
 import LoopVideo from "@/components/LoopVideo";
-import CameraStage from "@/components/CameraStage";
-import { useSignPractice } from "@/lib/useSignPractice";
 import { useAutoAdvance } from "@/lib/useAutoAdvance";
 import SampleMedia from "@/components/SampleMedia";
 import Flash from "@/components/Flash";
 import SaveBtn from "@/components/SaveBtn";
 import { Bar, Btn, IconBtn, IconCircle, Pill, Ring, Segmented } from "@/components/ui";
-
-/** Tự so với mẫu: quay mình 3 giây rồi xem cạnh video mẫu. App không chấm ở đây; người học tự quyết là đã giống chưa. */
-function MirrorPractice({ word, onGoPractice, onSelfPass }: { word: string; onGoPractice: () => void; onSelfPass: () => void }) {
-  const { videoRef, canvasRef, handsVisible, hint, cameraError, stalled, resumeCamera } = useSignPractice(MODEL_URL, LABELS_URL, WORD_FEATURES);
-  const slow = typeof window !== "undefined" ? loadProfile().slowVideo : false;
-  const [recordedUrl, setRecordedUrl] = useState<string | null>(null);
-  const recordedUrlRef = useRef<string | null>(null);
-  const [recording, setRecording] = useState(false);
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const chunksRef = useRef<Blob[]>([]);
-  const recordTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const cleanupRecordedUrl = () => {
-    if (recordedUrlRef.current) {
-      URL.revokeObjectURL(recordedUrlRef.current);
-      recordedUrlRef.current = null;
-    }
-    setRecordedUrl(null);
-  };
-
-  useEffect(() => {
-    return () => {
-      if (recordTimeoutRef.current) clearTimeout(recordTimeoutRef.current);
-      const mr = mediaRecorderRef.current;
-      if (mr) {
-        // Tháo handler TRƯỚC khi stop: onstop chạy bất đồng bộ sau khi đã unmount,
-        // sẽ tạo Blob URL không ai revoke và setState trên component đã chết.
-        mr.ondataavailable = null;
-        mr.onstop = null;
-        if (mr.state !== "inactive") mr.stop();
-        mediaRecorderRef.current = null;
-      }
-      chunksRef.current = [];
-      if (recordedUrlRef.current) {
-        URL.revokeObjectURL(recordedUrlRef.current);
-        recordedUrlRef.current = null;
-      }
-    };
-  }, []);
-
-  const startSelfRecord = () => {
-    if (!videoRef.current || !videoRef.current.srcObject) return;
-    const stream = videoRef.current.srcObject as MediaStream;
-    try {
-      chunksRef.current = [];
-      let mimeType = "";
-      if (typeof MediaRecorder !== "undefined") {
-        if (typeof MediaRecorder.isTypeSupported === "function") {
-          if (MediaRecorder.isTypeSupported("video/webm")) mimeType = "video/webm";
-          else if (MediaRecorder.isTypeSupported("video/mp4")) mimeType = "video/mp4";
-        }
-      }
-      const mr = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
-      mediaRecorderRef.current = mr;
-      mr.ondataavailable = (e) => {
-        if (e.data && e.data.size > 0) chunksRef.current.push(e.data);
-      };
-      mr.onstop = () => {
-        cleanupRecordedUrl();
-        const type = mr.mimeType || mimeType || "video/webm";
-        const blob = new Blob(chunksRef.current, { type });
-        const newUrl = URL.createObjectURL(blob);
-        recordedUrlRef.current = newUrl;
-        setRecordedUrl(newUrl);
-        setRecording(false);
-      };
-      mr.start();
-      setRecording(true);
-      if (recordTimeoutRef.current) clearTimeout(recordTimeoutRef.current);
-      recordTimeoutRef.current = setTimeout(() => {
-        if (mr.state === "recording") mr.stop();
-      }, 3000);
-    } catch {
-      setRecording(false);
-    }
-  };
-
-  return (
-    <div className="col" style={{ gap: 16 }}>
-      <div className="tile t-blu" style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-        <IconCircle icon={Columns2} bg="var(--surface)" fg="var(--acc)" />
-        <span className="bm" style={{ color: "var(--txt)" }}>
-          Quay 3 giây rồi xem cạnh video mẫu: dáng tay, chỗ đặt tay, hướng di chuyển. App không chấm ở bước này.
-        </span>
-      </div>
-
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 14, alignItems: "start" }}>
-        <div className="col col--tight">
-          <span className="eyebrow">Video mẫu</span>
-          <SampleMedia word={word} slow={slow} aspect="16 / 9" />
-        </div>
-        <div className="col col--tight">
-          <span className="eyebrow">{recordedUrl ? "Clip của bạn" : "Camera của bạn"}</span>
-          {recordedUrl ? (
-            <div style={{ aspectRatio: "16 / 9", background: "#111", borderRadius: 20, overflow: "hidden", position: "relative" }}>
-              <video
-                src={recordedUrl}
-                autoPlay
-                loop
-                muted
-                playsInline
-                style={{ width: "100%", height: "100%", objectFit: "cover" }}
-              />
-              <button
-                type="button"
-                className="btn btn--secondary"
-                style={{
-                  position: "absolute",
-                  bottom: 10,
-                  right: 10,
-                  minHeight: 44,
-                  minWidth: 44,
-                  padding: "0 14px",
-                  background: "rgba(0,0,0,0.7)",
-                  color: "#fff",
-                  borderColor: "transparent",
-                  fontWeight: 600,
-                  fontSize: 13,
-                }}
-                onClick={cleanupRecordedUrl}
-              >
-                <RotateCcw size={16} aria-hidden /> Quay lại
-              </button>
-            </div>
-          ) : (
-            <CameraStage
-              videoRef={videoRef}
-              canvasRef={canvasRef}
-              phase="ready"
-              count={0}
-              handsVisible={handsVisible}
-              hint={hint}
-              error={!!cameraError}
-              stalled={stalled}
-              onResume={resumeCamera}
-            />
-          )}
-        </div>
-      </div>
-
-      <div className="row" style={{ gap: 10 }}>
-        {!recordedUrl && (
-          <button
-            type="button"
-            className="btn btn--secondary btn--lg"
-            style={{ flex: 1, minHeight: 48, fontWeight: 700, borderColor: recording ? "var(--red)" : undefined, color: recording ? "var(--red-txt)" : undefined }}
-            onClick={startSelfRecord}
-            disabled={recording}
-          >
-            <Video size={20} aria-hidden /> {recording ? "Đang quay 3 giây…" : "Quay 3 giây để đối chiếu"}
-          </button>
-        )}
-        {recordedUrl ? (
-          <Btn level="positive" icon={CheckCircle2} onClick={onSelfPass} style={{ flex: 1 }}>
-            Giống mẫu rồi, tính là đúng
-          </Btn>
-        ) : (
-          <Btn icon={Camera} onClick={onGoPractice} style={{ flex: 1 }}>
-            Ký để app chấm
-          </Btn>
-        )}
-      </div>
-    </div>
-  );
-}
-
-/** Lần đầu mở camera: vì sao cần, đứng thế nào. Ngồi sát máy thì app chỉ nhận đúng ~54% (thấy cả người: 89%),
- *  nên căn khung hình trước khi ký lần đầu (docs/NGHIEN_CUU_UX.md F2, F5). Bấm nút thì máy mới hỏi quyền camera. */
-function CameraIntro({ onStart }: { onStart: () => void }) {
-  const tips: [typeof ScanFace, string, string][] = [
-    [ScanFace, "Thấy từ đầu tới bụng", "Đặt máy xa khoảng một sải tay, để cả hai bàn tay lọt vào khung."],
-    [Sun, "Đủ sáng trên mặt và tay", "Đừng ngồi quay lưng ra cửa sổ."],
-    [ShieldCheck, "Video không rời khỏi máy", "App chỉ đọc vị trí bàn tay để chấm, không ghi hình, không gửi đi đâu."],
-  ];
-  return (
-    <section className="card" style={{ gap: 16 }} aria-labelledby="cam-intro">
-      <h2 id="cam-intro" className="h3" style={{ margin: 0 }}>
-        Trước khi mở camera
-      </h2>
-      <ul className="col" style={{ listStyle: "none", margin: 0, padding: 0, gap: 14 }}>
-        {tips.map(([Icon, title, desc]) => (
-          <li key={title} className="row" style={{ gap: 12, alignItems: "flex-start" }}>
-            <IconCircle icon={Icon} size={40} bg="var(--acc-subtle)" fg="var(--acc)" />
-            <span className="col col--tight">
-              <span className="bb">{title}</span>
-              <span className="sm">{desc}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-      <Btn icon={Camera} onClick={onStart}>
-        Mở camera
-      </Btn>
-      <span className="sm center">Máy sẽ hỏi quyền dùng camera. Chưa muốn cho phép thì vẫn xem được video mẫu.</span>
-    </section>
-  );
-}
 
 function PracticeInner() {
   const params = useSearchParams();
@@ -234,11 +37,7 @@ function PracticeInner() {
   const [flash, setFlash] = useState<{ kind: "ok" | "no" | null; tick: number }>({ kind: null, tick: 0 });
   const slow = typeof window !== "undefined" ? loadProfile().slowVideo : false;
   const auto = typeof window !== "undefined" ? loadProfile().autoSign : true;
-  const [introSeen, setIntroSeen] = useState(() => (typeof window !== "undefined" ? !!loadProfile().cameraIntroSeen : true));
-  const startCamera = () => {
-    saveProfile({ cameraIntroSeen: true });
-    setIntroSeen(true);
-  };
+  const [introSeen, startCamera] = useCameraIntro();
 
   useEffect(() => {
     if (!newBadge) return;
@@ -404,7 +203,7 @@ function PracticeInner() {
       ) : !introSeen ? (
         <CameraIntro onStart={startCamera} />
       ) : step === "mirror" ? (
-        <MirrorPractice word={target} onGoPractice={() => setStep("practice")} onSelfPass={selfPass} />
+        <SelfCompare sample={<SampleMedia word={target} slow={slow} aspect="16 / 9" />} onGoPractice={() => setStep("practice")} onSelfPass={selfPass} />
       ) : (
         <>
           <SignCapture

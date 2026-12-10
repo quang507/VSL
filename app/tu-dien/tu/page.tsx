@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Camera, Gauge, WifiOff, Volume2, Share2 } from "lucide-react";
+import { Camera, Columns2, Gauge, WifiOff, Volume2, Share2 } from "lucide-react";
 import { Btn, TopBar } from "@/components/ui";
 import { useProfile } from "@/lib/profile";
 import { useLabels } from "@/lib/useLabels";
@@ -217,11 +217,11 @@ function WordInner() {
         </Btn>
       ) : (
         <>
-          <Btn href={`/tu-dien/luyen?w=${encodeURIComponent(entry.w)}${si ? `&s=${si}` : ""}`} level="tertiary" icon={Camera}>
-            Tập theo mẫu với camera
+          <Btn href={`/tu-dien/luyen?w=${encodeURIComponent(entry.w)}${si ? `&s=${si}` : ""}`} level="tertiary" icon={Columns2}>
+            Tự so với mẫu
           </Btn>
           <p className="sm" style={{ margin: 0 }}>
-            Từ này chưa chấm điểm được. Camera chỉ làm gương để bạn tự so với video.
+            App chưa chấm được từ này. Bạn quay 3 giây rồi tự so với video mẫu.
           </p>
         </>
       )}

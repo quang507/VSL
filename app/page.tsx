@@ -460,10 +460,10 @@ export default function Home() {
             const d = countLearned(progress, l.words);
             const complete = d === l.words.length;
             const unlocked = isLessonUnlocked(progress, lessons, i);
-            // Chặng chưa mở khóa: phải vượt Checkpoint chặng ngay trước. Hiển thị khóa, không bấm được.
+            // Chặng chưa vượt: vẫn mở xem và tập được (docs/NGHIEN_CUU_UX.md F7); khoá chỉ là thứ tự gợi ý trên bản đồ.
             if (!unlocked) {
               return (
-                <div key={l.id} className="lrow" style={{ opacity: 0.6, cursor: "not-allowed" }} aria-disabled="true" aria-label={`Chặng ${i + 1} · ${l.title} — chưa mở khóa, hãy vượt chặng ${i} trước`}>
+                <Link key={l.id} href={lessonUrl(l.id)} className="lrow" aria-label={`Chặng ${i + 1} · ${l.title}, chưa mở khóa trên lộ trình, vẫn xem được`}>
                   <span className="thumb" style={{ background: "var(--sunk)", color: "var(--txt2)", display: "flex", alignItems: "center", justifyContent: "center" }} aria-hidden>
                     <Lock size={22} />
                   </span>
@@ -472,11 +472,11 @@ export default function Home() {
                       Chặng {i + 1} · {l.title}
                     </span>
                     <span className="t-sub" style={{ color: "var(--txt2)" }}>
-                      Vượt chặng {i} (đạt 80%) để mở khóa
+                      Xem trước được · vượt chặng {i} để mở trên lộ trình
                     </span>
                   </span>
-                  <Lock size={20} color="var(--txt3)" aria-hidden />
-                </div>
+                  <ChevronRight size={20} color="var(--txt3)" aria-hidden />
+                </Link>
               );
             }
             return (
