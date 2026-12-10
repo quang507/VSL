@@ -6,6 +6,8 @@ import { createFaceTracker } from "./faceTracker";
 import type { FeatureKind } from "./constants";
 import { loadModel, predictTopK, type Prediction } from "./classifier";
 import { MODEL_URL, LABELS_URL } from "./constants";
+import { pickForTarget } from "./verdict";
+import { computeHint, type Hint } from "./hint";
 import { buildFrameFeatures, resampleSequence, type HandResult } from "./landmarks";
 import { drawHands } from "./draw";
 import { cameraErrorText, openCamera, STALL_MS, type CameraHandle } from "./camera";
@@ -16,27 +18,8 @@ export type Phase = "loading" | "ready" | "countdown" | "recording" | "result";
 const RECORD_MS = 2500; // thời gian quay mỗi lần ký hiệu
 const MIN_FRAMES = 6; // ít hơn số frame có tay này thì coi như "không thấy tay"
 
-/** Gợi ý tư thế hiển thị trực tiếp trên khung camera */
-export type Hint = "none" | "edge" | "close" | "far" | "ok" | "noface";
-
-export function computeHint(hands: HandResult[]): Hint {
-  if (!hands.length) return "none";
-  let size = 0;
-  let edge = false;
-  for (const h of hands) {
-    let minX = 1, maxX = 0, minY = 1, maxY = 0;
-    for (const p of h.points) {
-      minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
-      minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
-    }
-    if (minX < 0.03 || maxX > 0.97 || minY < 0.03 || maxY > 0.97) edge = true;
-    size = Math.max(size, maxY - minY, maxX - minX);
-  }
-  if (edge) return "edge";
-  if (size > 0.6) return "close";
-  if (size < 0.12) return "far";
-  return "ok";
-}
+// Gợi ý tư thế hiển thị trực tiếp trên khung camera: lib/hint.ts
+export { computeHint, type Hint } from "./hint";
 
 /** modelUrl/labelsUrl mặc định = model 100 từ đơn; truyền model khác cho "Câu giao tiếp" */
 export function useSignPractice(modelUrl: string = MODEL_URL, labelsUrl: string = LABELS_URL, features: FeatureKind = "hands", targetWord?: string) {
@@ -138,7 +121,7 @@ export function useSignPractice(modelUrl: string = MODEL_URL, labelsUrl: string 
               handsCountRef.current = hands.length;
               setHandsVisible(hands.length);
             }
-            const h = computeHint(hands);
+            const h = computeHint(hands, fd ? faces.recent() : null, v.videoHeight / v.videoWidth, hintRef.current);
             if (h !== hintRef.current) {
               hintRef.current = h;
               setHint(h);
@@ -234,16 +217,7 @@ export function useSignPractice(modelUrl: string = MODEL_URL, labelsUrl: string 
                 resolve(null);
                 return;
               }
-              let chosen = top[0];
-              if (curTarget) {
-                const match = top.find((p) => p.label === curTarget);
-                if (match) {
-                  if (match === top[0] || (match.confidence >= 0.20 && (top[0].confidence - match.confidence) <= 0.15)) {
-                    chosen = match;
-                  }
-                }
-              }
-              resolve(chosen);
+              resolve(pickForTarget(top, curTarget));
             } catch {
               resolve(null); // model chưa sẵn sàng
             }

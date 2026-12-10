@@ -2,7 +2,8 @@
 
 import { useState, type RefObject, type ReactNode } from "react";
 import { Hand, ScanFace, CameraOff, MoveHorizontal, ZoomOut, ZoomIn, RotateCcw } from "lucide-react";
-import type { Hint, Phase } from "@/lib/useSignPractice";
+import type { Phase } from "@/lib/useSignPractice";
+import type { Hint } from "@/lib/hint";
 import { Pill } from "./ui";
 
 /** Khung camera dùng chung cho Luyện tập và Đố vui: video gương + khung xương tay + đếm ngược. */
@@ -99,6 +100,7 @@ const HINTS: Record<Hint, { text: string; icon: typeof Hand; bg: string; fg: str
   edge: { text: "Tay sắp ra ngoài khung", icon: MoveHorizontal, bg: "var(--yel)", fg: "var(--yel-txt)" },
   close: { text: "Lùi ra sau một chút", icon: ZoomOut, bg: "var(--yel)", fg: "var(--yel-txt)" },
   far: { text: "Tiến lại gần hơn", icon: ZoomIn, bg: "var(--yel)", fg: "var(--yel-txt)" },
+  torso: { text: "Lùi ra: cần thấy từ đầu tới bụng", icon: ZoomOut, bg: "var(--yel)", fg: "var(--yel-txt)" },
   noface: { text: "Để cả mặt vào khung", icon: ScanFace, bg: "var(--yel)", fg: "var(--yel-txt)" },
   ok: { text: "Tốt rồi", icon: Hand, bg: "var(--grn-soft)", fg: "var(--grn-txt)" },
 };

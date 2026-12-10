@@ -11,7 +11,7 @@ import { loadModel, predictTopK, type Prediction } from "./classifier";
 import { resampleSequence } from "./landmarks";
 import { createSegmenter } from "./signSegmenter";
 import { drawHands } from "./draw";
-import { computeHint, type Hint } from "./useSignPractice";
+import { computeHint, type Hint } from "./hint";
 
 export type Status = "loading" | "idle" | "watching" | "thinking";
 
@@ -129,7 +129,7 @@ export function useContinuousSign(modelUrl: string, labelsUrl: string, onResult:
               lastCount = hands.length;
               setHandsVisible(hands.length);
             }
-            const h = computeHint(hands);
+            const h = computeHint(hands, withFace ? faces.recent() : null, v.videoHeight / v.videoWidth, lastHint);
             if (h !== lastHint) {
               lastHint = h;
               setHint(h);

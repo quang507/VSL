@@ -11,6 +11,7 @@ export interface FaceRef {
   w: number; // bề ngang mặt, đơn vị = bề rộng khung
 }
 
+const RECENT = 12; // ~0,5 giây: đủ mượt để nhắc tư thế, đủ nhanh để theo kịp khi người dùng vừa lùi ra
 const WINDOW = 240; // ~10 giây ở 24 lần dò/giây: phải dài hơn một lần ký, để trung vị là lúc mặt không bị che
 
 function median(a: number[]) {
@@ -40,6 +41,11 @@ export function createFaceTracker() {
     ref(): FaceRef | null {
       if (!cx.length) return null;
       return (cached ??= { cx: median(cx), cy: median(cy), w: median(w) });
+    },
+    /** Vị trí mặt VỪA RỒI (trung vị vài lần dò gần nhất). Chỉ dùng để nhắc tư thế; tính đặc trưng thì dùng ref(). */
+    recent(): FaceRef | null {
+      if (!cx.length) return null;
+      return { cx: median(cx.slice(-RECENT)), cy: median(cy.slice(-RECENT)), w: median(w.slice(-RECENT)) };
     },
     get seen() {
       return cx.length > 0;

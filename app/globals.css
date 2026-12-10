@@ -405,7 +405,7 @@ input { font: inherit; }
 }
 .cam-frame { transition: border-color 200ms ease, box-shadow 200ms ease; }
 .cam-frame--ok { border: 4px solid var(--grn); box-shadow: inset 0 0 0 4px rgba(63, 171, 83, .25); }
-.cam-frame--edge, .cam-frame--close, .cam-frame--far { border: 4px dashed var(--yel); }
+.cam-frame--edge, .cam-frame--close, .cam-frame--far, .cam-frame--torso { border: 4px dashed var(--yel); }
 .cam-chip { position: absolute; z-index: 4; top: 14px; left: 14px; right: 14px; }
 .cam-rec { position: absolute; z-index: 4; bottom: 14px; left: 14px; }
 .cam-count {
