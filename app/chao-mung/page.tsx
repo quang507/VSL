@@ -65,8 +65,8 @@ export default function Onboarding() {
           </div>
           <ul className="col" style={{ listStyle: "none", margin: 0, padding: 0, gap: 10 }}>
             {[
-              ["1", "Xem người thật ký mẫu, xem chậm được"],
-              ["2", "Ký trước camera, app chấm ngay trên máy"],
+              ["1", "Xem người thật làm mẫu, xem chậm được"],
+              ["2", "Làm theo trước camera, app chấm ngay trên máy"],
               ["3", "Biết đúng sai bằng rung và màu, không cần âm thanh"],
             ].map(([n, t]) => (
               <li key={n} className="row" style={{ gap: 12 }}>

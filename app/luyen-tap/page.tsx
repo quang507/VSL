@@ -69,7 +69,7 @@ export default function PracticeHub() {
             </span>
           </div>
           <span style={{ fontSize: 14, fontWeight: 500 }}>
-            {due.length ? `Khoảng ${Math.max(1, Math.round(due.length * 0.5))} phút` : "Chưa có từ nào. Từ bạn ký đúng sẽ quay lại sau 8 giờ, 1 ngày, 3 ngày…"}
+            {due.length ? `Khoảng ${Math.max(1, Math.round(due.length * 0.5))} phút` : "Chưa có từ nào. Từ bạn làm đúng sẽ quay lại sau 8 giờ, 1 ngày, 3 ngày…"}
           </span>
           <Btn href="/quiz?mode=review" level="tertiary" size="md" block={false} disabled={!due.length} style={{ width: "fit-content", minHeight: 48 }}>
             Ôn ngay
@@ -123,7 +123,7 @@ export default function PracticeHub() {
         </span>
         <span className="col grow" style={{ gap: 2, minWidth: 0 }}>
           <span className="badge badge--s badge--yel" style={{ width: "fit-content" }}>
-            Fingerspelling
+            Chữ cái ngón tay
           </span>
           <span className="h4">Bảng chữ cái & Chữ số</span>
           <span className="t-sub">38 chữ cái & dấu, 24 số · nền tảng đánh vần ngón tay</span>
@@ -137,7 +137,7 @@ export default function PracticeHub() {
             Mới
           </span>
           <span className="h4">Câu giao tiếp</span>
-          <span className="t-sub">59 câu ký liền mạch: chào hỏi, đi khám, mua sắm</span>
+          <span className="t-sub">59 câu làm liền mạch: chào hỏi, đi khám, mua sắm</span>
         </span>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={asset("/img/presenter_peace.png")} alt="" style={{ width: 112, height: 140, objectFit: "contain", flex: "none" }} />
@@ -148,7 +148,7 @@ export default function PracticeHub() {
         </span>
         <span className="col grow" style={{ gap: 2, minWidth: 0 }}>
           <span className="h4">Dịch ký hiệu</span>
-          <span className="t-sub">Ký liên tục, app hiện chữ và đọc to · thử nghiệm</span>
+          <span className="t-sub">Làm liên tục, app hiện chữ và đọc to · thử nghiệm</span>
         </span>
         <ChevronRight size={20} aria-hidden />
       </Link>
@@ -156,7 +156,7 @@ export default function PracticeHub() {
       <h2 className="h4">Từ yếu cần luyện</h2>
       {weak.length === 0 ? (
         <p className="bm" style={{ margin: 0 }}>
-          Chưa có. Từ nào bạn ký đúng dưới 70% sẽ hiện ở đây để luyện lại.
+          Chưa có. Từ nào bạn làm đúng dưới 70% sẽ hiện ở đây để luyện lại.
         </p>
       ) : (
         <div className="card card--list" style={{ borderRadius: 24, padding: "4px 16px" }}>
@@ -194,7 +194,7 @@ export default function PracticeHub() {
             Thử thách · huy hiệu Combo
           </span>
           <span className="bb" style={{ fontSize: 14 }}>
-            Ký đúng 10 lần liên tiếp
+            Làm đúng 10 lần liên tiếp
           </span>
           <span className="row" style={{ gap: 10 }}>
             <span className="bar grow" style={{ height: 10 }}>

@@ -36,7 +36,7 @@ async function one(word, n) {
       localStorage.setItem("vsl-profile-v1", JSON.stringify({ name: "Thử", region: "hcm", onboarded: true, vibrate: false, flash: false, slowVideo: false, autoSign: true, cameraIntroSeen: true }));
     });
     await page.goto(`${BASE}/practice/?word=${encodeURIComponent(word)}`);
-    await page.getByRole("button", { name: /Tập trước camera/ }).click();
+    await page.getByRole("button", { name: /Làm trước camera/ }).click();
     const end = Date.now() + 40000;
     let first = 0;
     let segs = [];

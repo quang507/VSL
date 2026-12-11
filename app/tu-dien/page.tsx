@@ -456,7 +456,7 @@ export default function Dictionary() {
                       <span className="t-sub" style={{ color: "var(--txt)", fontWeight: 600, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                         {w}
                       </span>
-                      <span className="mastery" aria-label={`Đã ký đúng ${c} lần`}>
+                      <span className="mastery" aria-label={`Đã làm đúng ${c} lần`}>
                         {[0, 1, 2].map((k) => (
                           <i key={k} className={k < c ? "on" : ""} />
                         ))}
@@ -476,7 +476,7 @@ export default function Dictionary() {
               value={tab}
               onChange={pickTab}
               items={[
-                { v: "cam", label: `Camera · ${labels.length}` },
+                { v: "cam", label: `Có chấm · ${labels.length}` },
                 { v: "abc", label: "Chữ cái & Số" },
                 { v: "all", label: `Bộ GD&ĐT · ${entries.length ? entries.length.toLocaleString("vi") : "…"}` },
               ]}
@@ -539,8 +539,7 @@ export default function Dictionary() {
                 {!trainerActive ? (
                   <div className="col" style={{ gap: 12 }}>
                     <div className="row row--between" style={{ alignItems: "center" }}>
-                      <span className="h4" style={{ color: "var(--acc)" }}>Luyện đọc ngón tay (Receptive Trainer)</span>
-                      <span className="badge badge--s badge--acc">Lingvano Mode</span>
+                      <span className="h4" style={{ color: "var(--acc)" }}>Luyện đọc chữ cái ngón tay</span>
                     </div>
                     <span className="bm" style={{ color: "var(--txt)", fontSize: 14 }}>
                       Rèn kỹ năng tiếp nhận cử chỉ: nhìn người khác đánh vần chữ cái hoặc chuỗi từ ngắn theo tốc độ thực tế để phản xạ tức thì.
@@ -759,9 +758,9 @@ export default function Dictionary() {
               </div>
 
               <div className="card" style={{ gap: 6, background: "var(--surface)", padding: "16px 18px", boxShadow: "var(--shadow-tile)" }}>
-                <span className="h4" style={{ color: "var(--txt)" }}>Tra cứu ngón tay (Fingerspelling)</span>
+                <span className="h4" style={{ color: "var(--txt)" }}>Bảng chữ cái ngón tay</span>
                 <span className="bm" style={{ color: "var(--txt2)", fontSize: 14, lineHeight: 1.5 }}>
-                  Nền tảng giao tiếp thiết yếu để đánh vần tên riêng, địa chỉ và chữ số. Chọn ký tự để xem video mẫu chuẩn Bộ GD&ĐT, tua chậm 0.5x và tự đối chiếu qua camera (Soi gương).
+                  Nền tảng giao tiếp thiết yếu để đánh vần tên riêng, địa chỉ và chữ số. Chọn ký tự để xem video mẫu chuẩn Bộ GD&ĐT, tua chậm 0.5x và tự so với mẫu qua camera.
                 </span>
               </div>
 

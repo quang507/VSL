@@ -25,7 +25,7 @@ const BADGE_ICON: Record<string, [typeof Star, string, string]> = {
   combo10: [Target, "var(--red-soft)", "var(--red-txt)"],
   level5: [Star, "var(--grn-soft)", "var(--grn-txt)"],
 };
-const LEVEL_NAME = ["Người mới", "Người tập ký", "Người chăm chỉ", "Người kết nối", "Người truyền cảm hứng"];
+const LEVEL_NAME = ["Người mới", "Người tập ký hiệu", "Người chăm chỉ", "Người kết nối", "Người truyền cảm hứng"];
 const DOW = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
 
 /** Figma · Tra từ điển · "10 Profile" (358:7793) */
@@ -242,7 +242,7 @@ export default function ProfilePage() {
           <span className="sub">Hoạt động 7 ngày</span>
           <span className="t-sub">Mục tiêu {goal}/ngày</span>
         </div>
-        <div style={{ position: "relative", height: H + 24 }} role="img" aria-label={`Số lần ký đúng 7 ngày: ${week.map((w) => `${w.label} ${w.n}`).join(", ")}`}>
+        <div style={{ position: "relative", height: H + 24 }} role="img" aria-label={`Số lần làm đúng 7 ngày: ${week.map((w) => `${w.label} ${w.n}`).join(", ")}`}>
           <div style={{ position: "absolute", left: 0, right: 0, bottom: 24 + (goal / max) * H, borderTop: "2px dashed var(--yel)" }} />
           <div className="row" style={{ position: "absolute", inset: 0, alignItems: "flex-end", gap: 8 }}>
             {week.map((w, i) => (

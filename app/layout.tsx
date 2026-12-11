@@ -7,7 +7,7 @@ import PWARegister from "@/components/PWARegister";
 export const metadata: Metadata = {
   title: "VSLV · Học ngôn ngữ ký hiệu",
   description:
-    "Học ngôn ngữ ký hiệu Việt Nam — xem mẫu, bật camera, AI chấm đúng/sai ngay trên máy.",
+    "Học ngôn ngữ ký hiệu Việt Nam — xem mẫu, bật camera, app chấm đúng/sai ngay trên máy.",
   manifest: asset("/manifest.json"),
   applicationName: "VSLV",
   appleWebApp: { capable: true, statusBarStyle: "default", title: "VSLV" },

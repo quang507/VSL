@@ -265,7 +265,7 @@ function QuizInner() {
         <div className="tile t-yel" style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
           <span style={{ fontSize: 22 }}>🛡️</span>
           <span className="bm" style={{ color: "var(--txt)" }}>
-            <strong>Bài thi vượt chặng (Unit Checkpoint Exam):</strong> Hoàn thành $\ge 80\%$ để mở khóa các chặng tiếp theo trên bản đồ.
+            <strong>Bài thi vượt chặng:</strong> đúng từ 80% trở lên thì chặng tiếp theo mở trên bản đồ.
           </span>
         </div>
       )}
@@ -282,7 +282,7 @@ function QuizInner() {
         items={[
           { v: "choice", label: "Đoán từ" },
           { v: "match", label: "Ghép cặp" },
-          { v: "camera", label: "Ký camera" },
+          { v: "camera", label: "Làm trước camera" },
         ]}
       />
 
@@ -303,7 +303,7 @@ function QuizInner() {
       {quizMode === "match" ? (
         <section className="col" style={{ gap: 16 }} aria-label="Ghép cặp phản xạ">
           <div className="col col--tight">
-            <span className="eyebrow" style={{ color: "var(--acc)" }}>Mini-game Lingvano</span>
+            <span className="eyebrow" style={{ color: "var(--acc)" }}>Ghép cặp</span>
             <h1 className="h3" style={{ margin: 0 }}>Nối từ và video tương ứng</h1>
             <span className="sm" style={{ color: "var(--txt2)" }}>
               Chạm vào 1 từ và 1 video cử chỉ để tạo thành cặp đúng.
@@ -503,15 +503,15 @@ function QuizInner() {
           )}
         </section>
       ) : (
-        <section className="col" style={{ gap: 14 }} aria-label="Luyện ký với camera">
+        <section className="col" style={{ gap: 14 }} aria-label="Luyện với camera">
           <div className="col col--tight">
             <span className="bm">
-              {review ? "Ôn tập · " : "Đố vui · "}Câu {Math.min(idx + 1, deck.length)}/{deck.length} · Hãy ký từ
+              {review ? "Ôn tập · " : "Đố vui · "}Câu {Math.min(idx + 1, deck.length)}/{deck.length} · Hãy làm ký hiệu từ
             </span>
             <h1 className="d4">“{target || "…"}”</h1>
           </div>
 
-          <SignCapture modelUrl={MODEL_URL} labelsUrl={LABELS_URL} features={WORD_FEATURES} onResult={onResult} locked={graded} manualLabel="Ký hiệu" errorNote="Bạn có thể bỏ qua câu này." target={target} />
+          <SignCapture modelUrl={MODEL_URL} labelsUrl={LABELS_URL} features={WORD_FEATURES} onResult={onResult} locked={graded} manualLabel="Bắt đầu" errorNote="Bạn có thể bỏ qua câu này." target={target} />
 
           {pred && (
             <section className="card card--row" aria-live="polite" style={{ border: `2.5px solid ${correct ? "var(--grn)" : "var(--red)"}` }}>

@@ -162,10 +162,10 @@ export default function LoopVideo({
                   justifyContent: "center",
                   cursor: "pointer",
                 }}
-                aria-label="Tua từng frame cử chỉ"
-                title="Tua từng khung hình (Scrubber)"
+                aria-label="Xem từng khung hình"
+                title="Xem từng khung hình"
               >
-                ⏱️ Tua
+                Từng khung
               </button>
             )}
             {allowSpeedToggle && (

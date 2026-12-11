@@ -82,7 +82,7 @@ function Inner() {
         </div>
       </div>
       <div className="col col--tight">
-        <span className="bm">{step === "demo" ? "Xem mẫu rồi ký cả câu" : "Đến lượt bạn ký cả câu"}</span>
+        <span className="bm">{step === "demo" ? "Xem mẫu rồi làm cả câu" : "Đến lượt bạn làm cả câu"}</span>
         <h1 className="h2">{target || "…"}</h1>
       </div>
       <Segmented
@@ -101,7 +101,6 @@ function Inner() {
             <div className="row row--between" style={{ alignItems: "center" }}>
               <div className="row" style={{ gap: 8, alignItems: "center" }}>
                 <span className="sm" style={{ color: "var(--pur-txt)", fontWeight: 700 }}>Tình huống hội thoại phân nhánh</span>
-                <span className="badge badge--s badge--acc">Lingvano Dialogue</span>
               </div>
               <button
                 type="button"
@@ -177,11 +176,11 @@ function Inner() {
           <div className="tile t-blu" style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
             <Info size={22} color="var(--acc)" aria-hidden style={{ flex: "none" }} />
             <span className="bm" style={{ color: "var(--txt)" }}>
-              Xanh dương và xanh lá là hai bàn tay của người ký mẫu (nhìn từ phía camera). {auto ? "Ký liền cả câu, đừng dừng tay giữa chừng: app chấm khi bạn dừng tay." : "Ký liền cả câu trong khoảng 2,5 giây."}
+              Xanh dương và xanh lá là hai bàn tay của người làm mẫu (nhìn từ phía camera). {auto ? "Làm liền cả câu, đừng dừng tay giữa chừng: app chấm khi bạn dừng tay." : "Ký liền cả câu trong khoảng 2,5 giây."}
             </span>
           </div>
           <Btn icon={Camera} onClick={() => setStep("practice")}>
-            Tập trước camera
+            Làm trước camera
           </Btn>
         </>
       ) : (
@@ -211,10 +210,10 @@ function Inner() {
                 {!correct && (
                   <div className="col" style={{ gap: 6, marginTop: 2 }}>
                     <span className="bm" style={{ fontSize: 14 }}>
-                      AI nhận ra: <b style={{ color: "var(--txt)" }}>{pred.label}</b>
+                      App nhận ra: <b style={{ color: "var(--txt)" }}>{pred.label}</b>
                     </span>
                     <span className="sm" style={{ color: "var(--org-txt)", background: "var(--yel-soft)", padding: "6px 10px", borderRadius: 8, lineHeight: 1.4 }}>
-                      💡 <b>Gợi ý:</b> Ký liền mạch cả câu và giữ bàn tay trong khung hình suốt 2.5 giây.
+                      💡 <b>Gợi ý:</b> Làm liền mạch cả câu và giữ bàn tay trong khung hình suốt 2.5 giây.
                     </span>
                   </div>
                 )}

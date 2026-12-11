@@ -12,7 +12,7 @@ import { LABELS_URL, MODEL_URL, WORD_FEATURES } from "@/lib/constants";
 export default function SelfCompare({ sample, onGoPractice, onSelfPass }: {
   /** Video mẫu (khung 16:9) */
   sample: ReactNode;
-  /** Có thì hiện nút "Ký để app chấm" (chỉ 100 từ có model chấm) */
+  /** Có thì hiện nút "Làm để app chấm" (chỉ 100 từ có model chấm) */
   onGoPractice?: () => void;
   /** Có thì sau khi quay hiện nút tự ghi nhận là đúng (tính vào tiến độ) */
   onSelfPass?: () => void;
@@ -172,7 +172,7 @@ export default function SelfCompare({ sample, onGoPractice, onSelfPass }: {
         )}
         {!recordedUrl && onGoPractice && (
           <Btn icon={Camera} onClick={onGoPractice} style={{ flex: 1 }}>
-            Ký để app chấm
+            Làm để app chấm
           </Btn>
         )}
       </div>

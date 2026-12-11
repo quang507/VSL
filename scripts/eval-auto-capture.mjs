@@ -52,7 +52,7 @@ async function run(word, s) {
     localStorage.setItem("vsl-profile-v1", JSON.stringify({ name: "Thử", region: "hcm", onboarded: true, vibrate: false, flash: false, slowVideo: false, autoSign: auto, cameraIntroSeen: true }));
   }, MODE === "auto");
   await page.goto(`${BASE}/practice/?word=${encodeURIComponent(word)}`);
-  await page.getByRole("button", { name: /Tập trước camera/ }).click();
+  await page.getByRole("button", { name: /Làm trước camera/ }).click();
 
   const seen = [];
   const stats = () =>
@@ -73,11 +73,11 @@ async function run(word, s) {
   } else {
     // bấm nút: mỗi vòng đếm 3-2-1 rồi ghi 2,5 giây
     for (let i = 0; i < 2; i++) {
-      const btn = page.getByRole("button", { name: /Bắt đầu ký|Thử lại/ });
+      const btn = page.getByRole("button", { name: /^Bắt đầu$|Thử lại/ });
       await btn.waitFor({ timeout: 60_000 });
-      await page.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => /Bắt đầu ký|Thử lại/.test(b.textContent) && !b.disabled), null, { timeout: 60_000 });
+      await page.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => /^Bắt đầu$|Thử lại/.test(b.textContent) && !b.disabled), null, { timeout: 60_000 });
       await btn.click();
-      await page.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => /Thử lại|Bắt đầu ký/.test(b.textContent) && !b.disabled), null, { timeout: 30_000 });
+      await page.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => /Thử lại|^Bắt đầu$/.test(b.textContent) && !b.disabled), null, { timeout: 30_000 });
       const st = await stats();
       if (st.card) seen.push(st.card);
     }

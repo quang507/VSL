@@ -180,7 +180,7 @@ export default function Home() {
       {profile.goalAsked === false && countLearned(progress, labels) >= ASK_GOAL_AFTER ? (
         <section className="goal" aria-labelledby="goal-ask">
           <span id="goal-ask" className="bb" style={{ color: "var(--ink)" }}>
-            Bạn đã thuộc {countLearned(progress, labels)} từ. Mỗi ngày muốn ký đúng bao nhiêu lần?
+            Bạn đã thuộc {countLearned(progress, labels)} từ. Mỗi ngày muốn làm đúng bao nhiêu lần?
           </span>
           <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
             {GOALS.map((g) => (
@@ -206,7 +206,7 @@ export default function Home() {
         <div className="goal-row">
           <span style={{ color: "var(--ink)" }}>Mục tiêu hôm nay</span>
           <span style={{ color: "var(--acc)" }} className="num">
-            {Math.min(today, goal)} / {goal} lần ký đúng
+            {Math.min(today, goal)} / {goal} lần làm đúng
           </span>
         </div>
         <Bar pct={(today / goal) * 100} h={8} color="var(--brand)" />
@@ -434,7 +434,7 @@ export default function Home() {
                   border: "4px solid #fff",
                   textDecoration: "none",
                 }}
-                aria-label="Thi vượt chặng Unit Checkpoint"
+                aria-label="Thi vượt chặng"
               >
                 <ShieldCheck size={36} color="#fff" aria-hidden />
               </Link>
@@ -443,7 +443,7 @@ export default function Home() {
                   {stagePassed ? "Đã vượt chặng" : "Thi vượt chặng"}
                 </span>
                 <span className="sm num" style={{ color: stagePassed ? "var(--grn-txt)" : "var(--org-txt)", fontWeight: 700 }}>
-                  {stagePassed ? "Đã mở khóa chặng kế ✓" : stageComplete ? "Sẵn sàng · Đạt 80%" : "Unit Checkpoint · Đạt 80%"}
+                  {stagePassed ? "Đã mở khóa chặng kế ✓" : stageComplete ? "Sẵn sàng · cần đúng 80%" : "Học hết chặng rồi thi · cần đúng 80%"}
                 </span>
               </div>
             </div>

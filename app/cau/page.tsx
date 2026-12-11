@@ -21,7 +21,7 @@ const CULTURE_TIPS = [
     bg: "var(--grn-soft)",
     fg: "var(--grn-txt)",
     title: "2. Giao tiếp mắt là sự tôn trọng",
-    desc: "Khi người Điếc đang ký, hãy duy trì ánh mắt hướng vào khuôn mặt và bàn tay họ. Nhìn đi chỗ khác khi họ đang ký tương đương với hành động 'bịt tai quay lưng bỏ đi' trong văn hóa người nghe.",
+    desc: "Khi người Điếc đang nói bằng ký hiệu, hãy duy trì ánh mắt hướng vào khuôn mặt và bàn tay họ. Nhìn đi chỗ khác khi họ đang nói tương đương với hành động 'bịt tai quay lưng bỏ đi' trong văn hóa người nghe.",
   },
   {
     icon: Sun,
@@ -35,7 +35,7 @@ const CULTURE_TIPS = [
     bg: "var(--pnk-soft)",
     fg: "var(--pnk-txt)",
     title: "4. Kiên nhẫn và Đa kênh giao tiếp",
-    desc: "Nếu chưa hiểu, hãy ra hiệu chậm lại hoặc dùng bảng chữ cái ngón tay (Fingerspelling). Đừng ngại kết hợp giấy bút, tin nhắn điện thoại hoặc hình ảnh. Sự kiên nhẫn và nụ cười ấm áp là cầu nối gia đình quý giá nhất.",
+    desc: "Nếu chưa hiểu, hãy ra hiệu chậm lại hoặc dùng bảng chữ cái ngón tay. Đừng ngại kết hợp giấy bút, tin nhắn điện thoại hoặc hình ảnh. Sự kiên nhẫn và nụ cười ấm áp là cầu nối gia đình quý giá nhất.",
   },
 ];
 
@@ -76,7 +76,7 @@ export default function Phrases() {
       <div className="row" style={{ gap: 10, alignItems: "flex-start" }}>
         <Info size={18} color="var(--txt3)" aria-hidden style={{ flex: "none", marginTop: 2 }} />
         <span className="sm">
-          Mẫu là hoạt hình khung xương bàn tay, dựng lại từ dữ liệu của dự án Look &amp; Tell (Apache-2.0). Mỗi câu được ký liền một lần.
+          Mẫu là hoạt hình khung xương bàn tay, dựng lại từ dữ liệu của dự án Look &amp; Tell (Apache-2.0). Mỗi câu được làm liền một lần.
         </span>
       </div>
 

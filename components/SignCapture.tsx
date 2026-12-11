@@ -151,10 +151,10 @@ function AutoCapture({ modelUrl, labelsUrl, features = "hands", onResult, locked
           : status === "thinking"
             ? "Đang chấm…"
             : status === "watching"
-              ? "Đang xem bạn ký. Ký xong thì giữ yên tay hoặc hạ tay xuống."
+              ? "Đang xem bạn làm. Xong thì giữ yên tay hoặc hạ tay xuống."
               : unclear
-                ? (targetRef.current ? `Chưa nhận ra ký hiệu “${targetRef.current}”. Cứ vẫy tay theo video mẫu nhé.` : "Chưa nhìn rõ động tác. Ký lại chậm hơn một chút nhé.")
-                : "Cứ ký theo mẫu, app tự chấm. Không cần bấm nút.";
+                ? (targetRef.current ? `Chưa nhận ra ký hiệu “${targetRef.current}”. Cứ vẫy tay theo video mẫu nhé.` : "Chưa nhìn rõ động tác. Làm lại chậm hơn một chút nhé.")
+                : "Cứ làm theo mẫu, app tự chấm. Không cần bấm nút.";
 
   return (
     <>
@@ -214,7 +214,7 @@ function ManualCapture({ modelUrl, labelsUrl, features = "hands", onResult, lock
       )}
       {!locked && (
         <Btn icon={attempted ? RotateCcw : Camera} onClick={go} disabled={busy || !!cameraError}>
-          {cameraError ? "Chưa mở được camera" : phase === "loading" ? "Đang mở camera…" : phase === "countdown" ? `Chuẩn bị… ${count}` : phase === "recording" ? "Đang ghi…" : attempted ? "Thử lại" : manualLabel ?? "Bắt đầu ký"}
+          {cameraError ? "Chưa mở được camera" : phase === "loading" ? "Đang mở camera…" : phase === "countdown" ? `Chuẩn bị… ${count}` : phase === "recording" ? "Đang ghi…" : attempted ? "Thử lại" : manualLabel ?? "Bắt đầu"}
         </Btn>
       )}
     </>

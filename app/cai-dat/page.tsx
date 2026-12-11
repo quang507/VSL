@@ -57,7 +57,7 @@ export default function Settings() {
           </span>
         </button>
         <div className="col" style={{ padding: "14px 0", borderTop: "1px solid var(--line)" }}>
-          <span className="bb">Mục tiêu mỗi ngày (lần ký đúng)</span>
+          <span className="bb">Mục tiêu mỗi ngày (lần làm đúng)</span>
           <Segmented
             label="Mục tiêu mỗi ngày"
             value={progress.dailyGoal}
@@ -69,9 +69,9 @@ export default function Settings() {
           icon={Sparkles}
           bg="var(--brand-soft)"
           fg="var(--blu-txt)"
-          title="Tự chấm khi ký"
-          sub={profile.autoSign ? "Không cần bấm nút, ký xong là chấm" : "Bấm nút, đếm 3-2-1 rồi ghi 2,5 giây"}
-          right={<Toggle label="Tự chấm khi ký" on={profile.autoSign} onChange={(v) => update({ autoSign: v })} />}
+          title="Tự chấm khi làm"
+          sub={profile.autoSign ? "Không cần bấm nút, làm xong là chấm" : "Bấm nút, đếm 3-2-1 rồi ghi 2,5 giây"}
+          right={<Toggle label="Tự chấm khi làm" on={profile.autoSign} onChange={(v) => update({ autoSign: v })} />}
         />
         <Row icon={Gauge} bg="var(--yel-soft)" fg="var(--yel-txt)" title="Video mẫu phát chậm" sub="Mặc định 0.5x" right={<Toggle label="Video mẫu phát chậm" on={profile.slowVideo} onChange={(v) => update({ slowVideo: v })} />} />
         <Row

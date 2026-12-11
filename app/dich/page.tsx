@@ -66,7 +66,7 @@ export default function Translate() {
       </Pill>
     ) : status === "watching" ? (
       <Pill bg="var(--red)" fg="#fff">
-        ● Đang xem bạn ký
+        ● Đang xem bạn làm
       </Pill>
     ) : status === "thinking" ? (
       <Pill bg="var(--brand)" fg="#fff" icon={Loader2}>
@@ -74,7 +74,7 @@ export default function Translate() {
       </Pill>
     ) : (
       <Pill bg="var(--grn-soft)" fg="var(--grn-txt)" icon={Hand}>
-        Sẵn sàng · ký từng từ rồi hạ tay
+        Sẵn sàng · làm từng từ rồi hạ tay
       </Pill>
     );
 
@@ -114,7 +114,7 @@ export default function Translate() {
           <span className="sm">{items.length} từ</span>
         </div>
         {items.length === 0 ? (
-          <span className="bm">Ký từng từ trước camera. Sau mỗi từ, dừng tay một chút hoặc hạ tay xuống.</span>
+          <span className="bm">Làm từng từ trước camera. Sau mỗi từ, dừng tay một chút hoặc hạ tay xuống.</span>
         ) : (
           <div className="row wrap" style={{ gap: 8 }}>
             {items.map((it, i) => {

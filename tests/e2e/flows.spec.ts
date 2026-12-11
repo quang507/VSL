@@ -24,11 +24,11 @@ test("N1b · Mục tiêu mỗi ngày được hỏi sau 3 từ đã thuộc, ch�
     localStorage.setItem("vsl-progress-v1", JSON.stringify({ words: { Chào: w, "Cảm ơn": w, "Xin lỗi": w }, streak: 1, bestStreak: 1, score: 30, days: {}, dailyGoal: 5, soundOn: true }));
   });
   await page.goto("/");
-  await expect(page.getByText(/Mỗi ngày muốn ký đúng bao nhiêu lần/)).toBeVisible();
+  await expect(page.getByText(/Mỗi ngày muốn làm đúng bao nhiêu lần/)).toBeVisible();
   await page.getByRole("button", { name: /10 lần mỗi ngày/ }).click();
-  await expect(page.getByText("0 / 10 lần ký đúng")).toBeVisible();
+  await expect(page.getByText("0 / 10 lần làm đúng")).toBeVisible();
   await page.reload();
-  await expect(page.getByText(/Mỗi ngày muốn ký đúng bao nhiêu lần/)).toHaveCount(0);
+  await expect(page.getByText(/Mỗi ngày muốn làm đúng bao nhiêu lần/)).toHaveCount(0);
 });
 
 test("N2 · Học tiếp: từ Lộ trình mở đúng bài đang học", async ({ page }) => {
@@ -124,12 +124,12 @@ test.describe("camera", () => {
       }
     });
     await page.goto("/practice/?word=Ch%C3%A0o&lesson=chao-hoi");
-    await page.getByRole("button", { name: /Tập trước camera/ }).click();
+    await page.getByRole("button", { name: /Làm trước camera/ }).click();
     await expect(page.getByRole("heading", { name: "Trước khi mở camera" })).toBeVisible();
     await page.getByRole("button", { name: "Mở camera" }).click();
     await expect(page.getByText(/Đưa tay vào khung|Tay sắp ra ngoài|Lùi ra/)).toBeVisible({ timeout: 20_000 });
     await page.reload();
-    await page.getByRole("button", { name: /Tập trước camera/ }).click();
+    await page.getByRole("button", { name: /Làm trước camera/ }).click();
     await expect(page.getByRole("heading", { name: "Trước khi mở camera" })).toHaveCount(0);
     await expect(page.getByText(/Đưa tay vào khung|Tay sắp ra ngoài|Lùi ra/)).toBeVisible({ timeout: 20_000 });
   });
@@ -147,12 +147,12 @@ test.describe("camera", () => {
     await page.goto("/");
     await page.getByRole("region", { name: "Tiếp tục học" }).getByRole("link", { name: /Học tiếp/ }).click();
     await expect(page.locator(".media video")).toHaveJSProperty("readyState", 4);
-    await page.getByRole("button", { name: /Tập trước camera/ }).click();
+    await page.getByRole("button", { name: /Làm trước camera/ }).click();
     // Bộ nhận diện tay và model đều nằm trong app
     await expect(page.getByText(/Đưa tay vào khung|Tay sắp ra ngoài|Lùi ra/)).toBeVisible({ timeout: 20_000 });
     // Chế độ tự chấm: không có nút bấm, app chờ người dùng ký
     await expect(page.getByRole("status").filter({ hasText: "app tự chấm" })).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByRole("button", { name: "Bắt đầu ký" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Bắt đầu" })).toHaveCount(0);
     await expect(page.getByLabel(/^Video mẫu “/)).toBeVisible(); // video mẫu thu nhỏ ở góc khung camera
     expect(external, "app không được gọi máy chủ ngoài ở luồng học chính").toEqual([]);
   });
@@ -161,13 +161,13 @@ test.describe("camera", () => {
     test.skip(test.info().project.name !== "android-chromium", "cần camera giả");
     await seedUser(page);
     await page.goto("/cai-dat/");
-    const sw = page.getByRole("switch", { name: "Tự chấm khi ký" });
+    const sw = page.getByRole("switch", { name: "Tự chấm khi làm" });
     await expect(sw).toHaveAttribute("aria-checked", "true"); // mặc định bật
     await sw.click();
     await expect(sw).toHaveAttribute("aria-checked", "false");
     await page.goto("/practice/?word=Ch%C3%A0o&lesson=chao-hoi");
-    await page.getByRole("button", { name: /Tập trước camera/ }).click();
-    const btn = page.getByRole("button", { name: "Bắt đầu ký" });
+    await page.getByRole("button", { name: /Làm trước camera/ }).click();
+    const btn = page.getByRole("button", { name: "Bắt đầu" });
     await expect(btn).toBeEnabled({ timeout: 20_000 });
     await btn.click();
     await expect(page.getByRole("button", { name: /Chuẩn bị… \d/ })).toBeVisible();

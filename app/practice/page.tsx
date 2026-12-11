@@ -158,7 +158,7 @@ function PracticeInner() {
 
       <div className="col col--tight">
         <span className="bm">
-          {step === "demo" ? "Xem mẫu rồi làm theo" : step === "mirror" ? "Tự so với mẫu (không chấm điểm)" : "Đến lượt bạn ký (app tự chấm)"}
+          {step === "demo" ? "Xem mẫu rồi làm theo" : step === "mirror" ? "Tự so với mẫu (không chấm điểm)" : "Đến lượt bạn làm (app tự chấm)"}
         </span>
         <div className="row" style={{ gap: 12, alignItems: "center" }}>
           <h1 className="d4" style={{ margin: 0 }}>{target || "—"}</h1>
@@ -183,7 +183,7 @@ function PracticeInner() {
         items={[
           { v: "demo", label: "Xem mẫu" },
           { v: "mirror", label: "Tự so" },
-          { v: "practice", label: "Ký & chấm" },
+          { v: "practice", label: "Làm & chấm" },
         ]}
       />
 
@@ -193,7 +193,7 @@ function PracticeInner() {
           {/* Xếp dọc: hai nút cạnh nhau bị xuống dòng chữ trên điện thoại 390px */}
           <div className="col" style={{ gap: 10 }}>
             <Btn icon={Camera} onClick={() => setStep("practice")}>
-              Tập trước camera
+              Làm trước camera
             </Btn>
             <Btn level="tertiary" size="md" icon={Columns2} onClick={() => setStep("mirror")}>
               Tự so với mẫu
@@ -258,7 +258,7 @@ function PracticeInner() {
                     {correct ? "CHÍNH XÁC! +10 XP" : nearMiss ? "GẦN ĐÚNG" : "CHƯA ĐÚNG"}
                   </span>
                   <span style={{ fontSize: 14, opacity: 0.9 }}>
-                    {correct ? `Ký chuẩn: ${target}` : nearMiss ? `Giống “${target}” nhưng app chưa chắc` : `App nhận thấy: ${pred.label}`}
+                    {correct ? `Làm chuẩn: ${target}` : nearMiss ? `Giống “${target}” nhưng app chưa chắc` : `App nhận thấy: ${pred.label}`}
                   </span>
                 </div>
               </div>
@@ -279,8 +279,8 @@ function PracticeInner() {
                   </span>
                   <span className="sm" style={{ color: "var(--txt2)", lineHeight: 1.4 }}>
                     {nearMiss
-                      ? "App thấy đúng từ này nhưng chưa chắc. Có thể do khung hình hoặc ánh sáng, không hẳn là bạn ký sai."
-                      : "Xem lại mẫu (có nút phát chậm), chú ý chỗ đặt tay và hướng di chuyển, rồi ký lại."}
+                      ? "App thấy đúng từ này nhưng chưa chắc. Có thể do khung hình hoặc ánh sáng, không hẳn là bạn làm sai."
+                      : "Xem lại mẫu (có nút phát chậm), chú ý chỗ đặt tay và hướng di chuyển, rồi làm lại."}
                   </span>
                   {/* "Chưa chắc" không phải ngõ cụt: tự so với mẫu hoặc tự ghi nhận ngay lần đầu (docs/NGHIEN_CUU_UX.md F3, F4).
                       App thấy một từ KHÁC thì mới chờ 2 lần trượt. */}
@@ -290,7 +290,7 @@ function PracticeInner() {
                         Tự so với mẫu
                       </Btn>
                       <Btn level="tertiary" size="md" block={false} icon={CheckCircle2} onClick={selfPass}>
-                        Tôi đã ký đúng
+                        Tôi làm đúng rồi
                       </Btn>
                     </div>
                   )}
