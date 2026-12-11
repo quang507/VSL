@@ -103,7 +103,7 @@ function Inner() {
         );
       })()}
       <p className="sm" style={{ margin: 0 }}>
-        App chỉ chấm được 100 từ trong mục Lộ trình. Từ điển có hơn 3.000 từ, bạn tự so với video mẫu.
+        App chỉ chấm 100 từ trong Lộ trình.
       </p>
     </main>
   );

@@ -24,11 +24,11 @@ test("N1b · Mục tiêu mỗi ngày được hỏi sau 3 từ đã thuộc, ch�
     localStorage.setItem("vsl-progress-v1", JSON.stringify({ words: { Chào: w, "Cảm ơn": w, "Xin lỗi": w }, streak: 1, bestStreak: 1, score: 30, days: {}, dailyGoal: 5, soundOn: true }));
   });
   await page.goto("/");
-  await expect(page.getByText(/Mỗi ngày muốn làm đúng bao nhiêu lần/)).toBeVisible();
+  await expect(page.getByText(/Mỗi ngày bạn muốn làm đúng bao nhiêu lần/)).toBeVisible();
   await page.getByRole("button", { name: /10 lần mỗi ngày/ }).click();
   await expect(page.getByText("0 / 10 lần làm đúng")).toBeVisible();
   await page.reload();
-  await expect(page.getByText(/Mỗi ngày muốn làm đúng bao nhiêu lần/)).toHaveCount(0);
+  await expect(page.getByText(/Mỗi ngày bạn muốn làm đúng bao nhiêu lần/)).toHaveCount(0);
 });
 
 test("N2 · Học tiếp: từ Lộ trình mở đúng bài đang học", async ({ page }) => {

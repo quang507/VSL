@@ -2,8 +2,8 @@
 
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Camera, Eye, SkipForward, Award, Info, ChevronLeft, Volume2, Share2, Columns2, CheckCircle2 } from "lucide-react";
-import { wordThreshold, MODEL_URL, LABELS_URL, WORD_FEATURES } from "@/lib/constants";
+import { Camera, Eye, SkipForward, Award, ChevronLeft, Volume2, Share2, Columns2, CheckCircle2 } from "lucide-react";
+import { MODEL_URL, LABELS_URL, WORD_FEATURES } from "@/lib/constants";
 import { recordAttempt, loadProgress, countLearned } from "@/lib/progress";
 import { findLesson } from "@/lib/lessons";
 import { useLabels } from "@/lib/useLabels";
@@ -21,7 +21,7 @@ import { useAutoAdvance } from "@/lib/useAutoAdvance";
 import SampleMedia from "@/components/SampleMedia";
 import Flash from "@/components/Flash";
 import SaveBtn from "@/components/SaveBtn";
-import { Bar, Btn, IconBtn, IconCircle, Pill, Ring, Segmented } from "@/components/ui";
+import { Bar, Btn, IconBtn, IconCircle, Ring, Segmented } from "@/components/ui";
 
 function PracticeInner() {
   const params = useSearchParams();
@@ -279,8 +279,8 @@ function PracticeInner() {
                   </span>
                   <span className="sm" style={{ color: "var(--txt2)", lineHeight: 1.4 }}>
                     {nearMiss
-                      ? "App thấy đúng từ này nhưng chưa chắc. Có thể do khung hình hoặc ánh sáng, không hẳn là bạn làm sai."
-                      : "Xem lại mẫu (có nút phát chậm), chú ý chỗ đặt tay và hướng di chuyển, rồi làm lại."}
+                      ? "Có thể do khung hình hoặc ánh sáng."
+                      : "Xem lại mẫu chậm, chú ý chỗ đặt tay và hướng tay."}
                   </span>
                   {/* "Chưa chắc" không phải ngõ cụt: tự so với mẫu hoặc tự ghi nhận ngay lần đầu (docs/NGHIEN_CUU_UX.md F3, F4).
                       App thấy một từ KHÁC thì mới chờ 2 lần trượt. */}
@@ -327,11 +327,6 @@ function PracticeInner() {
               </Btn>
             )}
           </div>
-          {pred && !correct && (
-            <Pill bg="var(--neu)" fg="var(--txt2)" icon={Info} style={{ alignSelf: "center", whiteSpace: "normal" }}>
-              Tính Đúng khi app nhận ra đúng từ với độ tin cậy từ {Math.round(wordThreshold(target) * 100)}%, hoặc từ đó vượt rõ các từ khác. App có thể nhận nhầm, nhất là khi thiếu sáng hoặc tay ra khỏi khung.
-            </Pill>
-          )}
         </>
       )}
     </main>

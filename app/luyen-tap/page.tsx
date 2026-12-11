@@ -69,7 +69,7 @@ export default function PracticeHub() {
             </span>
           </div>
           <span style={{ fontSize: 14, fontWeight: 500 }}>
-            {due.length ? `Khoảng ${Math.max(1, Math.round(due.length * 0.5))} phút` : "Chưa có từ nào. Từ bạn làm đúng sẽ quay lại sau 8 giờ, 1 ngày, 3 ngày…"}
+            {due.length ? `Khoảng ${Math.max(1, Math.round(due.length * 0.5))} phút` : "Chưa có từ nào cần ôn."}
           </span>
           <Btn href="/quiz?mode=review" level="tertiary" size="md" block={false} disabled={!due.length} style={{ width: "fit-content", minHeight: 48 }}>
             Ôn ngay
@@ -156,7 +156,7 @@ export default function PracticeHub() {
       <h2 className="h4">Từ yếu cần luyện</h2>
       {weak.length === 0 ? (
         <p className="bm" style={{ margin: 0 }}>
-          Chưa có. Từ nào bạn làm đúng dưới 70% sẽ hiện ở đây để luyện lại.
+          Chưa có từ nào.
         </p>
       ) : (
         <div className="card card--list" style={{ borderRadius: 24, padding: "4px 16px" }}>

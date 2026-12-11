@@ -12,7 +12,7 @@ export default function CameraError({ note }: { note?: string }) {
       <div className="row" style={{ gap: 12, alignItems: "flex-start" }}>
         <CameraOff size={22} color="var(--neg)" aria-hidden style={{ flex: "none", marginTop: 2 }} />
         <span className="bm" style={{ color: "var(--txt)" }}>
-          Chưa mở được camera. Hãy cho phép quyền camera cho trang này trong cài đặt trình duyệt hoặc cài đặt máy, rồi bấm Thử lại.{note ? ` ${note}` : ""}
+          Chưa mở được camera. Cho phép camera trong cài đặt rồi bấm Thử lại.{note ? ` ${note}` : ""}
         </span>
       </div>
       <button type="button" className="btn btn--tertiary btn--md" onClick={() => window.location.reload()} style={{ alignSelf: "flex-start" }}>

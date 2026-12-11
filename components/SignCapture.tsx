@@ -143,7 +143,7 @@ function AutoCapture({ modelUrl, labelsUrl, features = "hands", onResult, locked
     : status === "loading"
       ? "Đang mở camera…"
       : modelFailed
-        ? "Chưa tải được bộ chấm nên chưa chấm điểm. Khung xương tay vẫn hoạt động."
+        ? "Chưa tải được bộ chấm. Khung tay vẫn hiện."
         : !modelReady
         ? "Đang tải bộ chấm…"
         : locked
@@ -200,7 +200,7 @@ function ManualCapture({ modelUrl, labelsUrl, features = "hands", onResult, lock
         <div className="tile t-yel" style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
           <Info size={22} color="var(--yel-txt)" aria-hidden />
           <span className="bm" style={{ color: "var(--txt)" }}>
-            Chưa tải được bộ chấm nên chưa chấm điểm. Khung xương tay vẫn hoạt động.
+            Chưa tải được bộ chấm. Khung tay vẫn hiện.
           </span>
         </div>
       )}

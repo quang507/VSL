@@ -155,7 +155,7 @@ export default function Settings() {
       <div className="tile t-grn" style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
         <IconCircle icon={ShieldCheck} bg="var(--surface)" fg="var(--grn-txt)" />
         <span className="bm" style={{ color: "var(--txt)" }}>
-          Camera xử lý ngay trên máy. Video không được gửi đi đâu. Tiến độ chỉ lưu trên thiết bị này.
+          Video không rời máy. Tiến độ chỉ lưu trên máy này.
         </span>
       </div>
 
@@ -166,7 +166,7 @@ export default function Settings() {
           bg="var(--brand-soft)"
           fg="var(--blu-txt)"
           title="Tải bản sao lưu"
-          sub="Lưu tiến độ, chuỗi ngày, điểm Checkpoint ra file .json — phòng khi máy dọn bộ nhớ"
+          sub="Lưu tiến độ ra file, phòng khi máy xoá dữ liệu"
           right={<Btn size="sm" level="tertiary" onClick={downloadBackup} style={{ minHeight: 44 }}>Tải về</Btn>}
         />
         <Row
@@ -214,7 +214,7 @@ export default function Settings() {
 
       <Dialog open={regionOpen} onClose={() => setRegionOpen(false)}>
         <span className="h3">Chọn vùng ký hiệu</span>
-        <span className="bm">Hiện chỉ đổi video trong Từ điển; bài học và chấm bằng camera chưa chia theo vùng. Tiến độ và từ đã thuộc vẫn giữ nguyên.</span>
+        <span className="bm">Hiện chỉ áp dụng cho video trong Từ điển.</span>
         <div className="col" style={{ width: "100%" }}>
           {REGIONS.map((r) => {
             const sel = r.id === profile.region;

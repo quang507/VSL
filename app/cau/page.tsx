@@ -14,28 +14,28 @@ const CULTURE_TIPS = [
     bg: "var(--brand-soft)",
     fg: "var(--acc)",
     title: "1. Cách gây chú ý lịch sự",
-    desc: "Vẫy tay nhẹ nhàng trong tầm nhìn của người đối diện. Hoặc chạm nhẹ vào bả vai, gõ nhẹ mặt bàn tạo độ rung nhẹ. Tuyệt đối không la hét từ phía sau, ném đồ hoặc xua tay sát mặt.",
+    desc: "Vẫy tay trong tầm nhìn của họ, chạm nhẹ vai hoặc gõ nhẹ mặt bàn. Đừng gọi to từ phía sau.",
   },
   {
     icon: Eye,
     bg: "var(--grn-soft)",
     fg: "var(--grn-txt)",
     title: "2. Giao tiếp mắt là sự tôn trọng",
-    desc: "Khi người Điếc đang nói bằng ký hiệu, hãy duy trì ánh mắt hướng vào khuôn mặt và bàn tay họ. Nhìn đi chỗ khác khi họ đang nói tương đương với hành động 'bịt tai quay lưng bỏ đi' trong văn hóa người nghe.",
+    desc: "Nhìn vào mặt và tay khi họ đang nói. Nhìn đi chỗ khác giống như quay lưng bỏ đi.",
   },
   {
     icon: Sun,
     bg: "var(--yel-soft)",
     fg: "var(--yel-txt)",
     title: "3. Ánh sáng và Khoảng cách đứng",
-    desc: "Đứng cách người đối diện 1.2m – 1.8m để quan sát trọn vẹn cả cử chỉ tay lẫn khẩu hình. Luôn đứng thuận sáng (ánh sáng chiếu vào mặt bạn), không đứng ngược sáng khiến đối phương bị chói mắt.",
+    desc: "Đứng cách 1,2–1,8 m, ánh sáng chiếu vào mặt bạn, không đứng ngược sáng.",
   },
   {
     icon: Heart,
     bg: "var(--pnk-soft)",
     fg: "var(--pnk-txt)",
     title: "4. Kiên nhẫn và Đa kênh giao tiếp",
-    desc: "Nếu chưa hiểu, hãy ra hiệu chậm lại hoặc dùng bảng chữ cái ngón tay. Đừng ngại kết hợp giấy bút, tin nhắn điện thoại hoặc hình ảnh. Sự kiên nhẫn và nụ cười ấm áp là cầu nối gia đình quý giá nhất.",
+    desc: "Chưa hiểu thì xin làm chậm lại, đánh vần bằng tay, hoặc viết ra giấy, nhắn tin.",
   },
 ];
 
@@ -76,7 +76,7 @@ export default function Phrases() {
       <div className="row" style={{ gap: 10, alignItems: "flex-start" }}>
         <Info size={18} color="var(--txt3)" aria-hidden style={{ flex: "none", marginTop: 2 }} />
         <span className="sm">
-          Mẫu là hoạt hình khung xương bàn tay, dựng lại từ dữ liệu của dự án Look &amp; Tell (Apache-2.0). Mỗi câu được làm liền một lần.
+          Mẫu là hoạt hình bàn tay, dựng từ dự án Look &amp; Tell (Apache-2.0).
         </span>
       </div>
 
@@ -94,9 +94,6 @@ export default function Phrases() {
         <section className="col" style={{ gap: 14 }} aria-label="Cẩm nang văn hóa người Điếc">
           <div className="card" style={{ gap: 6, background: "var(--brand-soft)", borderColor: "transparent", padding: "16px 18px" }}>
             <span className="h4" style={{ color: "var(--acc)" }}>4 Nguyên tắc vàng khi giao tiếp</span>
-            <span className="bm" style={{ color: "var(--txt)", fontSize: 15, lineHeight: 1.5 }}>
-              Học ngôn ngữ ký hiệu không chỉ là học hình tay, mà là học cách thấu hiểu và kết nối văn minh với thế giới của người khiếm thính trong gia đình.
-            </span>
           </div>
 
           <div className="col" style={{ gap: 12 }}>

@@ -542,7 +542,7 @@ export default function Dictionary() {
                       <span className="h4" style={{ color: "var(--acc)" }}>Luyện đọc chữ cái ngón tay</span>
                     </div>
                     <span className="bm" style={{ color: "var(--txt)", fontSize: 14 }}>
-                      Rèn kỹ năng tiếp nhận cử chỉ: nhìn người khác đánh vần chữ cái hoặc chuỗi từ ngắn theo tốc độ thực tế để phản xạ tức thì.
+                      Xem người khác đánh vần rồi đoán chữ.
                     </span>
 
                     {/* Lựa chọn Chế độ & Tốc độ */}
@@ -760,7 +760,7 @@ export default function Dictionary() {
               <div className="card" style={{ gap: 6, background: "var(--surface)", padding: "16px 18px", boxShadow: "var(--shadow-tile)" }}>
                 <span className="h4" style={{ color: "var(--txt)" }}>Bảng chữ cái ngón tay</span>
                 <span className="bm" style={{ color: "var(--txt2)", fontSize: 14, lineHeight: 1.5 }}>
-                  Nền tảng giao tiếp thiết yếu để đánh vần tên riêng, địa chỉ và chữ số. Chọn ký tự để xem video mẫu chuẩn Bộ GD&ĐT, tua chậm 0.5x và tự so với mẫu qua camera.
+                  Dùng để đánh vần tên riêng và số. Chọn một chữ để xem mẫu.
                 </span>
               </div>
 
@@ -846,7 +846,7 @@ export default function Dictionary() {
                 <div className="tile t-yel" role="status" style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
                   <WifiOff size={22} color="var(--yel-txt)" aria-hidden style={{ flex: "none" }} />
                   <span className="bm" style={{ color: "var(--txt)" }}>
-                    Đang không có mạng. Video của từ điển này cần mạng. 100 từ ở tab “Chấm camera” vẫn học được.
+                    Đang không có mạng. Video của từ điển này cần mạng. 100 từ ở tab “Có chấm” vẫn học được.
                   </span>
                 </div>
               )}

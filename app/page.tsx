@@ -170,7 +170,7 @@ export default function Home() {
           </span>
           <span className="col col--tight grow" style={{ minWidth: 0 }}>
             <span className="bb" style={{ fontSize: 16, color: "var(--txt)" }}>Sẵn sàng vượt chặng!</span>
-            <span className="sm" style={{ color: "var(--txt2)" }}>Đã học hết từ trong chặng. Thi đạt ≥80% để mở khóa chặng tiếp theo.</span>
+            <span className="sm" style={{ color: "var(--txt2)" }}>Đã học hết chặng. Thi đúng từ 80% để mở chặng sau.</span>
           </span>
           <ArrowRight size={22} color="var(--org-txt)" aria-hidden style={{ flex: "none" }} />
         </Link>
@@ -180,7 +180,7 @@ export default function Home() {
       {profile.goalAsked === false && countLearned(progress, labels) >= ASK_GOAL_AFTER ? (
         <section className="goal" aria-labelledby="goal-ask">
           <span id="goal-ask" className="bb" style={{ color: "var(--ink)" }}>
-            Bạn đã thuộc {countLearned(progress, labels)} từ. Mỗi ngày muốn làm đúng bao nhiêu lần?
+            Mỗi ngày bạn muốn làm đúng bao nhiêu lần?
           </span>
           <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
             {GOALS.map((g) => (
@@ -472,7 +472,7 @@ export default function Home() {
                       Chặng {i + 1} · {l.title}
                     </span>
                     <span className="t-sub" style={{ color: "var(--txt2)" }}>
-                      Xem trước được · vượt chặng {i} để mở trên lộ trình
+                      Xem trước được
                     </span>
                   </span>
                   <ChevronRight size={20} color="var(--txt3)" aria-hidden />

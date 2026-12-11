@@ -21,9 +21,9 @@ export function useCameraIntro(): [boolean, () => void] {
  *  nên căn khung hình trước khi ký lần đầu (docs/NGHIEN_CUU_UX.md F2, F5). Bấm nút thì máy mới hỏi quyền camera. */
 export default function CameraIntro({ onStart }: { onStart: () => void }) {
   const tips: [typeof ScanFace, string, string][] = [
-    [ScanFace, "Thấy từ đầu tới bụng", "Đặt máy xa khoảng một sải tay, để cả hai bàn tay lọt vào khung."],
-    [Sun, "Đủ sáng trên mặt và tay", "Đừng ngồi quay lưng ra cửa sổ."],
-    [ShieldCheck, "Video không rời khỏi máy", "App chỉ đọc vị trí bàn tay để chấm, không gửi hình đi đâu."],
+    [ScanFace, "Thấy từ đầu tới bụng", "Đặt máy xa một sải tay."],
+    [Sun, "Đủ sáng trên mặt và tay", "Đừng ngồi ngược sáng."],
+    [ShieldCheck, "Video không rời khỏi máy", "Không gửi hình đi đâu."],
   ];
   return (
     <section className="card" style={{ gap: 16 }} aria-labelledby="cam-intro">
@@ -44,7 +44,7 @@ export default function CameraIntro({ onStart }: { onStart: () => void }) {
       <Btn icon={Camera} onClick={onStart}>
         Mở camera
       </Btn>
-      <span className="sm center">Máy sẽ hỏi quyền dùng camera. Chưa muốn cho phép thì vẫn xem được video mẫu.</span>
+      <span className="sm center">Máy sẽ hỏi quyền dùng camera.</span>
     </section>
   );
 }

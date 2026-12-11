@@ -95,7 +95,7 @@ export default function SelfCompare({ sample, onGoPractice, onSelfPass }: {
       <div className="tile t-blu" style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         <IconCircle icon={Columns2} bg="var(--surface)" fg="var(--acc)" />
         <span className="bm" style={{ color: "var(--txt)" }}>
-          Quay 3 giây rồi xem cạnh video mẫu: dáng tay, chỗ đặt tay, hướng di chuyển. App không chấm ở bước này. Clip chỉ nằm trên máy và mất khi rời trang.
+          Quay 3 giây rồi so với mẫu. Không chấm điểm, clip không được lưu.
         </span>
       </div>
 

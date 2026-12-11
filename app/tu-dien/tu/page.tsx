@@ -221,7 +221,7 @@ function WordInner() {
             Tự so với mẫu
           </Btn>
           <p className="sm" style={{ margin: 0 }}>
-            App chưa chấm được từ này. Bạn quay 3 giây rồi tự so với video mẫu.
+            Từ này chưa có chấm điểm.
           </p>
         </>
       )}

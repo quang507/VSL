@@ -176,7 +176,7 @@ function Inner() {
           <div className="tile t-blu" style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
             <Info size={22} color="var(--acc)" aria-hidden style={{ flex: "none" }} />
             <span className="bm" style={{ color: "var(--txt)" }}>
-              Xanh dương và xanh lá là hai bàn tay của người làm mẫu (nhìn từ phía camera). {auto ? "Làm liền cả câu, đừng dừng tay giữa chừng: app chấm khi bạn dừng tay." : "Ký liền cả câu trong khoảng 2,5 giây."}
+              Xanh dương và xanh lá là hai bàn tay của người làm mẫu (nhìn từ phía camera). {auto ? "Làm liền cả câu, dừng tay là app chấm." : "Ký liền cả câu trong khoảng 2,5 giây."}
             </span>
           </div>
           <Btn icon={Camera} onClick={() => setStep("practice")}>
@@ -213,7 +213,7 @@ function Inner() {
                       App nhận ra: <b style={{ color: "var(--txt)" }}>{pred.label}</b>
                     </span>
                     <span className="sm" style={{ color: "var(--org-txt)", background: "var(--yel-soft)", padding: "6px 10px", borderRadius: 8, lineHeight: 1.4 }}>
-                      💡 <b>Gợi ý:</b> Làm liền mạch cả câu và giữ bàn tay trong khung hình suốt 2.5 giây.
+                      💡 <b>Gợi ý:</b> Làm liền cả câu, giữ tay trong khung.
                     </span>
                   </div>
                 )}

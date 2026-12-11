@@ -225,7 +225,7 @@ function QuizInner() {
         </Ring>
         <h1 className="d4">{checkpoint ? (pct >= 80 ? "Đạt chuẩn vượt chặng!" : "Chưa đạt, hãy thử lại!") : pct === 100 ? "Tuyệt đối!" : pct >= 80 ? "Giỏi lắm!" : pct >= 50 ? "Khá lắm!" : "Cố lên nhé!"}</h1>
         <p className="bm" style={{ margin: 0 }}>
-          {checkpoint ? "Bạn đã thành thạo chặng học này và mở khóa bài học kế tiếp!" : pct >= 80 ? "Bạn nhớ ký hiệu rất tốt." : "Xem lại mẫu những từ sai rồi thử lại."}
+          {checkpoint ? "Đã mở chặng tiếp theo." : pct >= 80 ? "Bạn nhớ ký hiệu rất tốt." : "Xem lại mẫu những từ sai rồi thử lại."}
         </p>
         <div className="card" style={{ width: "100%", textAlign: "left" }}>
           {deck.map((w, i) => (
@@ -306,7 +306,7 @@ function QuizInner() {
             <span className="eyebrow" style={{ color: "var(--acc)" }}>Ghép cặp</span>
             <h1 className="h3" style={{ margin: 0 }}>Nối từ và video tương ứng</h1>
             <span className="sm" style={{ color: "var(--txt2)" }}>
-              Chạm vào 1 từ và 1 video cử chỉ để tạo thành cặp đúng.
+              Chạm một từ, rồi chạm video đúng với từ đó.
             </span>
           </div>
 

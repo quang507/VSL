@@ -64,7 +64,7 @@ function LessonInner() {
       {!isLessonUnlocked(progress, lessons, idx) && (
         <div className="card card--row" role="note">
           <Lock size={20} color="var(--txt2)" aria-hidden />
-          <span className="bm">Chặng này chưa mở trên lộ trình. Bạn vẫn xem và tập được; vượt chặng {idx} để nó hiện trên bản đồ.</span>
+          <span className="bm">Chặng này chưa mở trên lộ trình, nhưng vẫn tập được.</span>
         </div>
       )}
 

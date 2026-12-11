@@ -114,7 +114,7 @@ export default function Translate() {
           <span className="sm">{items.length} từ</span>
         </div>
         {items.length === 0 ? (
-          <span className="bm">Làm từng từ trước camera. Sau mỗi từ, dừng tay một chút hoặc hạ tay xuống.</span>
+          <span className="bm">Làm từng từ, dừng tay một chút giữa các từ.</span>
         ) : (
           <div className="row wrap" style={{ gap: 8 }}>
             {items.map((it, i) => {
