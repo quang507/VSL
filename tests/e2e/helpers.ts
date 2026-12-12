@@ -48,6 +48,8 @@ export const ALL_PAGES = [
   "/cau/luyen/?i=13",
   "/dich/",
   "/the-ghi-nho/",
+  "/do-nguoi-than/",
+  "/tinh-huong/",
   "/quiz/",
   "/cai-dat/",
   "/quyen-rieng-tu/",

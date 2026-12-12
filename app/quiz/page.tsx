@@ -278,11 +278,9 @@ function QuizInner() {
       </div>
 
       {checkpoint && (
-        <div className="tile t-yel" style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-          <span style={{ fontSize: 22 }}>🛡️</span>
-          <span className="bm" style={{ color: "var(--txt)" }}>
-            <strong>Bài thi vượt chặng:</strong> đúng từ 80% trở lên thì chặng tiếp theo mở trên bản đồ.
-          </span>
+        <div className="row row--between">
+          <span className="h4">Thi vượt chặng</span>
+          <span className="bb">Cần đúng 80%</span>
         </div>
       )}
 
@@ -319,17 +317,13 @@ function QuizInner() {
       {quizMode === "match" ? (
         <section className="col" style={{ gap: 16 }} aria-label="Ghép cặp phản xạ">
           <div className="col col--tight">
-            <span className="eyebrow" style={{ color: "var(--acc)" }}>Ghép cặp</span>
-            <h1 className="h3" style={{ margin: 0 }}>Nối từ và video tương ứng</h1>
-            <span className="sm" style={{ color: "var(--txt2)" }}>
-              Chạm một từ, rồi chạm video đúng với từ đó.
-            </span>
+            <h1 className="h3" style={{ margin: 0 }}>Ghép từ với video</h1>
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 12 }}>
             {/* Cột trái: Từ vựng */}
             <div className="col" style={{ gap: 10 }}>
-              <span className="eyebrow" style={{ textAlign: "center" }}>Từ vựng</span>
+              <span className="eyebrow" style={{ textAlign: "center" }}>Từ</span>
               {matchSet.map((w) => {
                 const isMatched = matchedWords.includes(w);
                 const isSelected = selectedText === w;
@@ -376,7 +370,7 @@ function QuizInner() {
 
             {/* Cột phải: Video cử chỉ */}
             <div className="col" style={{ gap: 10 }}>
-              <span className="eyebrow" style={{ textAlign: "center" }}>Cử chỉ</span>
+              <span className="eyebrow" style={{ textAlign: "center" }}>Video</span>
               {matchVideos.map((w, n) => {
                 const isMatched = matchedWords.includes(w);
                 const isSelected = selectedVideo === w;
@@ -426,8 +420,7 @@ function QuizInner() {
 
           {matchedWords.length === matchSet.length && matchSet.length > 0 && (
             <div className="card" style={{ background: "var(--grn-soft)", borderColor: "var(--grn)", padding: "16px 20px", alignItems: "center", textAlign: "center", gap: 12 }}>
-              <span className="h3" style={{ color: "var(--grn-txt)", margin: 0 }}>🎉 Xuất sắc! Ghép đúng toàn bộ!</span>
-              <span className="bm" style={{ color: "var(--txt)" }}>Bạn đã ghi nhớ rất tốt các cử chỉ tương ứng.</span>
+              <span className="h3" style={{ color: "var(--grn-txt)", margin: 0 }}>Ghép đúng hết!</span>
               <Btn
                 onClick={() => {
                   setMatchSet(shuffle(labels).slice(0, 4));

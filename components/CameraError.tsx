@@ -1,7 +1,9 @@
 "use client";
 
-import { CameraOff, RotateCcw } from "lucide-react";
+import { useEffect, useState } from "react";
+import { CameraOff, RotateCcw, Settings } from "lucide-react";
 import type { CameraProblem } from "@/lib/camera";
+import { isAndroidApp, openAppSettings } from "@/lib/share";
 
 const TEXT: Record<CameraProblem, string> = {
   denied: "Chưa mở được camera. Cho phép camera trong cài đặt rồi bấm Thử lại.",
@@ -16,6 +18,8 @@ const TEXT: Record<CameraProblem, string> = {
  * Trình duyệt chỉ hỏi quyền lại sau khi tải lại trang.
  */
 export default function CameraError({ problem = "other", note }: { problem?: CameraProblem; note?: string }) {
+  const [canOpenSettings, setCanOpenSettings] = useState(false);
+  useEffect(() => setCanOpenSettings(problem === "denied" && isAndroidApp()), [problem]);
   return (
     <div className="tile t-red" role="alert" style={{ gap: 12 }}>
       <div className="row" style={{ gap: 12, alignItems: "flex-start" }}>
@@ -25,9 +29,16 @@ export default function CameraError({ problem = "other", note }: { problem?: Cam
           {note ? ` ${note}` : ""}
         </span>
       </div>
-      <button type="button" className="btn btn--tertiary btn--md" onClick={() => window.location.reload()} style={{ alignSelf: "flex-start" }}>
-        <RotateCcw size={20} aria-hidden /> Thử lại
-      </button>
+      <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+        {canOpenSettings && (
+          <button type="button" className="btn btn--accent btn--md" onClick={() => void openAppSettings()}>
+            <Settings size={20} aria-hidden /> Mở cài đặt
+          </button>
+        )}
+        <button type="button" className="btn btn--tertiary btn--md" onClick={() => window.location.reload()}>
+          <RotateCcw size={20} aria-hidden /> Thử lại
+        </button>
+      </div>
     </div>
   );
 }

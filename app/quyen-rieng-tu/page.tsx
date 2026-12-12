@@ -48,7 +48,7 @@ export default function PrivacyPage() {
         <p className="bm" style={{ margin: 0, color: "var(--txt)" }}>
           Câu hỏi về dữ liệu hoặc muốn báo lỗi, gửi thư tới:
         </p>
-        <a href="mailto:quanggooner1996@gmail.com" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, color: "var(--acc)", fontWeight: 700, textDecoration: "underline", width: "fit-content" }}>
+        <a href="mailto:quanggooner1996@gmail.com" style={{ display: "inline-flex", alignItems: "center", minHeight: 48, color: "var(--acc)", fontWeight: 700, textDecoration: "underline", width: "fit-content" }}>
           quanggooner1996@gmail.com
         </a>
       </section>

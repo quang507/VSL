@@ -186,8 +186,8 @@ test.describe("K4 · camera hỏng", () => {
     await page.getByRole("button", { name: "Làm trước camera" }).click();
     await expect.poll(live, { timeout: 20_000 }).toBe(1);
     // đổi qua lại giữa các bước: không bao giờ giữ hai luồng cùng lúc
-    for (const b of ["Tự so", "Làm & chấm", "Tự so", "Xem mẫu"]) {
-      await page.getByRole("button", { name: b, exact: true }).click();
+    for (const b of ["Tự quay", "Chấm điểm", "Tự quay", "Xem mẫu"]) {
+      await page.getByRole("group", { name: "Bước" }).getByRole("button", { name: b, exact: true }).click();
       await page.waitForTimeout(700);
       expect(await live()).toBeLessThanOrEqual(1);
     }
@@ -245,7 +245,7 @@ test("K4b · điện thoại cầm dọc: cả khung camera lẫn kết quả ch
   });
   await page.goto("/practice/?word=Ch%C3%A0o&lesson=chao-hoi");
   await page.getByRole("button", { name: "Làm trước camera" }).click();
-  const status = page.getByRole("status").filter({ hasText: "app tự chấm" });
+  const status = page.getByRole("status").filter({ hasText: "Làm theo mẫu" });
   await expect(status).toBeVisible({ timeout: 90_000 });
   const box = async (sel: string) => page.locator(sel).first().evaluate((e) => { const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, w: r.width, h: r.height }; });
   const cam = await box(".cam");
@@ -312,10 +312,10 @@ test.describe("K6 · bấm dồn, quay lại, đi nhanh", () => {
     await seedUser(page);
     await page.goto("/practice/?word=Ch%C3%A0o&lesson=chao-hoi");
     for (let i = 0; i < 12; i++) {
-      await page.getByRole("button", { name: ["Làm & chấm", "Xem mẫu", "Tự so"][i % 3], exact: true }).click();
+      await page.getByRole("group", { name: "Bước" }).getByRole("button", { name: ["Chấm điểm", "Xem mẫu", "Tự quay"][i % 3], exact: true }).click();
       await page.waitForTimeout(i % 2 ? 60 : 250);
     }
-    await page.getByRole("button", { name: "Làm & chấm", exact: true }).click();
+    await page.getByRole("group", { name: "Bước" }).getByRole("button", { name: "Chấm điểm", exact: true }).click();
     await expect(page.getByText(/Đưa tay vào khung|Lùi ra|Để cả mặt/).first()).toBeVisible({ timeout: 25_000 });
     await alive(page);
     expect(errors).toEqual([]);
@@ -339,7 +339,7 @@ test.describe("K6 · bấm dồn, quay lại, đi nhanh", () => {
     const errors = watch(page);
     await seedUser(page);
     await page.goto("/practice/?word=Ch%C3%A0o&lesson=chao-hoi");
-    await page.getByRole("button", { name: "Tự so với mẫu" }).click();
+    await page.getByRole("button", { name: "Tự quay để so" }).click();
     await expect(page.getByText(/Đưa tay vào khung|Lùi ra|Để cả mặt/).first()).toBeVisible({ timeout: 25_000 });
     await page.getByRole("button", { name: /Quay 3 giây/ }).click();
     await page.waitForTimeout(800);
@@ -354,7 +354,7 @@ test.describe("K6 · bấm dồn, quay lại, đi nhanh", () => {
     const errors = watch(page);
     await seedUser(page, { progress: false });
     await page.goto("/practice/?word=Ch%C3%A0o&lesson=chao-hoi");
-    await page.getByRole("button", { name: "Tự so với mẫu" }).click();
+    await page.getByRole("button", { name: "Tự quay để so" }).click();
     await expect(page.getByText(/Đưa tay vào khung|Lùi ra|Để cả mặt/).first()).toBeVisible({ timeout: 25_000 });
     await page.getByRole("button", { name: /Quay 3 giây/ }).click();
     await page.getByRole("button", { name: /Giống mẫu rồi/ }).click({ timeout: 60_000 });

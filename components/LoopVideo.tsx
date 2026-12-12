@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { sampleUrl } from "@/lib/theme";
+import { WifiOff } from "lucide-react";
 import { useProfile } from "@/lib/profile";
 import { keepOffline } from "@/lib/keepOffline";
 
@@ -109,6 +110,13 @@ export default function LoopVideo({
 
   return (
     <div className={`vid ${className ?? ""}`} style={{ ...style, position: "relative" }}>
+      {broken && word && (
+        // Không tải được (mất mạng): nói rõ thay vì ô đen trống
+        <span className="col" style={{ position: "absolute", inset: 0, alignItems: "center", justifyContent: "center", gap: 6, padding: 8, textAlign: "center", fontSize: 13, fontWeight: 600, color: "#fff", background: "#1e2e5c" }}>
+          <WifiOff size={22} aria-hidden />
+          Chưa tải được video
+        </span>
+      )}
       {!broken && word && (
         <>
           <video
@@ -157,18 +165,18 @@ export default function LoopVideo({
                   borderRadius: 16,
                   fontSize: 12,
                   fontWeight: 700,
-                  minWidth: 44,
-                  minHeight: 44,
+                  minWidth: 48,
+                  minHeight: 48,
                   padding: "0 10px",
                   display: "inline-flex",
                   alignItems: "center",
                   justifyContent: "center",
                   cursor: "pointer",
                 }}
-                aria-label="Xem từng khung hình"
-                title="Xem từng khung hình"
+                aria-label="Xem từng hình"
+                title="Xem từng hình"
               >
-                Từng khung
+                Xem từng hình
               </button>
             )}
             {allowSpeedToggle && (
@@ -182,8 +190,8 @@ export default function LoopVideo({
                   borderRadius: 16,
                   fontSize: 12,
                   fontWeight: 700,
-                  minWidth: 44,
-                  minHeight: 44,
+                  minWidth: 48,
+                  minHeight: 48,
                   padding: "4px 8px",
                   display: "inline-flex",
                   alignItems: "center",
@@ -224,8 +232,8 @@ export default function LoopVideo({
                     border: "none",
                     color: "#fff",
                     borderRadius: 12,
-                    minWidth: 44,
-                    minHeight: 44,
+                    minWidth: 48,
+                    minHeight: 48,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -256,8 +264,8 @@ export default function LoopVideo({
                     border: "none",
                     color: "#fff",
                     borderRadius: 12,
-                    minWidth: 44,
-                    minHeight: 44,
+                    minWidth: 48,
+                    minHeight: 48,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -312,8 +320,8 @@ export default function LoopVideo({
                     border: "none",
                     color: "#fff",
                     borderRadius: 12,
-                    minWidth: 44,
-                    minHeight: 44,
+                    minWidth: 48,
+                    minHeight: 48,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",

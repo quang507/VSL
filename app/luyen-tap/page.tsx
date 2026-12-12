@@ -3,7 +3,7 @@
 import { asset } from "@/lib/base";
 import { useMemo } from "react";
 import Link from "next/link";
-import { Copy, ArrowRight, Camera, ChevronRight, Languages, RotateCcw, Zap, Hash } from "lucide-react";
+import { Copy, ArrowRight, Camera, ChevronRight, Languages, RotateCcw, Zap, Hash, Users, MessageCircleQuestion } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
 import { Btn } from "@/components/ui";
 import { useLabels } from "@/lib/useLabels";
@@ -22,7 +22,6 @@ export default function PracticeHub() {
   const now = useNow();
   const [progress] = useProgress();
   const due = useMemo(() => dueWords(progress, labels), [progress, labels]);
-  const learnedCount = useMemo(() => Object.values(progress.words).filter((s) => s.correct > 0).length, [progress]);
 
   // Từ yếu: đã luyện nhưng tỉ lệ đúng thấp nhất
   const weak = useMemo(
@@ -48,7 +47,7 @@ export default function PracticeHub() {
             Luyện tập
           </h1>
         </div>
-        <Link href="/ho-so" className="pill" style={{ background: "var(--surface)", boxShadow: "var(--shadow-tile)", padding: "8px 14px 8px 10px", minHeight: 44, fontSize: 14 }} aria-label={`Chuỗi ${dayStreak(progress)} ngày`}>
+        <Link href="/ho-so" className="pill" style={{ background: "var(--surface)", boxShadow: "var(--shadow-tile)", padding: "8px 14px 8px 10px", minHeight: 48, fontSize: 14 }} aria-label={`Chuỗi ${dayStreak(progress)} ngày`}>
           <Zap size={22} color="var(--org)" fill="var(--org)" aria-hidden />
           {dayStreak(progress)} ngày
         </Link>
@@ -70,9 +69,6 @@ export default function PracticeHub() {
               ôn lại
             </span>
           </div>
-          <span style={{ fontSize: 14, fontWeight: 500 }}>
-            {due.length ? `Khoảng ${Math.max(1, Math.round(due.length * 0.5))} phút` : "Chưa có từ nào cần ôn."}
-          </span>
           <Btn href="/quiz?mode=review" level="tertiary" size="md" block={false} disabled={!due.length} style={{ width: "fit-content", minHeight: 48 }}>
             Ôn ngay
           </Btn>
@@ -84,14 +80,13 @@ export default function PracticeHub() {
       </section>
 
       <h2 className="h4">Chế độ luyện</h2>
-      <div style={{ display: "flex", gap: 12, height: 200 }}>
+      <div style={{ display: "flex", gap: 12, minHeight: 200 }}>
         <Link href="/the-ghi-nho" className="tile t-yel" style={{ flex: 1, minWidth: 0, justifyContent: "flex-start" }}>
           <span className="icon-circle" style={{ width: 48, height: 48, background: "var(--surface)", boxShadow: "var(--shadow-tile)" }}>
             <Copy size={24} aria-hidden />
           </span>
           <span className="col" style={{ gap: 2 }}>
             <span className="h4">Thẻ ghi nhớ</span>
-            <span className="t-sub">{labels.length} thẻ · lật thẻ và tự chấm</span>
           </span>
           <span className="grow" />
           <span className="row" style={{ gap: 6, fontSize: 14, fontWeight: 600, color: "var(--yel-txt)" }}>
@@ -104,7 +99,6 @@ export default function PracticeHub() {
             <img src={asset("/img/hand_yellow.png")} alt="" style={{ width: 40, height: 40, objectFit: "contain", flex: "none" }} />
             <span className="col" style={{ gap: 2, minWidth: 0 }}>
               <span className="h4">Đố vui</span>
-              <span className="t-sub">8 từ · {learnedCount} đã thuộc</span>
             </span>
           </Link>
           <Link href="/tu-dien" className="tile t-pnk" style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 10 }}>
@@ -112,11 +106,29 @@ export default function PracticeHub() {
               <Camera size={22} aria-hidden />
             </span>
             <span className="col" style={{ gap: 2, minWidth: 0 }}>
-              <span className="h4">Tự chọn</span>
-              <span className="t-sub">Từ bất kỳ</span>
+              <span className="h4">Chọn từ</span>
             </span>
           </Link>
         </div>
+      </div>
+
+      <div className="grid2">
+        <Link href="/do-nguoi-than" className="tile t-org" style={{ gap: 10 }}>
+          <span className="icon-circle" style={{ width: 48, height: 48, background: "var(--surface)", boxShadow: "var(--shadow-tile)" }}>
+            <Users size={24} color="var(--org-txt)" aria-hidden />
+          </span>
+          <span className="col" style={{ gap: 2 }}>
+            <span className="h4">Chơi 2 người</span>
+          </span>
+        </Link>
+        <Link href="/tinh-huong" className="tile t-blu" style={{ gap: 10 }}>
+          <span className="icon-circle" style={{ width: 48, height: 48, background: "var(--surface)", boxShadow: "var(--shadow-tile)" }}>
+            <MessageCircleQuestion size={24} color="var(--acc)" aria-hidden />
+          </span>
+          <span className="col" style={{ gap: 2 }}>
+            <span className="h4">Chọn video đúng</span>
+          </span>
+        </Link>
       </div>
 
       <Link href="/tu-dien?tab=abc" className="tile t-yel" style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
@@ -124,22 +136,14 @@ export default function PracticeHub() {
           <Hash size={24} color="var(--org)" aria-hidden />
         </span>
         <span className="col grow" style={{ gap: 2, minWidth: 0 }}>
-          <span className="badge badge--s badge--yel" style={{ width: "fit-content" }}>
-            Chữ cái ngón tay
-          </span>
           <span className="h4">Bảng chữ cái & Chữ số</span>
-          <span className="t-sub">38 chữ cái & dấu, 24 số · nền tảng đánh vần ngón tay</span>
         </span>
         <ChevronRight size={20} aria-hidden />
       </Link>
 
       <Link href="/cau" className="tile t-pur" style={{ flexDirection: "row", gap: 8, padding: "18px 0 0 18px", alignItems: "flex-start" }}>
         <span className="col grow" style={{ gap: 4, paddingBottom: 18, minWidth: 0 }}>
-          <span className="badge badge--s" style={{ background: "var(--pur)", color: "#fff" }}>
-            Mới
-          </span>
           <span className="h4">Câu giao tiếp</span>
-          <span className="t-sub">59 câu làm liền mạch: chào hỏi, đi khám, mua sắm</span>
         </span>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={asset("/img/presenter_peace.png")} alt="" style={{ width: 112, height: 140, objectFit: "contain", flex: "none" }} />
@@ -150,12 +154,11 @@ export default function PracticeHub() {
         </span>
         <span className="col grow" style={{ gap: 2, minWidth: 0 }}>
           <span className="h4">Dịch ký hiệu</span>
-          <span className="t-sub">Làm liên tục, app hiện chữ và đọc to · thử nghiệm</span>
         </span>
         <ChevronRight size={20} aria-hidden />
       </Link>
 
-      <h2 className="h4">Từ yếu cần luyện</h2>
+      <h2 className="h4">Từ hay làm sai</h2>
       {weak.length === 0 ? (
         <p className="bm" style={{ margin: 0 }}>
           Chưa có từ nào.

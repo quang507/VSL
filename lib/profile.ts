@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 const KEY = "vsl-profile-v1";
 
 export type Region = "hcm" | "hn" | "hp" | "all";
-export type ExperienceLevel = "beginner" | "intermediate" | "advanced";
 
 export interface Profile {
   name: string;
@@ -16,20 +15,17 @@ export interface Profile {
   slowVideo: boolean; // phát video mẫu chậm mặc định
   autoSign: boolean; // tự chấm khi ký, không cần bấm nút (mặc định bật)
   leftHanded: boolean; // thuận tay trái: tự động lật gương toàn bộ video mẫu
-  reminder: boolean; // nhắc nhở học hàng ngày
-  reminderTime: string; // giờ nhắc học hàng ngày (vd: 20:00)
-  experienceLevel?: ExperienceLevel; // trình độ đầu vào (luồng chào mừng cũ, trước 12/2026; không còn hỏi)
   /** false = chưa hỏi mục tiêu mỗi ngày (luồng chào mừng mới hỏi sau 3 từ đầu tiên). undefined = người dùng luồng cũ, đã chọn rồi */
   goalAsked?: boolean;
   /** Đã xem màn căn khung hình trước lần dùng camera đầu tiên */
   cameraIntroSeen?: boolean;
 }
 
-export const REGIONS: { id: Region; name: string; sub: string }[] = [
-  { id: "hcm", name: "TP. Hồ Chí Minh", sub: "Phổ biến nhất" },
-  { id: "hn", name: "Hà Nội", sub: "Ký hiệu miền Bắc" },
-  { id: "hp", name: "Hải Phòng", sub: "Ký hiệu miền Bắc" },
-  { id: "all", name: "Chưa rõ / Toàn quốc", sub: "Hiện ký hiệu phổ biến mọi vùng" },
+export const REGIONS: { id: Region; name: string }[] = [
+  { id: "hcm", name: "TP. Hồ Chí Minh" },
+  { id: "hn", name: "Hà Nội" },
+  { id: "hp", name: "Hải Phòng" },
+  { id: "all", name: "Chưa rõ / Toàn quốc" },
 ];
 
 export function emptyProfile(): Profile {
@@ -42,8 +38,6 @@ export function emptyProfile(): Profile {
     slowVideo: false,
     autoSign: true,
     leftHanded: false,
-    reminder: false,
-    reminderTime: "20:00",
   };
 }
 

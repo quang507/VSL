@@ -3,7 +3,7 @@
 import { asset } from "@/lib/base";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Search, X, CheckCircle2, ChevronRight, Camera, ArrowRight, AlarmClock, RotateCcw, Zap, WifiOff, Play, Timer, Volume2 } from "lucide-react";
+import { Search, X, CheckCircle2, ChevronRight, Camera, ArrowRight, AlarmClock, RotateCcw, Zap, WifiOff, Play, Timer } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
 import LoopVideo from "@/components/LoopVideo";
 import { Segmented } from "@/components/ui";
@@ -299,7 +299,7 @@ export default function Dictionary() {
         <Search size={20} color="var(--acc)" aria-hidden />
         <input ref={searchRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm từ bạn muốn học" aria-label="Tìm từ, gõ có dấu hoặc không dấu" />
         {q && (
-          <button type="button" onClick={() => setQ("")} aria-label="Xoá tìm kiếm" style={{ border: "none", background: "none", minWidth: 44, minHeight: 44 }}>
+          <button type="button" onClick={() => setQ("")} aria-label="Xoá tìm kiếm" style={{ border: "none", background: "none", minWidth: 48, minHeight: 48 }}>
             <X size={20} aria-hidden />
           </button>
         )}
@@ -357,7 +357,7 @@ export default function Dictionary() {
                 <span className="badge badge--s badge--yel">
                   <Zap size={12} fill="currentColor" aria-hidden /> Từ của ngày
                 </span>
-                <span className="d4" style={{ wordBreak: "break-word" }}>
+                <span className="d4" style={{ wordBreak: "break-word", fontSize: "calc(36px / max(1, var(--tz, 1) / 1.2))" }}>
                   {wordOfDay}
                 </span>
                 <span className="t-sub">{topicOf[wordOfDay]}</span>
@@ -371,7 +371,7 @@ export default function Dictionary() {
           {/* Chủ đề phổ biến */}
           <div className="row row--between" style={{ marginTop: 8 }}>
             <h2 className="sub">Chủ đề phổ biến</h2>
-            <button type="button" className="btn btn--ghost btn--sm" onClick={() => setAllTopics(!allTopics)} style={{ minHeight: 44 }}>
+            <button type="button" className="btn btn--ghost btn--sm" onClick={() => setAllTopics(!allTopics)} style={{ minHeight: 48 }}>
               {allTopics ? "Thu gọn" : "Tất cả"} <ArrowRight size={16} aria-hidden />
             </button>
           </div>
@@ -473,7 +473,7 @@ export default function Dictionary() {
               value={tab}
               onChange={pickTab}
               items={[
-                { v: "cam", label: `Có chấm · ${labels.length}` },
+                { v: "cam", label: `Chấm điểm · ${labels.length}` },
                 { v: "abc", label: "Chữ cái & Số" },
                 { v: "all", label: `Bộ GD&ĐT · ${entries.length ? entries.length.toLocaleString("vi") : "…"}` },
               ]}
@@ -536,11 +536,8 @@ export default function Dictionary() {
                 {!trainerActive ? (
                   <div className="col" style={{ gap: 12 }}>
                     <div className="row row--between" style={{ alignItems: "center" }}>
-                      <span className="h4" style={{ color: "var(--acc)" }}>Luyện đọc chữ cái ngón tay</span>
+                      <span className="h4" style={{ color: "var(--acc)" }}>Nhìn tay đoán chữ</span>
                     </div>
-                    <span className="bm" style={{ color: "var(--txt)", fontSize: 14 }}>
-                      Xem người khác đánh vần rồi đoán chữ.
-                    </span>
 
                     {/* Lựa chọn Chế độ & Tốc độ */}
                     <div className="col" style={{ gap: 8 }}>
@@ -550,7 +547,7 @@ export default function Dictionary() {
                           className="chip"
                           aria-pressed={trainerMode === "letter"}
                           onClick={() => setTrainerMode("letter")}
-                          style={{ minHeight: 44 }}
+                          style={{ minHeight: 48 }}
                         >
                           Chữ cái đơn
                         </button>
@@ -559,7 +556,7 @@ export default function Dictionary() {
                           className="chip"
                           aria-pressed={trainerMode === "word"}
                           onClick={() => setTrainerMode("word")}
-                          style={{ minHeight: 44 }}
+                          style={{ minHeight: 48 }}
                         >
                           Đọc chuỗi từ (Word)
                         </button>
@@ -578,7 +575,7 @@ export default function Dictionary() {
                             className="chip"
                             aria-pressed={trainerSpeed === sp.val}
                             onClick={() => setTrainerSpeed(sp.val)}
-                            style={{ minHeight: 44, padding: "0 10px", fontSize: 13 }}
+                            style={{ minHeight: 48, padding: "0 10px", fontSize: 13 }}
                           >
                             {sp.label}
                           </button>
@@ -589,7 +586,7 @@ export default function Dictionary() {
                     <button
                       type="button"
                       className="btn btn--primary btn--md"
-                      style={{ marginTop: 4, alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 8, minHeight: 44 }}
+                      style={{ marginTop: 4, alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 8, minHeight: 48 }}
                       onClick={() => {
                         setTrainerActive(true);
                         setTrainerScore(0);
@@ -614,7 +611,7 @@ export default function Dictionary() {
                           <button
                             type="button"
                             className="btn btn--secondary btn--sm"
-                            style={{ minHeight: 44, display: "inline-flex", alignItems: "center", gap: 6 }}
+                            style={{ minHeight: 48, display: "inline-flex", alignItems: "center", gap: 6 }}
                             onClick={() => playWordSequence(wordLetterEntries, trainerSpeed)}
                             aria-label="Xem lại chuỗi ngón tay"
                           >
@@ -625,7 +622,7 @@ export default function Dictionary() {
                         <button
                           type="button"
                           className="btn btn--tertiary btn--sm"
-                          style={{ minHeight: 44 }}
+                          style={{ minHeight: 48 }}
                           onClick={() => {
                             if (wordTimerRef.current) clearInterval(wordTimerRef.current);
                             setTrainerActive(false);
@@ -696,7 +693,7 @@ export default function Dictionary() {
                                 <div className="col" role="alert" style={{ position: "absolute", inset: 0, alignItems: "center", justifyContent: "center", gap: 8, color: "#fff", textAlign: "center", padding: 12 }}>
                                   <WifiOff size={24} aria-hidden />
                                   <span className="bb">Không tải được video. Cần có mạng để xem từ điển Bộ GD&ĐT.</span>
-                                  <button type="button" className="btn btn--tertiary btn--md" onClick={() => setFailedVid(null)} style={{ minHeight: 44 }}>
+                                  <button type="button" className="btn btn--tertiary btn--md" onClick={() => setFailedVid(null)} style={{ minHeight: 48 }}>
                                     <RotateCcw size={16} aria-hidden /> Thử lại
                                   </button>
                                 </div>
@@ -736,7 +733,7 @@ export default function Dictionary() {
                                   fontSize: 20,
                                   fontWeight: 700,
                                   minHeight: 52,
-                                  minWidth: 44,
+                                  minWidth: 48,
                                   background: isWin ? "var(--pos)" : "var(--surface)",
                                   color: isWin ? "#fff" : "var(--txt)",
                                   borderColor: isWin ? "var(--pos)" : "var(--edge)",
@@ -752,13 +749,6 @@ export default function Dictionary() {
                     )}
                   </div>
                 )}
-              </div>
-
-              <div className="card" style={{ gap: 6, background: "var(--surface)", padding: "16px 18px", boxShadow: "var(--shadow-tile)" }}>
-                <span className="h4" style={{ color: "var(--txt)" }}>Bảng chữ cái ngón tay</span>
-                <span className="bm" style={{ color: "var(--txt2)", fontSize: 14, lineHeight: 1.5 }}>
-                  Dùng để đánh vần tên riêng và số. Chọn một chữ để xem mẫu.
-                </span>
               </div>
 
               <div className="col" style={{ gap: 10 }}>
@@ -843,7 +833,7 @@ export default function Dictionary() {
                 <div className="tile t-yel" role="status" style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
                   <WifiOff size={22} color="var(--yel-txt)" aria-hidden style={{ flex: "none" }} />
                   <span className="bm" style={{ color: "var(--txt)" }}>
-                    Đang không có mạng. Video của từ điển này cần mạng. 100 từ ở tab “Có chấm” vẫn học được.
+                    Đang không có mạng. Video của từ điển này cần mạng. 100 từ ở tab “Chấm điểm” vẫn học được.
                   </span>
                 </div>
               )}

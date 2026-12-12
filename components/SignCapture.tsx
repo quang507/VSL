@@ -47,8 +47,7 @@ export default function SignCapture(props: Props) {
   };
   return (
     <div className="col" style={{ gap: 10 }}>
-      <div className="row row--between" style={{ alignItems: "center" }}>
-        <span className="eyebrow" style={{ color: "var(--txt2)" }}>Chế độ camera</span>
+      <div className="row" style={{ alignItems: "center", justifyContent: "flex-end" }}>
         <div className="row" style={{ gap: 4, background: "var(--neu)", padding: 3, borderRadius: 12 }}>
           <button
             type="button"
@@ -66,7 +65,7 @@ export default function SignCapture(props: Props) {
             }}
             onClick={() => toggleMode(true)}
           >
-            ⚡ Tự động chấm
+            Tự động
           </button>
           <button
             type="button"
@@ -84,7 +83,7 @@ export default function SignCapture(props: Props) {
             }}
             onClick={() => toggleMode(false)}
           >
-            ⏱ Bấm 3-2-1
+            Bấm nút
           </button>
         </div>
       </div>
@@ -151,10 +150,10 @@ function AutoCapture({ modelUrl, labelsUrl, features = "hands", onResult, locked
           : status === "thinking"
             ? "Đang chấm…"
             : status === "watching"
-              ? "Đang xem bạn làm. Xong thì giữ yên tay hoặc hạ tay xuống."
+              ? "Xong thì hạ tay xuống"
               : unclear
-                ? (targetRef.current ? `Chưa nhận ra ký hiệu “${targetRef.current}”. Cứ vẫy tay theo video mẫu nhé.` : "Chưa nhìn rõ động tác. Làm lại chậm hơn một chút nhé.")
-                : "Cứ làm theo mẫu, app tự chấm. Không cần bấm nút.";
+                ? (targetRef.current ? "Chưa nhận ra, làm lại nhé" : "Chưa rõ, làm chậm hơn nhé")
+                : "Làm theo mẫu";
 
   return (
     <>

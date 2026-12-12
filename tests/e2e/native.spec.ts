@@ -21,10 +21,10 @@ async function capacitor(page: Page) {
 test.beforeEach(({}, info) => test.skip(info.project.name !== "desktop-chromium", "chạy một lần là đủ"));
 
 for (const [url, want] of [
-  ["/practice/?word=Ch%C3%A0o&lesson=chao-hoi", "Xem mẫu rồi làm theo"],
+  ["/practice/?word=Ch%C3%A0o&lesson=chao-hoi", "Tự quay để so"],
   ["/tu-dien/tu/?w=nh%C3%A2n%20vi%C3%AAn", "nhân viên"],
   ["/cai-dat/", "Sao lưu dữ liệu"],
-  ["/quiz/?checkpoint=chao-hoi", "Bài thi vượt chặng"],
+  ["/quiz/?checkpoint=chao-hoi", "Thi vượt chặng"],
 ] as const)
   test(`bản cài · tải lại ở ${decodeURIComponent(url)} vẫn đúng trang`, async ({ page }) => {
     const errors: string[] = [];

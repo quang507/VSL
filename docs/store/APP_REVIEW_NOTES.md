@@ -22,7 +22,7 @@ HOW TO TEST THE MAIN FEATURE (about 2 minutes)
 4. Stand about 1 m from the phone so your head, both hands and waist are visible, then copy
    the sign shown in the small sample video in the corner. There is no button to press: the app
    scores the sign automatically when your hands stop moving or go down.
-   (A button with a 3-2-1 countdown is available in Settings → "Tự chấm khi ký" off.)
+   (A button with a 3-2-1 countdown is available in Settings → "Tự động chấm điểm" off.)
 5. The app shows the result with text, a green or red screen-edge flash and a haptic pattern
    (one tap = correct, two taps = not recognised). Sound is optional because the audience is Deaf.
 

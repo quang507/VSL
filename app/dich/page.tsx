@@ -3,7 +3,7 @@
 import CameraError from "@/components/CameraError";
 import { UNCLEAR_PHRASES } from "@/lib/phrases";
 import { useEffect, useState } from "react";
-import { Volume2, Maximize2, Trash2, Pause, Play, X, Info, Hand, Loader2, FlaskConical, BookOpen } from "lucide-react";
+import { Volume2, Maximize2, Trash2, Pause, Play, X, Hand, Loader2, FlaskConical, BookOpen } from "lucide-react";
 import CameraStage from "@/components/CameraStage";
 import { useCanSpeak } from "@/lib/useCanSpeak";
 import { Btn, Dialog, IconBtn, Pill, Segmented, TopBar } from "@/components/ui";
@@ -76,7 +76,7 @@ export default function Translate() {
       </Pill>
     ) : (
       <Pill bg="var(--grn-soft)" fg="var(--grn-txt)" icon={Hand}>
-        Sẵn sàng · làm từng từ rồi hạ tay
+        Làm từng từ, rồi hạ tay
       </Pill>
     );
 
@@ -116,7 +116,7 @@ export default function Translate() {
           <span className="sm">{items.length} từ</span>
         </div>
         {items.length === 0 ? (
-          <span className="bm">Làm từng từ, dừng tay một chút giữa các từ.</span>
+          <span className="bm">Chưa có từ nào</span>
         ) : (
           <div className="row wrap" style={{ gap: 8 }}>
             {items.map((it, i) => {
@@ -129,7 +129,7 @@ export default function Translate() {
                   onClick={() => setEditing(i)}
                   className="pill"
                   style={{
-                    minHeight: 44,
+                    minHeight: 48,
                     fontSize: 17,
                     padding: "8px 14px",
                     border: low ? "2px dashed var(--org)" : "2px solid var(--brand-bd)",
@@ -192,7 +192,7 @@ export default function Translate() {
             <Link
               href={wordUrl(items[editing]?.top[items[editing]?.pick]?.label ?? "")}
               className="btn btn--secondary btn--md"
-              style={{ flex: 1, minHeight: 44, textDecoration: "none", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6 }}
+              style={{ flex: 1, minHeight: 48, textDecoration: "none", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6 }}
             >
               <BookOpen size={18} aria-hidden /> Tra từ điển
             </Link>

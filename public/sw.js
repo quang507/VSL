@@ -8,7 +8,7 @@
 const CACHE = "vslv-v2";
 
 // Các màn nạp sẵn lúc cài, để mất mạng vẫn mở được cả màn chưa vào bao giờ
-const PAGES = ["", "luyen-tap/", "tu-dien/", "tu-dien/tu/", "tu-dien/luyen/", "ho-so/", "cai-dat/", "lesson/", "practice/", "quiz/", "the-ghi-nho/", "cau/", "cau/luyen/", "dich/", "chao-mung/", "quyen-rieng-tu/"];
+const PAGES = ["", "luyen-tap/", "tu-dien/", "tu-dien/tu/", "tu-dien/luyen/", "ho-so/", "cai-dat/", "lesson/", "practice/", "quiz/", "the-ghi-nho/", "do-nguoi-than/", "tinh-huong/", "cau/", "cau/luyen/", "dich/", "chao-mung/", "quyen-rieng-tu/"];
 
 async function precache() {
   const c = await caches.open(CACHE);

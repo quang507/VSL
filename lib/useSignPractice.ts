@@ -8,7 +8,7 @@ import { loadModel, predictTopK, type Prediction } from "./classifier";
 import { MODEL_URL, LABELS_URL } from "./constants";
 import { pickForTarget } from "./verdict";
 import { computeHint, type Hint } from "./hint";
-import { buildFrameFeatures, resampleSequence, type HandResult } from "./landmarks";
+import { buildFrameFeatures, resampleSequence } from "./landmarks";
 import { drawHands } from "./draw";
 import { cameraProblem, openCamera, STALL_MS, type CameraHandle, type CameraProblem } from "./camera";
 import { createWaveDetector } from "./waveDetector";

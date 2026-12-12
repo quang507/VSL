@@ -152,12 +152,6 @@ export function countLearned(p: Progress, words: string[]): number {
   return words.filter((w) => isLearned(p, w)).length;
 }
 
-// ---- Streak theo ngày ----
-// Hôm nay đã đạt mục tiêu chưa
-export function goalMetToday(p: Progress): boolean {
-  return (p.days[dayKey()] ?? 0) >= p.dailyGoal;
-}
-
 export function todayCount(p: Progress): number {
   return p.days[dayKey()] ?? 0;
 }
@@ -212,7 +206,6 @@ export function levelInfo(score: number) {
 // ---- Sức mạnh trí nhớ của từ (0..100%) ----
 export function wordStrength(stat?: WordStat, now = Date.now()): number {
   if (!stat || stat.correct <= 0) return 0;
-  const box = stat.box ?? 1;
   const last = stat.last ?? now;
   const due = stat.due ?? (last + 24 * 3600_000);
   
@@ -236,26 +229,6 @@ export function dueWords(p: Progress, labels: string[], now = Date.now()): strin
     .filter(([w, s]) => set.has(w) && s.correct > 0 && ((s.due ?? 0) <= now || (s.box ?? 0) < 2))
     .sort((a, b) => (a[1].due ?? 0) - (b[1].due ?? 0))
     .map(([w]) => w);
-}
-
-// ---- Đánh dấu các từ đã hoàn thành (dùng cho Placement Test vượt cấp) ----
-export function markWordsLearned(words: string[]): Progress {
-  const p = loadProgress();
-  const now = Date.now();
-  for (const w of words) {
-    if (!p.words[w] || p.words[w].correct === 0) {
-      p.words[w] = {
-        attempts: 1,
-        correct: 1,
-        box: 2,
-        last: now,
-        due: now + 72 * 3600_000,
-      };
-      p.score += 10;
-    }
-  }
-  save(p);
-  return p;
 }
 
 // ---- Cài đặt ----

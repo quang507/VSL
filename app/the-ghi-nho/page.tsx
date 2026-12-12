@@ -110,10 +110,8 @@ export default function Flashcards() {
                 <Pill bg="var(--brand-soft)" fg="var(--acc)">
                   {topic}
                 </Pill>
-                <span className="sm">Bạn còn nhớ ký hiệu của từ</span>
                 <span className="d3">{word}</span>
                 <Sticker src={asset("/img/hand_yellow.png")} size={120} rot={-8} />
-                <span className="bm">Thử làm ký hiệu trong đầu (hoặc bằng tay), rồi lật thẻ để so.</span>
               </div>
             ) : (
               <>

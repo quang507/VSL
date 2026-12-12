@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { MapPin, Vibrate, Zap, Volume2, Gauge, ShieldCheck, Trash2, Info, Check, Sparkles, FlipHorizontal, Bell, Download, Upload } from "lucide-react";
+import { MapPin, Vibrate, Zap, Volume2, Gauge, ShieldCheck, Trash2, Info, Check, Sparkles, FlipHorizontal, Download, Upload } from "lucide-react";
 import { Btn, Dialog, IconCircle, Segmented, Toggle, TopBar } from "@/components/ui";
 import { REGIONS, useProfile, resetProfile } from "@/lib/profile";
 import { useProgress } from "@/lib/useProgress";
@@ -57,7 +57,7 @@ export default function Settings() {
           </span>
         </button>
         <div className="col" style={{ padding: "14px 0", borderTop: "1px solid var(--line)" }}>
-          <span className="bb">Mục tiêu mỗi ngày (lần làm đúng)</span>
+          <span className="bb">Số lần làm đúng mỗi ngày</span>
           <Segmented
             label="Mục tiêu mỗi ngày"
             value={progress.dailyGoal}
@@ -69,59 +69,16 @@ export default function Settings() {
           icon={Sparkles}
           bg="var(--brand-soft)"
           fg="var(--blu-txt)"
-          title="Tự chấm khi làm"
-          sub={profile.autoSign ? "Không cần bấm nút, làm xong là chấm" : "Bấm nút, đếm 3-2-1 rồi ghi 2,5 giây"}
-          right={<Toggle label="Tự chấm khi làm" on={profile.autoSign} onChange={(v) => update({ autoSign: v })} />}
+          title="Tự động chấm điểm"
+          right={<Toggle label="Tự động chấm điểm" on={profile.autoSign} onChange={(v) => update({ autoSign: v })} />}
         />
-        <Row icon={Gauge} bg="var(--yel-soft)" fg="var(--yel-txt)" title="Video mẫu phát chậm" sub="Mặc định 0.5x" right={<Toggle label="Video mẫu phát chậm" on={profile.slowVideo} onChange={(v) => update({ slowVideo: v })} />} />
+        <Row icon={Gauge} bg="var(--yel-soft)" fg="var(--yel-txt)" title="Video mẫu phát chậm" right={<Toggle label="Video mẫu phát chậm" on={profile.slowVideo} onChange={(v) => update({ slowVideo: v })} />} />
         <Row
           icon={FlipHorizontal}
           bg="var(--pnk-soft)"
           fg="var(--pnk-txt)"
           title="Thuận tay trái"
-          sub="Tự động lật gương tất cả video mẫu trong toàn bộ app"
           right={<Toggle label="Thuận tay trái" on={profile.leftHanded} onChange={(v) => update({ leftHanded: v })} />}
-        />
-        <Row
-          icon={Bell}
-          bg="var(--yel-soft)"
-          fg="var(--yel-txt)"
-          title="Nhắc nhở học hàng ngày"
-          sub={profile.reminder ? `Đã đặt nhắc lúc ${profile.reminderTime} mỗi ngày` : "Dành 5 phút mỗi ngày cùng người thân"}
-          right={
-            <div className="row" style={{ gap: 8, alignItems: "center" }}>
-              {profile.reminder && (
-                <input
-                  type="time"
-                  value={profile.reminderTime}
-                  onChange={(e) => update({ reminderTime: e.target.value })}
-                  aria-label="Giờ nhắc học"
-                  style={{
-                    padding: "4px 8px",
-                    borderRadius: 8,
-                    border: "1.5px solid var(--line)",
-                    background: "var(--surface)",
-                    fontSize: 14,
-                    fontWeight: 700,
-                    minHeight: 36,
-                    color: "var(--txt)",
-                  }}
-                />
-              )}
-              <Toggle
-                label="Nhắc nhở học hàng ngày"
-                on={profile.reminder}
-                onChange={async (v) => {
-                  if (v && typeof window !== "undefined" && "Notification" in window) {
-                    try {
-                      await Notification.requestPermission();
-                    } catch {}
-                  }
-                  update({ reminder: v });
-                }}
-              />
-            </div>
-          }
         />
       </div>
 
@@ -132,7 +89,6 @@ export default function Settings() {
           bg="var(--pur-soft)"
           fg="var(--pur-txt)"
           title="Rung"
-          sub={vib ? "Đúng: rung 1 nhịp · Sai: rung 2 nhịp" : "Trình duyệt này không rung được. Bản cài từ cửa hàng ứng dụng có rung."}
           right={
             vib ? (
               <Toggle
@@ -148,8 +104,8 @@ export default function Settings() {
             )
           }
         />
-        <Row icon={Zap} bg="var(--grn-soft)" fg="var(--grn-txt)" title="Nháy viền màn hình" sub="Xanh khi đúng, đỏ khi sai" right={<Toggle label="Nháy viền màn hình" on={profile.flash} onChange={(v) => update({ flash: v })} />} />
-        <Row icon={Volume2} bg="var(--neu)" fg="var(--txt)" title="Âm thanh" sub="Cho người nghe trong gia đình" right={<Toggle label="Âm thanh" on={progress.soundOn} onChange={(v) => setProgress(setSoundOn(v))} />} />
+        <Row icon={Zap} bg="var(--grn-soft)" fg="var(--grn-txt)" title="Nháy viền màn hình" right={<Toggle label="Nháy viền màn hình" on={profile.flash} onChange={(v) => update({ flash: v })} />} />
+        <Row icon={Volume2} bg="var(--neu)" fg="var(--txt)" title="Âm thanh" right={<Toggle label="Âm thanh" on={progress.soundOn} onChange={(v) => setProgress(setSoundOn(v))} />} />
       </div>
 
       <div className="tile t-grn" style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
@@ -166,16 +122,15 @@ export default function Settings() {
           bg="var(--brand-soft)"
           fg="var(--blu-txt)"
           title="Tải bản sao lưu"
-          sub="Lưu tiến độ ra file, phòng khi máy xoá dữ liệu"
-          right={<Btn size="sm" level="tertiary" onClick={() => void downloadBackup().then((ok) => setBackupMsg(ok ? "Đã tạo file sao lưu" : "Chưa lưu được file")).catch(() => setBackupMsg("Chưa lưu được file"))} style={{ minHeight: 44 }}>Tải về</Btn>}
+          right={<Btn size="sm" level="tertiary" onClick={() => void downloadBackup().then((ok) => setBackupMsg(ok ? "Đã tạo file sao lưu" : "Chưa lưu được file")).catch(() => setBackupMsg("Chưa lưu được file"))} style={{ minHeight: 48 }}>Tải về</Btn>}
         />
         <Row
           icon={Upload}
           bg="var(--grn-soft)"
           fg="var(--grn-txt)"
           title="Khôi phục từ file"
-          sub={backupMsg ?? "Chọn file .json đã sao lưu trước đó"}
-          right={<Btn size="sm" level="tertiary" onClick={() => fileRef.current?.click()} style={{ minHeight: 44 }}>Chọn file</Btn>}
+          sub={backupMsg ?? undefined}
+          right={<Btn size="sm" level="tertiary" onClick={() => fileRef.current?.click()} style={{ minHeight: 48 }}>Chọn file</Btn>}
         />
         <input
           ref={fileRef}
@@ -214,7 +169,7 @@ export default function Settings() {
 
       <Dialog open={regionOpen} onClose={() => setRegionOpen(false)}>
         <span className="h3">Chọn vùng ký hiệu</span>
-        <span className="bm">Hiện chỉ áp dụng cho video trong Từ điển.</span>
+        <span className="bm">Áp dụng cho video trong Từ điển</span>
         <div className="col" style={{ width: "100%" }}>
           {REGIONS.map((r) => {
             const sel = r.id === profile.region;

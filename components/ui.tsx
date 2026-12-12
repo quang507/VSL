@@ -139,19 +139,6 @@ export function Segmented<T extends string | number>({ items, value, onChange, l
   );
 }
 
-export function SectionTitle({ children, href, more }: { children: ReactNode; href?: string; more?: string }) {
-  return (
-    <div className="row row--between">
-      <h2 className="h4">{children}</h2>
-      {href && (
-        <Link href={href} className="bb" style={{ color: "var(--acc)", minHeight: 44, display: "flex", alignItems: "center" }}>
-          {more ?? "Tất cả"}
-        </Link>
-      )}
-    </div>
-  );
-}
-
 export function Sticker({ src, size = 112, rot = -6, border, alt = "" }: { src: string; size?: number; rot?: number; border?: string; alt?: string }) {
   return (
     <div className="sticker" style={{ width: size, height: size, transform: `rotate(${rot}deg)`, border: border ? `5px solid ${border}` : undefined }}>

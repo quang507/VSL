@@ -63,7 +63,7 @@ async function run(word, s) {
     }, word);
 
   if (MODE === "auto") {
-    await page.getByRole("status").filter({ hasText: /app tự chấm|Đang xem bạn ký|Đang chấm/ }).first().waitFor({ timeout: 60_000 });
+    await page.getByRole("status").filter({ hasText: /Làm theo mẫu|Xong thì hạ tay|Đang chấm/ }).first().waitFor({ timeout: 60_000 });
     const end = Date.now() + SECS * 1000;
     while (Date.now() < end) {
       const st = await stats();

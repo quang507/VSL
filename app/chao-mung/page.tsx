@@ -59,32 +59,10 @@ export default function Onboarding() {
             <h1 className="h3" style={{ color: "var(--txt)", lineHeight: "32px" }}>
               Học ngôn ngữ ký hiệu
             </h1>
-            <p className="bm" style={{ margin: 0, fontSize: 16, lineHeight: "24px" }}>
-              Cùng khám phá ngôn ngữ ký hiệu Việt Nam nhé.
-            </p>
           </div>
-          <ul className="col" style={{ listStyle: "none", margin: 0, padding: 0, gap: 10 }}>
-            {[
-              ["1", "Xem người thật làm mẫu, xem chậm được"],
-              ["2", "Làm theo trước camera, app chấm ngay trên máy"],
-              ["3", "Biết đúng sai bằng rung và màu, không cần âm thanh"],
-            ].map(([n, t]) => (
-              <li key={n} className="row" style={{ gap: 12 }}>
-                <span className="icon-circle" style={{ width: 28, height: 28, background: "var(--acc-subtle)", color: "var(--acc)", fontWeight: 700, fontSize: 14 }}>
-                  {n}
-                </span>
-                <span className="bm" style={{ color: "var(--txt)", fontSize: 15 }}>
-                  {t}
-                </span>
-              </li>
-            ))}
-          </ul>
           <Btn onClick={() => setStep(1)} style={{ background: "var(--yel)", color: "var(--txt)", boxShadow: "0 4px 0 #c99a12" }}>
             Bắt đầu
           </Btn>
-          <p className="sm center" style={{ margin: 0 }}>
-            Không cần tài khoản · tiến độ lưu ngay trên máy
-          </p>
         </section>
       </main>
     );
@@ -96,7 +74,7 @@ export default function Onboarding() {
       </div>
       <h1 className="h2">Bạn dùng ký hiệu vùng nào?</h1>
       <p className="bm" style={{ margin: 0 }}>
-        Mỗi vùng ký một số từ khác nhau. Hiện chỉ áp dụng cho video trong Từ điển.
+        Áp dụng cho video trong Từ điển
       </p>
       <div className="col">
         {REGIONS.map((r) => {
@@ -113,7 +91,6 @@ export default function Onboarding() {
               <IconCircle icon={MapPin} bg={sel ? "var(--surface)" : "var(--neu)"} fg="var(--acc)" square size={48} />
               <span className="col col--tight grow">
                 <span className="bb">{r.name}</span>
-                <span className="sm">{r.sub}</span>
               </span>
               <span className="icon-circle" style={{ width: 26, height: 26, background: sel ? "var(--brand)" : "var(--surface)", border: sel ? "none" : "2px solid var(--line)", color: "#fff" }}>
                 {sel && <Check size={16} aria-hidden />}

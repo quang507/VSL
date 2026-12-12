@@ -2,6 +2,8 @@ package vn.vslv.app;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.net.Uri;
+import android.provider.Settings;
 import androidx.activity.result.ActivityResult;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -9,10 +11,11 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
-/** Hai việc WebView Android không tự làm được: mở bảng chia sẻ và lưu file ra máy (gọi từ lib/share.ts). */
+/** Những việc WebView Android không tự làm được: chia sẻ, lưu file ra máy, mở trang quyền của app (gọi từ lib/share.ts). */
 @CapacitorPlugin(name = "Vslv")
 public class VslvPlugin extends Plugin {
 
@@ -23,6 +26,13 @@ public class VslvPlugin extends Plugin {
         send.putExtra(Intent.EXTRA_SUBJECT, call.getString("title", ""));
         send.putExtra(Intent.EXTRA_TEXT, call.getString("text", ""));
         getActivity().startActivity(Intent.createChooser(send, null));
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void openSettings(PluginCall call) {
+        Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getContext().getPackageName(), null));
+        getActivity().startActivity(i);
         call.resolve();
     }
 
@@ -45,12 +55,17 @@ public class VslvPlugin extends Plugin {
             call.resolve(out);
             return;
         }
-        try (OutputStream os = getContext().getContentResolver().openOutputStream(data.getData(), "wt")) {
-            os.write(call.getString("content", "").getBytes(StandardCharsets.UTF_8));
-            out.put("saved", true);
-            call.resolve(out);
-        } catch (Exception e) {
-            call.reject("Không ghi được file", e);
-        }
+        // Nơi lưu có thể là Google Drive (ghi qua mạng): không ghi trên luồng giao diện
+        getBridge()
+            .execute(() -> {
+                try (OutputStream os = getContext().getContentResolver().openOutputStream(data.getData(), "wt")) {
+                    if (os == null) throw new IOException("Không mở được file để ghi");
+                    os.write(call.getString("content", "").getBytes(StandardCharsets.UTF_8));
+                    out.put("saved", true);
+                    call.resolve(out);
+                } catch (Exception e) {
+                    call.reject("Không ghi được file", e);
+                }
+            });
     }
 }

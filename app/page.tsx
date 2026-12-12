@@ -4,7 +4,7 @@ import { asset } from "@/lib/base";
 import { useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, CheckCircle2, ChevronRight, Lock, MessageCircle, Play, Map, Star, Sparkles, Gift, RotateCcw, AlertTriangle, ShieldCheck } from "lucide-react";
+import { ArrowRight, CheckCircle2, ChevronRight, Lock, MessageCircle, Play, Star, Gift, RotateCcw, ShieldCheck } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
 import LoopVideo from "@/components/LoopVideo";
 import { Bar, Btn } from "@/components/ui";
@@ -114,14 +114,14 @@ export default function Home() {
                 </span>
                 <div className="col col--tight">
                   <span className="bb" style={{ fontSize: 16, color: "var(--txt)" }}>
-                    Hộp ôn tập hôm nay
+                    Ôn lại hôm nay
                   </span>
                   <span className="sm" style={{ color: "var(--txt2)" }}>
-                    {dueList.length} từ cần củng cố trí nhớ
+                    {dueList.length} từ cần ôn
                   </span>
                 </div>
               </div>
-              <Btn href="/the-ghi-nho" size="sm" block={false} style={{ minHeight: 44, padding: "0 14px", fontWeight: 700, flex: "none" }}>
+              <Btn href="/the-ghi-nho" size="sm" block={false} style={{ minHeight: 48, padding: "0 14px", fontWeight: 700, flex: "none" }}>
                 Ôn ngay
               </Btn>
             </div>
@@ -135,8 +135,7 @@ export default function Home() {
           <div className="col grow" style={{ gap: 8, minWidth: 0 }}>
             <span className="badge badge--s badge--acc">Bài {String(curWordIdx + 1).padStart(2, "0")}</span>
             <h2 className="h2">{nextWord}</h2>
-            <span className="t-sub">{current.words.length - done > 1 ? `Còn ${current.words.length - done} ký hiệu nữa` : "Ký hiệu cuối của chặng"}</span>
-            <Btn href={practiceUrl(nextWord, current.id)} size="md" block={false} style={{ minHeight: 44, fontSize: 14, padding: "0 16px", width: "fit-content", boxShadow: "none" }}>
+            <Btn href={practiceUrl(nextWord, current.id)} size="md" block={false} style={{ minHeight: 48, fontSize: 14, padding: "0 16px", width: "fit-content", boxShadow: "none" }}>
               Học tiếp <ArrowRight size={20} aria-hidden />
             </Btn>
           </div>
@@ -197,7 +196,6 @@ export default function Home() {
               </Btn>
             ))}
           </div>
-          <span className="sm">Đổi lại được trong Cài đặt.</span>
         </section>
       ) : (
       <section className="goal" aria-label="Mục tiêu hôm nay">
@@ -256,8 +254,7 @@ export default function Home() {
             {current.words.map((w, i) => {
               const ok = learned(w);
               const isCur = i === curWordIdx && !ok;
-              // Không khoá từng từ: người đã biết ký tự chọn từ muốn tập (docs/NGHIEN_CUU_UX.md F7). Chặng vẫn mở bằng bài vượt chặng.
-              const locked = false;
+              // Không khoá từng từ: người đã biết ký hiệu tự chọn từ muốn tập. Chặng vẫn mở bằng bài vượt chặng.
               // Zigzag shift so le kiểu Lingvano: giữa -> lệch trái -> lệch phải
               const offset = i % 3 === 1 ? -42 : i % 3 === 2 ? 42 : 0;
               // Rương báu sau mỗi 4 bài: id ổn định theo chặng để không nhận thưởng lại
@@ -277,66 +274,44 @@ export default function Home() {
                     gap: 6,
                   }}
                 >
-                  {locked ? (
-                    <div
-                      style={{
-                        width: 68,
-                        height: 68,
-                        borderRadius: "50%",
-                        background: "var(--sunk)",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        color: "var(--txt2)",
-                        boxShadow: "0 4px 12px rgba(0,0,0,0.06)",
-                        border: "3px solid var(--surface)",
-                      }}
-                      title={`${w} (Chưa mở)`}
-                      role="img"
-                      aria-label={`Bài ${w} chưa mở`}
-                    >
-                      <Lock size={24} aria-hidden />
-                    </div>
-                  ) : (
-                    <Link
-                      href={practiceUrl(w, current.id)}
-                      style={{
-                        width: 72,
-                        height: 72,
-                        borderRadius: "50%",
-                        background: ok
-                          ? "var(--pos)"
-                          : isCur
-                          ? "var(--brand)"
-                          : "var(--surface)",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        color: ok || isCur ? "#fff" : "var(--acc)",
-                        boxShadow: isCur
-                          ? "0 0 0 6px var(--brand-soft), 0 8px 24px rgba(44, 99, 196, 0.35)"
-                          : "0 6px 18px rgba(0,0,0,0.1)",
-                        border: "3px solid #fff",
-                        textDecoration: "none",
-                        transition: "transform 0.2s ease",
-                      }}
-                      aria-label={`Bài học ${w}, ${ok ? "đã hoàn thành" : "bắt đầu học"}`}
-                    >
-                      {ok ? (
-                        <CheckCircle2 size={32} color="#fff" aria-hidden />
-                      ) : isCur ? (
-                        <Play size={28} fill="#fff" color="#fff" aria-hidden style={{ marginLeft: 3 }} />
-                      ) : (
-                        <Star size={26} fill="var(--acc)" color="var(--acc)" aria-hidden />
-                      )}
-                    </Link>
-                  )}
+                  <Link
+                    href={practiceUrl(w, current.id)}
+                    style={{
+                      width: 72,
+                      height: 72,
+                      borderRadius: "50%",
+                      background: ok
+                        ? "var(--pos)"
+                        : isCur
+                        ? "var(--brand)"
+                        : "var(--surface)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      color: ok || isCur ? "#fff" : "var(--acc)",
+                      boxShadow: isCur
+                        ? "0 0 0 6px var(--brand-soft), 0 8px 24px rgba(44, 99, 196, 0.35)"
+                        : "0 6px 18px rgba(0,0,0,0.1)",
+                      border: "3px solid #fff",
+                      textDecoration: "none",
+                      transition: "transform 0.2s ease",
+                    }}
+                    aria-label={`Bài học ${w}, ${ok ? "đã hoàn thành" : "bắt đầu học"}`}
+                  >
+                    {ok ? (
+                      <CheckCircle2 size={32} color="#fff" aria-hidden />
+                    ) : isCur ? (
+                      <Play size={28} fill="#fff" color="#fff" aria-hidden style={{ marginLeft: 3 }} />
+                    ) : (
+                      <Star size={26} fill="var(--acc)" color="var(--acc)" aria-hidden />
+                    )}
+                  </Link>
                   <span
                     className="bb"
                     style={{
                       fontSize: 13,
                       background: isCur ? "var(--brand-soft)" : "var(--surface)",
-                      color: isCur ? "var(--blu-txt)" : locked ? "var(--txt2)" : "var(--txt)",
+                      color: isCur ? "var(--blu-txt)" : "var(--txt)",
                       padding: "2px 10px",
                       borderRadius: 12,
                       boxShadow: "var(--shadow-tile)",
@@ -441,7 +416,7 @@ export default function Home() {
                   {stagePassed ? "Đã vượt chặng" : "Thi vượt chặng"}
                 </span>
                 <span className="sm num" style={{ color: stagePassed ? "var(--grn-txt)" : "var(--org-txt)", fontWeight: 700 }}>
-                  {stagePassed ? "Đã mở khóa chặng kế ✓" : stageComplete ? "Sẵn sàng · cần đúng 80%" : "Học hết chặng rồi thi · cần đúng 80%"}
+                  {stagePassed ? "Đã mở khóa chặng kế ✓" : "Cần đúng 80%"}
                 </span>
               </div>
             </div>
@@ -468,9 +443,6 @@ export default function Home() {
                   <span className="col grow" style={{ gap: 2, minWidth: 0 }}>
                     <span className="t-title">
                       Chặng {i + 1} · {l.title}
-                    </span>
-                    <span className="t-sub" style={{ color: "var(--txt2)" }}>
-                      Xem trước được
                     </span>
                   </span>
                   <ChevronRight size={20} color="var(--txt3)" aria-hidden />

@@ -50,7 +50,7 @@ function Inner() {
 
   return (
     <main className="app" style={{ gap: 16 }}>
-      <TopBar back={w ? wordUrl(w, si) : "/tu-dien"} title="Tự so với mẫu" />
+      <TopBar back={w ? wordUrl(w, si) : "/tu-dien"} title="Tự quay để so" />
       <h1 className="d4">{w}</h1>
       {variants.length > 1 && (
         <div className="seg" role="group" aria-label="Biến thể theo miền">
@@ -68,7 +68,7 @@ function Inner() {
               <div className="col" role="alert" style={{ position: "absolute", inset: 0, alignItems: "center", justifyContent: "center", gap: 8, color: "#fff", textAlign: "center", padding: 16 }}>
                 <WifiOff size={28} aria-hidden />
                 <span className="bb">Không tải được video. Cần có mạng để xem từ điển Bộ GD&ĐT.</span>
-                <button type="button" className="btn btn--tertiary btn--md" onClick={() => setFailedId(null)} style={{ minHeight: 44 }}>
+                <button type="button" className="btn btn--tertiary btn--md" onClick={() => setFailedId(null)} style={{ minHeight: 48 }}>
                   Thử lại
                 </button>
               </div>
@@ -94,7 +94,7 @@ function Inner() {
               type="button"
               className="pill"
               onClick={() => setSlow(!slow)}
-              style={{ position: "absolute", top: 8, left: 8, background: "rgba(0,0,0,.6)", color: "#fff", border: "none", minHeight: 44 }}
+              style={{ position: "absolute", top: 8, left: 8, background: "rgba(0,0,0,.6)", color: "#fff", border: "none", minHeight: 48 }}
               aria-label="Đổi tốc độ video mẫu"
             >
               <Gauge size={16} aria-hidden /> {slow ? "Chậm 0.5x" : "Tốc độ 1x"}
@@ -110,9 +110,6 @@ function Inner() {
           </>
         );
       })()}
-      <p className="sm" style={{ margin: 0 }}>
-        App chỉ chấm 100 từ trong Lộ trình.
-      </p>
     </main>
   );
 }

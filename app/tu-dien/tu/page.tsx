@@ -175,7 +175,7 @@ function WordInner() {
           type="button"
           className="pill"
           onClick={() => setSlow(!slow)}
-          style={{ position: "absolute", top: 10, left: 10, background: "rgba(0,0,0,.6)", color: "#fff", border: "none", minHeight: 44 }}
+          style={{ position: "absolute", top: 10, left: 10, background: "rgba(0,0,0,.6)", color: "#fff", border: "none", minHeight: 48 }}
           aria-label="Đổi tốc độ video"
         >
           <Gauge size={16} aria-hidden /> {slow ? "Chậm 0.5x" : "Tốc độ 1x"}
@@ -208,11 +208,8 @@ function WordInner() {
       ) : (
         <>
           <Btn href={`/tu-dien/luyen?w=${encodeURIComponent(entry.w)}${si ? `&s=${si}` : ""}`} level="tertiary" icon={Columns2}>
-            Tự so với mẫu
+            Tự quay để so
           </Btn>
-          <p className="sm" style={{ margin: 0 }}>
-            Từ này chưa có chấm điểm.
-          </p>
         </>
       )}
 

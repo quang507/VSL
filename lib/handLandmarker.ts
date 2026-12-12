@@ -154,13 +154,35 @@ export async function getHandLandmarker(): Promise<HandLandmarker> {
 }
 
 // Chạy detect trên 1 frame video -> danh sách tay đã gắn nhãn Left/Right
+let warmed = false;
+/** Lần dò đầu tiên đứng máy vài giây (biên dịch shader). Chạy trước một khung trống lúc màn hình còn ghi
+ *  "đang tải", để khi app bảo "Làm theo mẫu" là dùng được ngay. */
+function warmUp(hl: HandLandmarker, fd: FaceDetector | null) {
+  if (warmed) return;
+  const c = document.createElement("canvas");
+  c.width = 640;
+  c.height = 360;
+  if (!c.getContext("2d")) return;
+  try {
+    const t = Math.max(performance.now(), lastHandTimestamp + 1);
+    hl.detectForVideo(c, t);
+    lastHandTimestamp = t;
+    fd?.detect(c);
+    warmed = !!fd;
+  } catch {
+    /* không làm nóng được thì lần dò thật sẽ tự làm */
+  }
+}
+
 /** Bộ dò tay, kèm bộ dò mặt khi model cần. Lỗi tải (mất mạng lần đầu dùng) ném DetectorLoadError. */
 export async function loadDetectors(face: true): Promise<[HandLandmarker, FaceDetector]>;
 export async function loadDetectors(face: boolean): Promise<[HandLandmarker, FaceDetector | null]>;
 export async function loadDetectors(face: boolean): Promise<[HandLandmarker, FaceDetector | null]> {
   try {
     const hl = await getHandLandmarker();
-    return [hl, face ? await getFaceDetector() : null];
+    const fd = face ? await getFaceDetector() : null;
+    warmUp(hl, fd);
+    return [hl, fd];
   } catch (e) {
     throw new DetectorLoadError(String(e));
   }

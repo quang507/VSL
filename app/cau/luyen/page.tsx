@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Camera, Eye, SkipForward, Info, ChevronLeft, MessageCircle, Volume2 } from "lucide-react";
+import { Camera, Eye, SkipForward, ChevronLeft, MessageCircle, Volume2 } from "lucide-react";
 import SignCapture from "@/components/SignCapture";
 import { PHRASE_CONFIDENCE_THRESHOLD as CONFIDENCE_THRESHOLD } from "@/lib/constants";
 import { recordAttempt } from "@/lib/progress";
@@ -40,7 +40,6 @@ function Inner() {
   }, []);
 
   const correct = !!pred && pred.label === target && pred.confidence >= CONFIDENCE_THRESHOLD;
-  const auto = typeof window !== "undefined" ? loadProfile().autoSign : true;
 
   const [branch, setBranch] = useState<"A" | "B">("A");
 
@@ -87,7 +86,6 @@ function Inner() {
         </div>
       </div>
       <div className="col col--tight">
-        <span className="bm">{step === "demo" ? "Xem mẫu rồi làm cả câu" : "Đến lượt bạn làm cả câu"}</span>
         <h1 className="h2">{target || "…"}</h1>
       </div>
       <Segmented
@@ -95,8 +93,8 @@ function Inner() {
         value={step}
         onChange={setStep}
         items={[
-          { v: "demo", label: "1 · Xem mẫu" },
-          { v: "practice", label: "2 · Tập & chấm" },
+          { v: "demo", label: "Xem mẫu" },
+          { v: "practice", label: "Chấm điểm" },
         ]}
       />
       {step === "demo" ? (
@@ -105,7 +103,7 @@ function Inner() {
           <div className="card" style={{ gap: 10, background: "var(--surface)", borderLeft: "4px solid var(--pur)", padding: "14px 16px", borderRadius: 16 }}>
             <div className="row row--between" style={{ alignItems: "center" }}>
               <div className="row" style={{ gap: 8, alignItems: "center" }}>
-                <span className="sm" style={{ color: "var(--pur-txt)", fontWeight: 700 }}>Tình huống hội thoại phân nhánh</span>
+                <span className="sm" style={{ color: "var(--pur-txt)", fontWeight: 700 }}>Người thân nói</span>
               </div>
               {canSpeak && (
                 <button
@@ -123,7 +121,7 @@ function Inner() {
 
             {/* Chọn nhánh phản hồi của bạn */}
             <div className="col col--tight" style={{ gap: 6, marginTop: 4 }}>
-              <span className="sm" style={{ color: "var(--txt2)", fontWeight: 600 }}>Chọn hướng phản hồi của bạn:</span>
+              <span className="sm" style={{ color: "var(--txt2)", fontWeight: 600 }}>Bạn trả lời:</span>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
                 <button
                   type="button"
@@ -141,7 +139,7 @@ function Inner() {
                   }}
                   aria-pressed={branch === "A"}
                 >
-                  🟢 Hướng A: Thuận tình / Trực tiếp
+                  Đồng ý
                 </button>
                 <button
                   type="button"
@@ -159,7 +157,7 @@ function Inner() {
                   }}
                   aria-pressed={branch === "B"}
                 >
-                  🟡 Hướng B: Cân nhắc / Nhẹ nhàng
+                  Để sau
                 </button>
               </div>
             </div>
@@ -173,19 +171,13 @@ function Inner() {
               <span className="badge badge--s" style={{ background: meta.expression.badgeBg, color: meta.expression.badgeFg }}>
                 {meta.expression.badge}
               </span>
-              <span className="h4" style={{ fontSize: 14 }}>Biểu cảm khuôn mặt đi kèm</span>
+              <span className="h4" style={{ fontSize: 14 }}>Nét mặt</span>
             </div>
             <span className="bm" style={{ color: "var(--txt)", fontSize: 14, lineHeight: 1.5 }}>
               {meta.expression.tip}
             </span>
           </div>
 
-          <div className="tile t-blu" style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
-            <Info size={22} color="var(--acc)" aria-hidden style={{ flex: "none" }} />
-            <span className="bm" style={{ color: "var(--txt)" }}>
-              Xanh dương và xanh lá là hai bàn tay của người làm mẫu (nhìn từ phía camera). {auto ? "Làm liền cả câu, dừng tay là app chấm." : "Ký liền cả câu trong khoảng 2,5 giây."}
-            </span>
-          </div>
           <Btn icon={Camera} onClick={() => setStep("practice")}>
             Làm trước camera
           </Btn>
@@ -201,7 +193,7 @@ function Inner() {
                 <MessageCircle size={22} aria-hidden />
               </span>
               <div className="col col--tight grow">
-                <span className="sm" style={{ color: "var(--grn-txt)", fontWeight: 700 }}>Người thân đáp lại ({branch === "A" ? "Hướng A" : "Hướng B"}):</span>
+                <span className="sm" style={{ color: "var(--grn-txt)", fontWeight: 700 }}>Người thân đáp:</span>
                 <span className="bb" style={{ fontSize: 16, color: "var(--txt)" }}>{branchReply}</span>
               </div>
             </div>

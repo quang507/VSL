@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Camera, CheckCircle2, Columns2, RotateCcw, Video } from "lucide-react";
+import { Camera, CheckCircle2, RotateCcw, Video } from "lucide-react";
 import CameraStage from "@/components/CameraStage";
 import CameraError from "@/components/CameraError";
-import { Btn, IconCircle } from "@/components/ui";
+import { Btn } from "@/components/ui";
 import { useSignPractice } from "@/lib/useSignPractice";
 import { LABELS_URL, MODEL_URL, WORD_FEATURES } from "@/lib/constants";
 
@@ -93,13 +93,6 @@ export default function SelfCompare({ sample, onGoPractice, onSelfPass }: {
 
   return (
     <div className="col" style={{ gap: 16 }}>
-      <div className="tile t-blu" style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-        <IconCircle icon={Columns2} bg="var(--surface)" fg="var(--acc)" />
-        <span className="bm" style={{ color: "var(--txt)" }}>
-          Quay 3 giây rồi so với mẫu. Không chấm điểm, clip không được lưu.
-        </span>
-      </div>
-
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 14, alignItems: "start" }}>
         <div className="col col--tight">
           <span className="eyebrow">Video mẫu</span>
@@ -124,8 +117,8 @@ export default function SelfCompare({ sample, onGoPractice, onSelfPass }: {
                   position: "absolute",
                   bottom: 10,
                   right: 10,
-                  minHeight: 44,
-                  minWidth: 44,
+                  minHeight: 48,
+                  minWidth: 48,
                   padding: "0 14px",
                   background: "rgba(0,0,0,0.7)",
                   color: "#fff",
@@ -165,17 +158,17 @@ export default function SelfCompare({ sample, onGoPractice, onSelfPass }: {
             onClick={startSelfRecord}
             disabled={recording || phase === "loading"}
           >
-            <Video size={20} aria-hidden /> {recording ? "Đang quay 3 giây…" : "Quay 3 giây để đối chiếu"}
+            <Video size={20} aria-hidden /> {recording ? "Đang quay 3 giây…" : "Quay 3 giây"}
           </button>
         )}
         {recordedUrl && onSelfPass && (
           <Btn level="positive" icon={CheckCircle2} onClick={onSelfPass} style={{ flex: 1 }}>
-            Giống mẫu rồi, tính là đúng
+            Giống mẫu rồi
           </Btn>
         )}
         {!recordedUrl && !cameraError && onGoPractice && (
           <Btn icon={Camera} onClick={onGoPractice} style={{ flex: 1 }}>
-            Làm để app chấm
+            Chấm điểm
           </Btn>
         )}
       </div>

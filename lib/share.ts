@@ -9,9 +9,10 @@ export const WEB_URL = "https://quang507.github.io/VSL";
 interface VslvNative {
   shareText(o: { title: string; text: string }): Promise<void>;
   saveText(o: { name: string; content: string }): Promise<{ saved: boolean }>;
+  openSettings(): Promise<void>;
 }
 const Native = registerPlugin<VslvNative>("Vslv");
-const isAndroidApp = () => Capacitor.getPlatform() === "android" && Capacitor.isPluginAvailable("Vslv");
+export const isAndroidApp = () => Capacitor.getPlatform() === "android" && Capacitor.isPluginAvailable("Vslv");
 
 /** Link mở được trên máy người khác tới đúng trang đang xem */
 export function publicUrl(loc: { origin: string; pathname: string; search: string; href: string }, native = Capacitor.isNativePlatform()): string {
@@ -67,3 +68,6 @@ export async function saveTextFile(name: string, content: string): Promise<boole
   setTimeout(() => URL.revokeObjectURL(url), 10_000); // thu hồi ngay thì Safari tải ra file rỗng
   return true;
 }
+
+/** Mở trang quyền của app trong Cài đặt Android: từ chối camera 2 lần thì Android không hỏi lại nữa. */
+export const openAppSettings = () => Native.openSettings();

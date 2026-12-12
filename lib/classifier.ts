@@ -1,7 +1,7 @@
 // Load model TF.js + dự đoán nhãn từ chuỗi landmark.
 // Hỗ trợ nhiều model (từ đơn, câu giao tiếp…) — mỗi model nạp 1 lần rồi dùng lại.
 import * as tf from "@tensorflow/tfjs";
-import { MODEL_URL, LABELS_URL, SEQ_LEN, MODEL_PARTNERS } from "./constants";
+import { SEQ_LEN, MODEL_PARTNERS } from "./constants";
 import { averageProbs } from "./ensemble";
 
 export interface Prediction {
@@ -70,19 +70,3 @@ export async function predictTopK(modelUrl: string, sequence: Float32Array, k = 
   }
 }
 
-// ---- API cũ cho model từ đơn mặc định (practice / quiz đang dùng) ----
-export async function loadClassifier(): Promise<void> {
-  await loadModel(MODEL_URL, LABELS_URL);
-}
-
-export function getLabels(): string[] {
-  return ready.get(MODEL_URL)?.labels ?? [];
-}
-
-export function isReady(): boolean {
-  return ready.has(MODEL_URL);
-}
-
-export async function predict(sequence: Float32Array): Promise<Prediction> {
-  return (await predictTopK(MODEL_URL, sequence, 1))[0];
-}

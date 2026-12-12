@@ -44,7 +44,7 @@ test("N2 · Học tiếp: từ Lộ trình mở đúng bài đang học", async 
   await expect(page.getByLabel(/chưa mở$/)).toHaveCount(0);
   await page.getByRole("link", { name: /chưa mở khóa trên lộ trình/ }).first().click();
   await expect(page).toHaveURL(/lesson/);
-  await expect(page.getByRole("note")).toContainText("chưa mở trên lộ trình");
+  await expect(page.getByRole("link", { name: "Bắt đầu bài học" })).toBeVisible();
 });
 
 test("N3 · Tra từ không dấu, cả hai nguồn", async ({ page }) => {
@@ -151,7 +151,7 @@ test.describe("camera", () => {
     // Bộ nhận diện tay và model đều nằm trong app
     await expect(page.getByText(/Đưa tay vào khung|Tay sắp ra ngoài|Lùi ra/)).toBeVisible({ timeout: 20_000 });
     // Chế độ tự chấm: không có nút bấm, app chờ người dùng ký
-    await expect(page.getByRole("status").filter({ hasText: "app tự chấm" })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("status").filter({ hasText: "Làm theo mẫu" })).toBeVisible({ timeout: 20_000 });
     await expect(page.getByRole("button", { name: "Bắt đầu" })).toHaveCount(0);
     await expect(page.getByLabel(/^Video mẫu “/)).toBeVisible(); // video mẫu thu nhỏ ở góc khung camera
     expect(external, "app không được gọi máy chủ ngoài ở luồng học chính").toEqual([]);
@@ -161,7 +161,7 @@ test.describe("camera", () => {
     test.skip(test.info().project.name !== "android-chromium", "cần camera giả");
     await seedUser(page);
     await page.goto("/cai-dat/");
-    const sw = page.getByRole("switch", { name: "Tự chấm khi làm" });
+    const sw = page.getByRole("switch", { name: "Tự động chấm điểm" });
     await expect(sw).toHaveAttribute("aria-checked", "true"); // mặc định bật
     await sw.click();
     await expect(sw).toHaveAttribute("aria-checked", "false");

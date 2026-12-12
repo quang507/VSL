@@ -153,14 +153,10 @@ export function signal(ok: boolean, o: FeedbackOpts) {
   }
 }
 
-// Giữ API cũ để không vỡ chỗ khác đang gọi
-export const feedbackCorrect = (on: boolean) => signal(true, { sound: on, vibrate: on });
-export const feedbackWrong = (on: boolean) => signal(false, { sound: on, vibrate: on });
-
-/** Phát âm tiếng Việt bằng giọng nói (cho người nghe trong gia đình). */
 /** Máy có đọc to được không (WebView Android thì không). Gọi sau khi mount. */
 export const canSpeak = () => typeof window !== "undefined" && "speechSynthesis" in window;
 
+/** Phát âm tiếng Việt bằng giọng nói (cho người nghe trong gia đình). */
 export function speakVietnamese(text: string) {
   if (typeof window === "undefined" || !("speechSynthesis" in window) || !text) return;
   try {

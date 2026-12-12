@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
-import { CheckCircle2, ChevronRight, MessageCircle, Info, Heart, Eye, Sun, Sparkles } from "lucide-react";
+import { CheckCircle2, ChevronRight, MessageCircle, Heart, Eye, Sun, Sparkles } from "lucide-react";
 import { Bar, IconCircle, TopBar, Segmented } from "@/components/ui";
 import { usePhrases, phraseUrl, UNCLEAR_PHRASES, getPhraseMeta } from "@/lib/phrases";
 import { useProgress } from "@/lib/useProgress";
@@ -72,13 +72,6 @@ export default function Phrases() {
           </span>
         </div>
       </section>
-
-      <div className="row" style={{ gap: 10, alignItems: "flex-start" }}>
-        <Info size={18} color="var(--txt3)" aria-hidden style={{ flex: "none", marginTop: 2 }} />
-        <span className="sm">
-          Mẫu là hoạt hình bàn tay, dựng từ dự án Look &amp; Tell (Apache-2.0).
-        </span>
-      </div>
 
       <Segmented<"phrases" | "culture">
         label="Chế độ xem"

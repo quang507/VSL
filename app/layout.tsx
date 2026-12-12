@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from "next";
 import "./fonts.css";
 import "./globals.css";
 import PWARegister from "@/components/PWARegister";
+import TextZoom from "@/components/TextZoom";
 
 export const metadata: Metadata = {
   title: "VSLV · Học ngôn ngữ ký hiệu",
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         <PWARegister />
+        <TextZoom />
       </body>
     </html>
   );

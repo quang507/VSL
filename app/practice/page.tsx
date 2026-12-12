@@ -23,7 +23,7 @@ import { useAutoAdvance } from "@/lib/useAutoAdvance";
 import SampleMedia from "@/components/SampleMedia";
 import Flash from "@/components/Flash";
 import SaveBtn from "@/components/SaveBtn";
-import { Bar, Btn, IconBtn, IconCircle, Ring, Segmented, TopBar } from "@/components/ui";
+import { Bar, Btn, IconBtn, IconCircle, Segmented, TopBar } from "@/components/ui";
 
 function PracticeInner() {
   const params = useSearchParams();
@@ -156,9 +156,6 @@ function PracticeInner() {
       </div>
 
       <div className="col col--tight">
-        <span className="bm">
-          {step === "demo" ? "Xem mẫu rồi làm theo" : step === "mirror" ? "Tự so với mẫu (không chấm điểm)" : "Đến lượt bạn làm (app tự chấm)"}
-        </span>
         <div className="row" style={{ gap: 12, alignItems: "center" }}>
           <h1 className="d4" style={{ margin: 0 }}>{target || "—"}</h1>
           {target && canSpeak && (
@@ -181,8 +178,8 @@ function PracticeInner() {
         onChange={(v) => setStep(v as "demo" | "mirror" | "practice")}
         items={[
           { v: "demo", label: "Xem mẫu" },
-          { v: "mirror", label: "Tự so" },
-          { v: "practice", label: "Làm & chấm" },
+          { v: "mirror", label: "Tự quay" },
+          { v: "practice", label: "Chấm điểm" },
         ]}
       />
 
@@ -195,14 +192,14 @@ function PracticeInner() {
               Làm trước camera
             </Btn>
             <Btn level="tertiary" size="md" icon={Columns2} onClick={() => setStep("mirror")}>
-              Tự so với mẫu
+              Tự quay để so
             </Btn>
           </div>
         </>
       ) : !introSeen ? (
         <CameraIntro onStart={startCamera} />
       ) : step === "mirror" ? (
-        <SelfCompare sample={<SampleMedia word={target} slow={slow} aspect="16 / 9" />} onGoPractice={() => setStep("practice")} onSelfPass={selfPass} />
+        <SelfCompare sample={<div style={{ width: "min(100%, 30dvh)", margin: "0 auto" }}><SampleMedia word={target} slow={slow} /></div>} onGoPractice={() => setStep("practice")} onSelfPass={selfPass} />
       ) : (
         <>
           <SignCapture
@@ -257,7 +254,7 @@ function PracticeInner() {
                     {correct ? "CHÍNH XÁC! +10 XP" : nearMiss ? "GẦN ĐÚNG" : "CHƯA ĐÚNG"}
                   </span>
                   <span style={{ fontSize: 14, opacity: 0.9 }}>
-                    {correct ? `Làm chuẩn: ${target}` : nearMiss ? `Giống “${target}” nhưng app chưa chắc` : `App nhận thấy: ${pred.label}`}
+                    {correct || nearMiss ? target : `App thấy: ${pred.label}`}
                   </span>
                 </div>
               </div>
@@ -265,37 +262,17 @@ function PracticeInner() {
             </div>
           )}
 
-          {pred && !correct && (
-            <section className="card card--row" aria-live="polite" style={{ border: `2.5px solid var(${nearMiss ? "--org" : "--red"})` }}>
-              <Ring pct={confPct} color="var(--org)" size={76} thick={9}>
-                <span className="bb">{confPct}%</span>
-              </Ring>
-              <div className="col col--tight grow">
-                <span className="h4">{nearMiss ? "Gần đúng rồi" : "Chưa đúng"}</span>
-                <div className="col" style={{ gap: 6, marginTop: 2 }}>
-                  <span className="bm" style={{ fontSize: 14 }}>
-                    App nhận ra: <b style={{ color: "var(--txt)" }}>{pred.label}</b> ({confPct}%)
-                  </span>
-                  <span className="sm" style={{ color: "var(--txt2)", lineHeight: 1.4 }}>
-                    {nearMiss
-                      ? "Có thể do khung hình hoặc ánh sáng."
-                      : "Xem lại mẫu chậm, chú ý chỗ đặt tay và hướng tay."}
-                  </span>
-                  {/* "Chưa chắc" không phải ngõ cụt: tự so với mẫu hoặc tự ghi nhận ngay lần đầu (docs/NGHIEN_CUU_UX.md F3, F4).
-                      App thấy một từ KHÁC thì mới chờ 2 lần trượt. */}
-                  {(nearMiss || failCount >= 2) && (
-                    <div className="row" style={{ gap: 8, flexWrap: "wrap", marginTop: 4 }}>
-                      <Btn level="tertiary" size="md" block={false} icon={Columns2} onClick={() => setStep("mirror")}>
-                        Tự so với mẫu
-                      </Btn>
-                      <Btn level="tertiary" size="md" block={false} icon={CheckCircle2} onClick={selfPass}>
-                        Tôi làm đúng rồi
-                      </Btn>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </section>
+          {/* "Gần đúng" không phải ngõ cụt: tự quay để so hoặc tự ghi nhận ngay lần đầu (docs/NGHIEN_CUU_UX.md F3, F4).
+              App thấy một từ KHÁC thì chờ 2 lần trượt. */}
+          {pred && !correct && (nearMiss || failCount >= 2) && (
+            <div className="row" style={{ gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
+              <Btn level="tertiary" size="md" block={false} icon={Columns2} onClick={() => setStep("mirror")}>
+                Tự quay để so
+              </Btn>
+              <Btn level="tertiary" size="md" block={false} icon={CheckCircle2} onClick={selfPass}>
+                Tôi làm đúng rồi
+              </Btn>
+            </div>
           )}
           {correct && lesson ? (
             nextWord ? (

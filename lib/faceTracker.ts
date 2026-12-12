@@ -57,4 +57,3 @@ export function createFaceTracker() {
   };
 }
 
-export type FaceTracker = ReturnType<typeof createFaceTracker>;

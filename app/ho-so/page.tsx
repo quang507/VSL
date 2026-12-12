@@ -1,9 +1,9 @@
 "use client";
 
 import { asset } from "@/lib/base";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
-import { Zap, CheckCircle2, Bookmark, Star, Lock, Trophy, Flame, Sprout, BookOpen, GraduationCap, Gem, Target, Flag, ArrowRight, Aperture, Settings, Shield, Award, Download } from "lucide-react";
+import { Zap, CheckCircle2, Bookmark, Star, Lock, Trophy, Flame, Sprout, BookOpen, GraduationCap, Gem, Target, Flag, ArrowRight, Aperture, Settings, Shield, Award } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
 import { Bar } from "@/components/ui";
 import { useLabels } from "@/lib/useLabels";
@@ -179,7 +179,7 @@ export default function ProfilePage() {
             type="button"
             className="btn btn--secondary"
             style={{
-              minHeight: 44,
+              minHeight: 48,
               padding: "0 16px",
               background: "rgba(255,255,255,0.2)",
               color: "#fff",
