@@ -48,7 +48,7 @@ function Inner() {
   return (
     <main className="app" style={{ gap: 16 }}>
       <TopBar back={w ? wordUrl(w, si) : "/tu-dien"} title="Tự quay để so" />
-      <h1 className="d4">{w}</h1>
+      <h1 className="word-big">{w}</h1>
       {variants.length > 1 && (
         <div className="seg" role="group" aria-label="Biến thể theo miền">
           {variants.map((r) => (

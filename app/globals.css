@@ -92,6 +92,8 @@ input { font: inherit; }
 .d1 { font-family: var(--font-display); font-weight: 600; font-size: 60px; line-height: 68px; letter-spacing: -3.4px; margin: 0; }
 .d3 { font-family: var(--font-display); font-weight: 600; font-size: 40px; line-height: 1.1; margin: 0; }
 .d4 { font-family: var(--font-display); font-weight: 600; font-size: 36px; line-height: 44px; letter-spacing: -1.6px; margin: 0; color: var(--ink); }
+/* Tên từ đang tập: người học đứng cách máy hơn 1 m vẫn phải đọc được */
+.word-big { font-family: var(--font-display); font-weight: 700; font-size: clamp(40px, 14vw, 76px); line-height: 1.12; letter-spacing: -.03em; margin: 0; color: var(--ink); text-wrap: balance; }
 .h1 { font-family: var(--font-display); font-weight: 600; font-size: 32px; line-height: 40px; letter-spacing: -1.48px; margin: 0; color: var(--ink); }
 .h2 { font-family: var(--font-display); font-weight: 600; font-size: 28px; line-height: 36px; letter-spacing: -0.96px; margin: 0; color: var(--ink); }
 .h3 { font-family: var(--font-display); font-weight: 600; font-size: 24px; line-height: 1.25; margin: 0; }
@@ -370,11 +372,11 @@ input { font: inherit; }
 }
 
 /* ---------- Camera ---------- */
+.cam-wrap { display: flex; flex-direction: column; gap: 10px; scroll-margin-top: calc(env(safe-area-inset-top) + 12px); }
 /* Điện thoại cầm dọc cho khung 9:16: để rộng hết cỡ thì cao hơn cả màn hình và đẩy kết quả chấm ra ngoài.
    Giới hạn cao 62% màn hình, giữ nguyên tỉ lệ (không cắt mất tay). --cam-ratio = rộng / cao, đặt ở CameraStage. */
 .cam {
   position: relative; width: min(100%, calc(max(220px, 62dvh) * var(--cam-ratio, 1.7778))); margin-inline: auto; aspect-ratio: 16 / 9;
-  scroll-margin-top: calc(env(safe-area-inset-top) + 12px);
   border-radius: 24px; overflow: hidden; background: #111;
 }
 .cam video, .cam canvas {

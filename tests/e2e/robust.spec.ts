@@ -363,6 +363,20 @@ test.describe("K6 · bấm dồn, quay lại, đi nhanh", () => {
     await expect(page).toHaveURL(/word=C%E1%BA%A3m/, { timeout: 10_000 }); // tự sang "Cảm ơn"
     expect(errors).toEqual([]);
   });
+
+  test("từ cuối bài: làm đúng thì tự về trang bài học, không bắt lại gần máy bấm nút", async ({ page }) => {
+    fakeCamOnly();
+    const errors = watch(page);
+    await seedUser(page, { progress: false });
+    await page.goto("/practice/?word=" + encodeURIComponent("Chấp nhận") + "&lesson=chao-hoi");
+    await page.getByRole("button", { name: "Tự quay để so" }).click();
+    await expect(page.getByText(/Đưa tay vào khung|Lùi ra|Để cả mặt/).first()).toBeVisible({ timeout: 25_000 });
+    await page.getByRole("button", { name: /Quay 3 giây/ }).click();
+    await page.getByRole("button", { name: /Giống mẫu rồi/ }).click({ timeout: 60_000 });
+    await expect(page.getByRole("link", { name: /Hoàn thành “Chào hỏi/ })).toBeVisible();
+    await expect(page).toHaveURL(/\/lesson\/?\?id=chao-hoi/, { timeout: 10_000 });
+    expect(errors).toEqual([]);
+  });
 });
 
 test.describe("K7 · màn hình nhỏ, ngang, chữ to", () => {

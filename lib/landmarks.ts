@@ -106,3 +106,11 @@ export function resampleSequence(frames: Float32Array[]): Float32Array {
   }
   return out;
 }
+
+/** Phần frame (0..1) thấy đủ cả hai tay trong một đoạn đã ghi */
+export function bothHandsRatio(frames: Float32Array[]): number {
+  if (!frames.length) return 0;
+  const fh = frames[0].length === FEATURES_PER_FRAME_FACE ? FEATURES_PER_HAND + FACE_LOC : FEATURES_PER_HAND;
+  const has = (f: Float32Array, hand: number) => f.subarray(hand * fh, hand * fh + FEATURES_PER_HAND).some((v) => v !== 0);
+  return frames.filter((f) => has(f, 0) && has(f, 1)).length / frames.length;
+}

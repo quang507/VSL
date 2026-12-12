@@ -512,10 +512,9 @@ function QuizInner() {
             <span className="bm">
               {review ? "Ôn tập · " : "Đố vui · "}Câu {Math.min(idx + 1, deck.length)}/{deck.length} · Hãy làm ký hiệu từ
             </span>
-            <h1 className="d4">“{target || "…"}”</h1>
           </div>
 
-          <SignCapture modelUrl={MODEL_URL} labelsUrl={LABELS_URL} features={WORD_FEATURES} onResult={onResult} locked={graded} manualLabel="Bắt đầu" errorNote="Bạn có thể bỏ qua câu này." target={target} />
+          <SignCapture modelUrl={MODEL_URL} labelsUrl={LABELS_URL} features={WORD_FEATURES} onResult={onResult} locked={graded} manualLabel="Bắt đầu" errorNote="Bạn có thể bỏ qua câu này." target={target} heading={<h1 className="word-big" style={{ textAlign: "center" }}>{target || "…"}</h1>} />
 
           {pred && (
             <section className="card card--row" aria-live="polite" style={{ border: `2.5px solid ${correct ? "var(--grn)" : "var(--red)"}` }}>

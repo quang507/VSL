@@ -8,14 +8,22 @@ import { loadDetectors, detectHands, detectFace } from "./handLandmarker";
 import { createFaceTracker } from "./faceTracker";
 import type { FeatureKind } from "./constants";
 import { loadModel, predictTopK, type Prediction } from "./classifier";
-import { resampleSequence } from "./landmarks";
+import { bothHandsRatio, resampleSequence } from "./landmarks";
 import { createSegmenter } from "./signSegmenter";
 import { drawHands } from "./draw";
 import { computeHint, type Hint } from "./hint";
 
 export type Status = "loading" | "idle" | "watching" | "thinking";
 
-export function useContinuousSign(modelUrl: string, labelsUrl: string, onResult: (top: Prediction[]) => void, features: FeatureKind = "hands") {
+/** Lúc làm động tác, app thấy được gì (để nói đúng lý do khi không nhận ra) */
+export interface SeenInfo {
+  /** phần frame thấy đủ hai tay, 0..1 */
+  bothHands: number;
+  /** ngồi quá sát, bụng nằm ngoài khung */
+  tooClose: boolean;
+}
+
+export function useContinuousSign(modelUrl: string, labelsUrl: string, onResult: (top: Prediction[], seen: SeenInfo) => void, features: FeatureKind = "hands") {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const cb = useRef(onResult);
@@ -75,13 +83,14 @@ export function useContinuousSign(modelUrl: string, labelsUrl: string, onResult:
 
     const classify = async (core: Float32Array[]) => {
       busy = true;
+      const seen = { bothHands: bothHandsRatio(core), tooClose: lastHint === "torso" };
       // Móc gỡ lỗi cho scripts/eval-auto-capture.mjs: xem app đưa gì vào model
       const dbg = (window as unknown as { __vslSegments?: number[][][] }).__vslSegments;
       if (dbg) dbg.push(core.map((f) => Array.from(f)));
       setS("thinking");
       try {
         const top = await predictTopK(modelRef.current, resampleSequence(core), 3);
-        if (!cancelled) cb.current(top);
+        if (!cancelled) cb.current(top, seen);
       } catch {
         /* model chưa sẵn sàng */
       }

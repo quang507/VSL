@@ -98,10 +98,13 @@ function PracticeInner() {
   };
 
   const correct = isCorrect(pred, target);
-  // Ký đúng ở chế độ tự chấm → đếm 3 giây rồi tự sang từ tiếp theo (huỷ được)
-  const adv = useAutoAdvance(auto && correct && !!lesson && !!nextWord, () => nextWord && goTo(nextWord, true));
+  // Ký đúng ở chế độ tự chấm → đếm 3 giây rồi tự sang từ tiếp theo; từ cuối thì về trang bài học (huỷ được)
+  const adv = useAutoAdvance(auto && correct && !!lesson, () => {
+    if (nextWord) goTo(nextWord, true);
+    else if (lesson) router.replace(lessonUrl(lesson.id));
+  });
   // Bấm "Ở lại từ này" là muốn tập tiếp → mở lại camera chấm, không khoá nữa
-  const stayed = auto && correct && !!lesson && !!nextWord && !adv.counting;
+  const stayed = auto && correct && !!lesson && !adv.counting;
   const confPct = pred ? Math.round(pred.confidence * 100) : 0;
   // AI đã nhận ra đúng từ đang tập nhưng chưa đủ chắc: không được báo như thể người dùng ký từ khác
   const nearMiss = !!pred && !correct && pred.label === target;
@@ -121,6 +124,25 @@ function PracticeInner() {
         <Btn href="/tu-dien">Chọn từ khác</Btn>
       </main>
     );
+
+  // Ở bước Chấm điểm, tên từ nằm ngay trên khung camera (màn hình tự cuộn xuống đó)
+  const onCamera = step === "practice" && introSeen;
+  const heading = (
+    <div className="row" style={{ gap: 12, alignItems: "center", justifyContent: onCamera ? "center" : undefined }}>
+      <h1 className="word-big" style={{ textAlign: onCamera ? "center" : undefined }}>{target || "—"}</h1>
+      {target && canSpeak && (
+        <button
+          type="button"
+          className="icon-circle"
+          style={{ width: 44, height: 44, border: "none", background: "var(--brand-soft)", color: "var(--acc)", flex: "none" }}
+          onClick={() => speakVietnamese(target)}
+          aria-label={`Nghe phát âm từ “${target}”`}
+        >
+          <Volume2 size={22} aria-hidden />
+        </button>
+      )}
+    </div>
+  );
 
   return (
     <main className="app" style={{ gap: 18 }}>
@@ -155,22 +177,7 @@ function PracticeInner() {
         </div>
       </div>
 
-      <div className="col col--tight">
-        <div className="row" style={{ gap: 12, alignItems: "center" }}>
-          <h1 className="d4" style={{ margin: 0 }}>{target || "—"}</h1>
-          {target && canSpeak && (
-            <button
-              type="button"
-              className="icon-circle"
-              style={{ width: 44, height: 44, border: "none", background: "var(--brand-soft)", color: "var(--acc)", flex: "none" }}
-              onClick={() => speakVietnamese(target)}
-              aria-label={`Nghe phát âm từ “${target}”`}
-            >
-              <Volume2 size={22} aria-hidden />
-            </button>
-          )}
-        </div>
-      </div>
+      {!onCamera && heading}
 
       <Segmented
         label="Bước"
@@ -207,6 +214,7 @@ function PracticeInner() {
             labelsUrl={LABELS_URL}
             features={WORD_FEATURES}
             target={target}
+            heading={heading}
             onResult={onResult}
             locked={correct && !!lesson && !stayed}
             attempted={done}
@@ -253,7 +261,7 @@ function PracticeInner() {
                   <span style={{ fontSize: 22, fontWeight: 800, letterSpacing: -0.5 }}>
                     {correct ? "CHÍNH XÁC! +10 XP" : nearMiss ? "GẦN ĐÚNG" : "CHƯA ĐÚNG"}
                   </span>
-                  <span style={{ fontSize: 14, opacity: 0.9 }}>
+                  <span style={{ fontSize: 22, fontWeight: 700 }}>
                     {correct || nearMiss ? target : `App thấy: ${pred.label}`}
                   </span>
                 </div>
@@ -274,25 +282,25 @@ function PracticeInner() {
               </Btn>
             </div>
           )}
-          {correct && lesson ? (
-            nextWord ? (
-              <>
+          {correct && lesson && (
+            <>
+              {nextWord ? (
                 <Btn level="positive" icon={SkipForward} onClick={() => goTo(nextWord, auto)}>
                   Từ tiếp theo: {nextWord}
                   {adv.counting ? ` · ${adv.left}` : ""}
                 </Btn>
-                {adv.counting && (
-                  <Btn level="ghost" size="sm" onClick={adv.cancel}>
-                    Ở lại từ này
-                  </Btn>
-                )}
-              </>
-            ) : (
-              <Btn level="positive" href={lessonUrl(lesson.id)}>
-                Hoàn thành “{lesson.title}”
-              </Btn>
-            )
-          ) : null}
+              ) : (
+                <Btn level="positive" href={lessonUrl(lesson.id)}>
+                  Hoàn thành “{lesson.title}”{adv.counting ? ` · ${adv.left}` : ""}
+                </Btn>
+              )}
+              {adv.counting && (
+                <Btn level="ghost" size="sm" onClick={adv.cancel}>
+                  Ở lại từ này
+                </Btn>
+              )}
+            </>
+          )}
           <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
             <Btn level="tertiary" size="md" icon={Eye} onClick={() => setStep("demo")}>
               Xem lại mẫu

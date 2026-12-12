@@ -85,9 +85,7 @@ function Inner() {
           <Bar pct={shown.length ? ((pos + (correct ? 1 : 0)) / shown.length) * 100 : 0} h={8} color="var(--pur)" />
         </div>
       </div>
-      <div className="col col--tight">
-        <h1 className="h2">{target || "…"}</h1>
-      </div>
+      {step === "demo" && <h1 className="d4">{target || "…"}</h1>}
       <Segmented
         label="Bước"
         value={step}
@@ -184,7 +182,7 @@ function Inner() {
         </>
       ) : (
         <>
-          <SignCapture modelUrl={PHRASE_MODEL} labelsUrl={PHRASE_LABELS} onResult={onResult} locked={correct && next !== null} attempted={done} errorNote="Bạn vẫn xem được hoạt hình mẫu." />
+          <SignCapture heading={<h1 className="d4" style={{ textAlign: "center" }}>{target || "…"}</h1>} modelUrl={PHRASE_MODEL} labelsUrl={PHRASE_LABELS} onResult={onResult} locked={correct && next !== null} attempted={done} errorNote="Bạn vẫn xem được hoạt hình mẫu." />
 
           {/* Phản hồi đàm thoại 2 chiều khi ký đúng */}
           {correct && (

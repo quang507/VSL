@@ -20,6 +20,8 @@ export default function CameraStage({
   stalled,
   onResume,
   focus = false,
+  twoHands = false,
+  heading,
 }: {
   videoRef: RefObject<HTMLVideoElement>;
   canvasRef: RefObject<HTMLCanvasElement>;
@@ -36,6 +38,10 @@ export default function CameraStage({
   onResume?: () => void;
   /** Kéo khung lên đầu màn hình khi nó dài quá màn hình (màn chấm điểm) */
   focus?: boolean;
+  /** Từ đang tập cần cả hai tay */
+  twoHands?: boolean;
+  /** Từ đang tập, nằm ngay trên khung camera: màn hình cuộn xuống camera thì tên từ vẫn còn thấy */
+  heading?: ReactNode;
 }) {
   // Khung theo đúng tỉ lệ camera: webcam laptop ngang 4:3, điện thoại dọc → không bị cắt mất tay
   const [ratio, setRatio] = useState<[number, number] | undefined>();
@@ -47,7 +53,9 @@ export default function CameraStage({
     if (box.current.getBoundingClientRect().bottom > window.innerHeight * 0.75) box.current.scrollIntoView({ block: "start" });
   }, [focus, ratio]);
   return (
-    <div ref={box} className="cam" style={ratio ? ({ aspectRatio: `${ratio[0]} / ${ratio[1]}`, "--cam-ratio": ratio[0] / ratio[1] } as CSSProperties) : undefined}>
+    <div ref={box} className="cam-wrap">
+    {heading}
+    <div className="cam" style={ratio ? ({ aspectRatio: `${ratio[0]} / ${ratio[1]}`, "--cam-ratio": ratio[0] / ratio[1] } as CSSProperties) : undefined}>
       <video
         ref={videoRef}
         playsInline
@@ -60,7 +68,7 @@ export default function CameraStage({
       <canvas ref={canvasRef} />
       <div className={`cam-frame cam-frame--${hint}`} aria-hidden />
       <div className="cam-chip" aria-live="polite">
-        <HintChip hint={hint} hands={handsVisible} />
+        <HintChip hint={hint} hands={handsVisible} twoHands={twoHands} />
       </div>
       {phase === "recording" && (
         <div className="cam-rec">
@@ -102,6 +110,7 @@ export default function CameraStage({
       {corner && !error && <div className="cam-pip">{corner}</div>}
       {veil && <div className="cam-veil">{veil}</div>}
     </div>
+    </div>
   );
 }
 
@@ -115,7 +124,13 @@ const HINTS: Record<Hint, { text: string; icon: typeof Hand; bg: string; fg: str
   ok: { text: "Tốt rồi", icon: Hand, bg: "var(--grn-soft)", fg: "var(--grn-txt)" },
 };
 
-function HintChip({ hint, hands }: { hint: Hint; hands: number }) {
+function HintChip({ hint, hands, twoHands }: { hint: Hint; hands: number; twoHands: boolean }) {
+  if (hint === "ok" && twoHands && hands < 2)
+    return (
+      <Pill bg="var(--yel)" fg="var(--yel-txt)" icon={Hand}>
+        Từ này cần cả hai tay
+      </Pill>
+    );
   const h = HINTS[hint];
   return (
     <Pill bg={h.bg} fg={h.fg} icon={h.icon}>

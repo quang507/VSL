@@ -89,7 +89,7 @@ function WordInner() {
       <header className="col col--tight">
         {sense.t && <span className="eyebrow">{sense.t}</span>}
         <div className="row" style={{ gap: 12, alignItems: "center" }}>
-          <h1 className="d4" style={{ margin: 0 }}>{entry.w}</h1>
+          <h1 className="word-big" style={{ margin: 0 }}>{entry.w}</h1>
           {canSpeak && (
             <button
               type="button"

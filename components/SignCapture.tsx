@@ -10,7 +10,9 @@ import { useContinuousSign } from "@/lib/useContinuousSign";
 import { loadProfile, saveProfile } from "@/lib/profile";
 import type { Prediction } from "@/lib/classifier";
 import type { FeatureKind } from "@/lib/constants";
+import type { Hint } from "@/lib/hint";
 import { pickForTarget } from "@/lib/verdict";
+import { needsTwoHands } from "@/lib/twoHands";
 
 interface Props {
   modelUrl: string;
@@ -28,6 +30,8 @@ interface Props {
   manualLabel?: string;
   /** Hiện ở góc khung camera (video mẫu thu nhỏ). */
   corner?: React.ReactNode;
+  /** Từ đang tập, hiện to ngay trên khung camera */
+  heading?: React.ReactNode;
 }
 
 /**
@@ -40,7 +44,13 @@ interface Props {
 export default function SignCapture(props: Props) {
   const [auto, setAuto] = useState<boolean | null>(null);
   useEffect(() => setAuto(loadProfile().autoSign), []);
-  if (auto === null) return <div className="cam skeleton" aria-hidden />;
+  if (auto === null)
+    return (
+      <div className="cam-wrap">
+        {props.heading}
+        <div className="cam skeleton" aria-hidden />
+      </div>
+    );
   const toggleMode = (newAuto: boolean) => {
     setAuto(newAuto);
     saveProfile({ autoSign: newAuto });
@@ -95,7 +105,22 @@ export default function SignCapture(props: Props) {
 const COOLDOWN_MS = 1500; // nghỉ sau mỗi lần chấm để đọc kết quả và hạ tay
 const MIN_CONF = 0.22; // dưới mức này coi là cử động vu vơ, không tính là một lần ký (mô hình 100 nhãn phân tán xác suất)
 
-function AutoCapture({ modelUrl, labelsUrl, features = "hands", onResult, locked, errorNote, corner, target }: Props) {
+const MIN_BOTH = 0.4; // từ hai tay mà thấy đủ hai tay ít hơn chừng này số frame thì lý do trượt là mất một tay
+
+type Miss = "" | "unclear" | "close" | "onehand";
+const MISS_TEXT: Record<Exclude<Miss, "" | "unclear">, string> = {
+  close: "Lùi ra xa hơn rồi làm lại",
+  onehand: "App chỉ thấy một tay, để cả hai tay trong khung",
+};
+
+function idleText(miss: Miss, hint: Hint, hasTarget: boolean) {
+  if (hint === "torso") return miss ? MISS_TEXT.close : "Lùi ra xa rồi làm theo mẫu";
+  if (miss === "onehand") return MISS_TEXT.onehand;
+  if (miss === "unclear") return hasTarget ? "Chưa nhận ra, làm lại nhé" : "Chưa rõ, làm chậm hơn nhé";
+  return "Làm theo mẫu"; // đã lùi ra rồi thì thôi nhắc
+}
+
+function AutoCapture({ modelUrl, labelsUrl, features = "hands", onResult, locked, errorNote, corner, target, heading }: Props) {
   const cb = useRef(onResult);
   cb.current = onResult;
   const lockedRef = useRef(!!locked);
@@ -103,30 +128,32 @@ function AutoCapture({ modelUrl, labelsUrl, features = "hands", onResult, locked
   const targetRef = useRef(target);
   targetRef.current = target;
   const [cooling, setCooling] = useState(false);
-  const [unclear, setUnclear] = useState(false);
+  const [miss, setMiss] = useState<Miss>("");
   const timer = useRef<ReturnType<typeof setTimeout>>();
 
-  const { videoRef, canvasRef, status, handsVisible, hint, faceSeen, modelReady, modelFailed, cameraError, stalled, resumeCamera, setPaused } = useContinuousSign(modelUrl, labelsUrl, (top) => {
+  const { videoRef, canvasRef, status, handsVisible, hint, faceSeen, modelReady, modelFailed, cameraError, stalled, resumeCamera, setPaused } = useContinuousSign(modelUrl, labelsUrl, (top, seen) => {
     if (lockedRef.current) return;
+    // Trượt vì app không thấy đủ thì nói đúng lý do đó, đừng đổ cho người làm
+    const why: Miss = !targetRef.current || features !== "face" ? "" : seen.tooClose ? "close" : needsTwoHands(targetRef.current) && seen.bothHands < MIN_BOTH ? "onehand" : "";
     if (!top || top.length === 0) {
-      setUnclear(true);
+      setMiss(why || "unclear");
       return;
     }
     const curTarget = targetRef.current?.trim().toLowerCase();
     const best = pickForTarget(top, curTarget);
     const matched = !!curTarget && !!best && best.label.trim().toLowerCase() === curTarget;
     if (!best || best.confidence < MIN_CONF) {
-      setUnclear(true);
+      setMiss(why || "unclear");
       return;
     }
     if (curTarget && !matched) {
-      setUnclear(true);
+      setMiss(why || "unclear");
       setCooling(true);
       clearTimeout(timer.current);
       timer.current = setTimeout(() => setCooling(false), 800);
       return;
     }
-    setUnclear(false);
+    setMiss(why);
     cb.current(best);
     setCooling(true);
     clearTimeout(timer.current);
@@ -135,6 +162,7 @@ function AutoCapture({ modelUrl, labelsUrl, features = "hands", onResult, locked
 
   useEffect(() => setPaused(!!locked || cooling), [locked, cooling, setPaused]);
   useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => setMiss(""), [target]); // lý do trượt của từ trước không dính sang từ sau
 
   const phase = status === "loading" ? "loading" : status === "watching" && !locked ? "recording" : "ready";
   const msg = cameraError
@@ -151,17 +179,15 @@ function AutoCapture({ modelUrl, labelsUrl, features = "hands", onResult, locked
             ? "Đang chấm…"
             : status === "watching"
               ? "Xong thì hạ tay xuống"
-              : unclear
-                ? (targetRef.current ? "Chưa nhận ra, làm lại nhé" : "Chưa rõ, làm chậm hơn nhé")
-                : "Làm theo mẫu";
+              : idleText(miss, hint, !!target);
 
   return (
     <>
-      <CameraStage videoRef={videoRef} canvasRef={canvasRef} phase={phase} count={0} handsVisible={handsVisible} hint={features === "face" && !faceSeen && status !== "loading" ? "noface" : hint} error={!!cameraError} stalled={stalled} onResume={resumeCamera} corner={corner} focus />
+      <CameraStage videoRef={videoRef} canvasRef={canvasRef} phase={phase} count={0} handsVisible={handsVisible} hint={features === "face" && !faceSeen && status !== "loading" ? "noface" : hint} error={!!cameraError} stalled={stalled} onResume={resumeCamera} corner={corner} focus twoHands={needsTwoHands(target)} heading={heading} />
       {cameraError && <CameraError problem={cameraError} note={errorNote} />}
       {msg && (
-        <p className="row" role="status" aria-live="polite" style={{ margin: 0, gap: 8, justifyContent: "center", textAlign: "center", fontWeight: 700, color: "var(--ink)" }}>
-          <Sparkles size={18} aria-hidden style={{ flex: "none" }} />
+        <p className="row" role="status" aria-live="polite" style={{ margin: 0, gap: 8, justifyContent: "center", textAlign: "center", fontWeight: 700, fontSize: "clamp(19px, 5.4vw, 26px)", lineHeight: 1.25, color: "var(--ink)" }}>
+          <Sparkles size={22} aria-hidden style={{ flex: "none" }} />
           {msg}
         </p>
       )}
@@ -169,7 +195,7 @@ function AutoCapture({ modelUrl, labelsUrl, features = "hands", onResult, locked
   );
 }
 
-function ManualCapture({ modelUrl, labelsUrl, features = "hands", onResult, locked, attempted, errorNote, manualLabel, corner, target }: Props) {
+function ManualCapture({ modelUrl, labelsUrl, features = "hands", onResult, locked, attempted, errorNote, manualLabel, corner, target, heading }: Props) {
   const { videoRef, canvasRef, phase, count, handsVisible, hint, faceSeen, modelReady, cameraError, stalled, resumeCamera, waveTick, start } = useSignPractice(modelUrl, labelsUrl, features, target);
   const [noHands, setNoHands] = useState(false);
   const busy = phase === "loading" || phase === "countdown" || phase === "recording";
@@ -193,7 +219,7 @@ function ManualCapture({ modelUrl, labelsUrl, features = "hands", onResult, lock
 
   return (
     <>
-      <CameraStage videoRef={videoRef} canvasRef={canvasRef} phase={phase} count={count} handsVisible={handsVisible} hint={features === "face" && !faceSeen && phase !== "loading" ? "noface" : hint} error={!!cameraError} stalled={stalled} onResume={resumeCamera} corner={corner} focus />
+      <CameraStage videoRef={videoRef} canvasRef={canvasRef} phase={phase} count={count} handsVisible={handsVisible} hint={features === "face" && !faceSeen && phase !== "loading" ? "noface" : hint} error={!!cameraError} stalled={stalled} onResume={resumeCamera} corner={corner} focus twoHands={needsTwoHands(target)} heading={heading} />
       {cameraError && <CameraError problem={cameraError} note={errorNote} />}
       {!modelReady && !cameraError && phase !== "loading" && (
         <div className="tile t-yel" style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
