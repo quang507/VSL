@@ -15,6 +15,7 @@ import { buildLessons } from "@/lib/lessons";
 import { dayStreak, dueWords, isLearned } from "@/lib/progress";
 import { practiceUrl } from "@/lib/nav";
 import { thumbUrl } from "@/lib/theme";
+import { shuffle } from "@/lib/shuffle";
 import { useSaved } from "@/lib/saved";
 import { useOnline } from "@/lib/useOnline";
 import { speakVietnamese } from "@/lib/feedback";
@@ -130,7 +131,7 @@ export default function Dictionary() {
   // ---- Fingerspelling Speed & Receptive Trainer State (Lingvano Style) ----
   const [trainerActive, setTrainerActive] = useState(false);
   const [trainerMode, setTrainerMode] = useState<"letter" | "word">("letter");
-  const [trainerSpeed, setTrainerSpeed] = useState<number>(800); // 1200ms (0.5x), 800ms (1x), 500ms (1.5x)
+  const [trainerSpeed, setTrainerSpeed] = useState(1); // tốc độ phát video
   const [trainerTarget, setTrainerTarget] = useState<QEntry | null>(null);
   const [trainerChoices, setTrainerChoices] = useState<string[]>([]);
   const [trainerScore, setTrainerScore] = useState(0);
@@ -144,7 +145,7 @@ export default function Dictionary() {
   const [wordLetterEntries, setWordLetterEntries] = useState<QEntry[]>([]);
   const [wordCharIndex, setWordCharIndex] = useState<number>(0);
   const [wordIsPlaying, setWordIsPlaying] = useState<boolean>(false);
-  const wordTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const roundTimerRef = useRef<ReturnType<typeof setTimeout>>(); // hẹn sang câu sau / xoá báo sai
 
   const letterMap = useMemo(() => {
     const map = new Map<string, QEntry>();
@@ -157,36 +158,27 @@ export default function Dictionary() {
   }, [entries]);
 
   const RECEPTIVE_WORDS = useMemo(
-    () => ["BA", "AN", "NAM", "HOA", "LAN", "VUI", "TET", "XE", "NHA", "CO", "CHU", "DI", "BAC", "MAI", "EM", "ANH", "YEU", "BAN", "TAY", "HOC"],
+    () => ["BA", "AN", "NAM", "HOA", "LAN", "VUI", "XE", "MAI", "EM", "ANH", "TAY", "BAN", "CAM", "TAI", "CHO", "HAI", "SAO", "CON", "SAU", "MUA"],
     []
   );
 
-  const playWordSequence = (seqEntries: QEntry[], speedMs: number) => {
-    if (wordTimerRef.current) clearInterval(wordTimerRef.current);
-    if (!seqEntries.length) return;
-    setWordIsPlaying(true);
+  const [wordRun, setWordRun] = useState(0); // đổi số thì video phát lại từ chữ đầu
+  const replayWord = () => {
     setWordCharIndex(0);
-
-    let idx = 0;
-    wordTimerRef.current = setInterval(() => {
-      idx += 1;
-      if (idx >= seqEntries.length) {
-        if (wordTimerRef.current) clearInterval(wordTimerRef.current);
-        setWordIsPlaying(false);
-      } else {
-        setWordCharIndex(idx);
-      }
-    }, speedMs);
+    setWordIsPlaying(true);
+    setWordRun((n) => n + 1);
+  };
+  // Chữ này phát xong mới sang chữ kế: mỗi video dài 2,7–4 giây, đổi theo giờ cố định thì chưa kịp thấy bàn tay
+  const nextLetter = () => {
+    if (wordCharIndex + 1 < wordLetterEntries.length) setWordCharIndex(wordCharIndex + 1);
+    else setWordIsPlaying(false);
   };
 
-  useEffect(() => {
-    return () => {
-      if (wordTimerRef.current) clearInterval(wordTimerRef.current);
-    };
-  }, []);
+  useEffect(() => () => clearTimeout(roundTimerRef.current), []);
 
-  const startNextTrainerRound = (entriesPool: QEntry[], mode = trainerMode, speed = trainerSpeed) => {
+  const startNextTrainerRound = (entriesPool: QEntry[], mode = trainerMode) => {
     if (!entriesPool.length) return;
+    clearTimeout(roundTimerRef.current);
     setTrainerFeedback(null);
 
     if (mode === "letter") {
@@ -199,7 +191,7 @@ export default function Dictionary() {
         const rand = otherPool[Math.floor(Math.random() * otherPool.length)].w;
         if (!distractors.includes(rand)) distractors.push(rand);
       }
-      const shuffled = [target.w, ...distractors].sort(() => Math.random() - 0.5);
+      const shuffled = shuffle([target.w, ...distractors]);
       setTrainerTarget(target);
       setTrainerChoices(shuffled);
     } else {
@@ -215,7 +207,7 @@ export default function Dictionary() {
         const rand = otherWords[Math.floor(Math.random() * otherWords.length)];
         if (!distractors.includes(rand)) distractors.push(rand);
       }
-      const shuffled = [targetWord, ...distractors].sort(() => Math.random() - 0.5);
+      const shuffled = shuffle([targetWord, ...distractors]);
 
       const seqEntries = targetWord
         .split("")
@@ -225,7 +217,7 @@ export default function Dictionary() {
       setWordTarget(targetWord);
       setWordLetterEntries(seqEntries);
       setTrainerChoices(shuffled);
-      playWordSequence(seqEntries, speed);
+      replayWord();
     }
   };
 
@@ -237,13 +229,13 @@ export default function Dictionary() {
       setTrainerStreak((st) => st + 1);
       setTrainerFeedback("ok");
       speakVietnamese(trainerMode === "letter" ? (trainerTarget?.w ?? "") : wordTarget);
-      setTimeout(() => {
-        startNextTrainerRound(entries, trainerMode, trainerSpeed);
+      roundTimerRef.current = setTimeout(() => {
+        startNextTrainerRound(entries, trainerMode);
       }, 700);
     } else {
       setTrainerStreak(0);
       setTrainerFeedback("no");
-      setTimeout(() => {
+      roundTimerRef.current = setTimeout(() => {
         setTrainerFeedback(null);
       }, 900);
     }
@@ -549,7 +541,7 @@ export default function Dictionary() {
                           onClick={() => setTrainerMode("letter")}
                           style={{ minHeight: 48 }}
                         >
-                          Chữ cái đơn
+                          Từng chữ cái
                         </button>
                         <button
                           type="button"
@@ -558,16 +550,16 @@ export default function Dictionary() {
                           onClick={() => setTrainerMode("word")}
                           style={{ minHeight: 48 }}
                         >
-                          Đọc chuỗi từ (Word)
+                          Cả từ
                         </button>
                       </div>
 
                       <div className="row" style={{ gap: 6, alignItems: "center" }}>
                         <span className="sm" style={{ color: "var(--txt2)", marginRight: 4 }}>Tốc độ:</span>
                         {[
-                          { label: "0.5x (Chậm)", val: 1200 },
-                          { label: "1.0x (Chuẩn)", val: 800 },
-                          { label: "1.5x (Nhanh)", val: 500 },
+                          { label: "Chậm", val: 0.7 },
+                          { label: "Vừa", val: 1 },
+                          { label: "Nhanh", val: 1.5 },
                         ].map((sp) => (
                           <button
                             key={sp.val}
@@ -585,17 +577,17 @@ export default function Dictionary() {
 
                     <button
                       type="button"
-                      className="btn btn--primary btn--md"
+                      className="btn btn--accent btn--md"
                       style={{ marginTop: 4, alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 8, minHeight: 48 }}
                       onClick={() => {
                         setTrainerActive(true);
                         setTrainerScore(0);
                         setTrainerStreak(0);
-                        startNextTrainerRound(entries, trainerMode, trainerSpeed);
+                        startNextTrainerRound(entries, trainerMode);
                       }}
                     >
                       <Play size={18} fill="currentColor" aria-hidden />
-                      Bắt đầu luyện phản xạ
+                      Bắt đầu
                     </button>
                   </div>
                 ) : (
@@ -610,10 +602,10 @@ export default function Dictionary() {
                         {trainerMode === "word" && (
                           <button
                             type="button"
-                            className="btn btn--secondary btn--sm"
+                            className="btn btn--tertiary btn--sm"
                             style={{ minHeight: 48, display: "inline-flex", alignItems: "center", gap: 6 }}
-                            onClick={() => playWordSequence(wordLetterEntries, trainerSpeed)}
-                            aria-label="Xem lại chuỗi ngón tay"
+                            onClick={replayWord}
+                            aria-label="Phát lại"
                           >
                             <RotateCcw size={16} aria-hidden />
                             Phát lại
@@ -624,7 +616,7 @@ export default function Dictionary() {
                           className="btn btn--tertiary btn--sm"
                           style={{ minHeight: 48 }}
                           onClick={() => {
-                            if (wordTimerRef.current) clearInterval(wordTimerRef.current);
+                            clearTimeout(roundTimerRef.current);
                             setTrainerActive(false);
                           }}
                         >
@@ -635,12 +627,12 @@ export default function Dictionary() {
 
                     {/* Header thông tin vòng chơi */}
                     <div className="row row--between" style={{ alignItems: "center", fontSize: 13, color: "var(--txt2)" }}>
-                      <span>Chế độ: <strong>{trainerMode === "letter" ? "Chữ cái đơn" : "Đọc chuỗi từ ghép"}</strong></span>
+                      <span>Chế độ: <strong>{trainerMode === "letter" ? "Từng chữ cái" : "Cả từ"}</strong></span>
                       {trainerMode === "word" && wordLetterEntries.length > 0 && (
                         <span>
                           {wordIsPlaying
-                            ? `Đang chạy ký tự: ${wordCharIndex + 1} / ${wordLetterEntries.length}`
-                            : "Đã hoàn thành chuỗi — Chọn đáp án!"}
+                            ? `Chữ ${wordCharIndex + 1}/${wordLetterEntries.length}`
+                            : "Chọn đáp án"}
                         </span>
                       )}
                     </div>
@@ -655,7 +647,7 @@ export default function Dictionary() {
                               width: 10,
                               height: 10,
                               borderRadius: "50%",
-                              background: i === wordCharIndex ? "var(--acc)" : i < wordCharIndex ? "var(--pos)" : "var(--edge)",
+                              background: i === wordCharIndex ? "var(--acc)" : i < wordCharIndex ? "var(--pos)" : "var(--line)",
                               transition: "all 0.2s ease",
                               transform: i === wordCharIndex ? "scale(1.3)" : "scale(1)",
                             }}
@@ -688,6 +680,9 @@ export default function Dictionary() {
                             const sense = curTarget.s[0];
                             const vKey = preferredVariant(sense, profile.region);
                             const vidId = sense.v[vKey as keyof typeof sense.v];
+                            // Tải sẵn chữ kế tiếp để không bị khựng
+                            const nextSense = trainerMode === "word" ? wordLetterEntries[wordCharIndex + 1]?.s[0] : undefined;
+                            const nextVidId = nextSense?.v[preferredVariant(nextSense, profile.region) as keyof typeof nextSense.v];
                             if (vidId && failedVid === vidId)
                               return (
                                 <div className="col" role="alert" style={{ position: "absolute", inset: 0, alignItems: "center", justifyContent: "center", gap: 8, color: "#fff", textAlign: "center", padding: 12 }}>
@@ -699,21 +694,32 @@ export default function Dictionary() {
                                 </div>
                               );
                             return vidId ? (
+                              <>
+                              <span className="sm" style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: "#fff" }}>Đang tải video…</span>
                               <video
                                 onError={() => setFailedVid(vidId)}
-                                key={`${vidId}-${wordCharIndex}`}
+                                key={`${vidId}-${wordCharIndex}-${wordRun}`}
+                                ref={(v) => {
+                                  if (v) v.defaultPlaybackRate = v.playbackRate = trainerSpeed;
+                                }}
+                                onEnded={trainerMode === "word" ? nextLetter : undefined}
                                 src={videoUrl(vidId)}
                                 autoPlay
                                 loop={trainerMode === "letter"}
                                 muted
                                 playsInline
                                 style={{
+                                  position: "relative", // nằm trên chữ "Đang tải"
                                   width: "100%",
                                   height: "100%",
                                   objectFit: "cover",
                                   transform: profile.leftHanded ? "scaleX(-1)" : undefined,
                                 }}
                               />
+                              {/* Video của Bộ GD&ĐT in sẵn đáp án ở góc trên bên phải: che lại */}
+                              <span aria-hidden style={{ position: "absolute", top: 0, [profile.leftHanded ? "left" : "right"]: 0, width: "36%", height: "15%", background: "#196f8e" }} />
+                              {nextVidId && <video key={nextVidId} src={videoUrl(nextVidId)} preload="auto" muted hidden aria-hidden />}
+                              </>
                             ) : null;
                           })()}
                         </div>
@@ -728,7 +734,7 @@ export default function Dictionary() {
                               <button
                                 key={choice}
                                 type="button"
-                                className="btn btn--secondary btn--lg"
+                                className="btn btn--tertiary"
                                 style={{
                                   fontSize: 20,
                                   fontWeight: 700,
@@ -736,7 +742,6 @@ export default function Dictionary() {
                                   minWidth: 48,
                                   background: isWin ? "var(--pos)" : "var(--surface)",
                                   color: isWin ? "#fff" : "var(--txt)",
-                                  borderColor: isWin ? "var(--pos)" : "var(--edge)",
                                 }}
                                 onClick={() => handleTrainerAnswer(choice)}
                               >

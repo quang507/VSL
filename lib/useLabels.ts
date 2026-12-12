@@ -8,7 +8,7 @@ let cached: Promise<string[]> | null = null;
 
 function fetchLabels(): Promise<string[]> {
   cached ??= fetch(LABELS_URL)
-    .then((r) => (r.ok ? r.json() : []))
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
     .catch(() => {
       cached = null; // lỗi mạng thì cho phép thử lại ở lần mount sau
       return [];

@@ -191,7 +191,7 @@ export default function Translate() {
           {editing !== null && (
             <Link
               href={wordUrl(items[editing]?.top[items[editing]?.pick]?.label ?? "")}
-              className="btn btn--secondary btn--md"
+              className="btn btn--tertiary btn--md"
               style={{ flex: 1, minHeight: 48, textDecoration: "none", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6 }}
             >
               <BookOpen size={18} aria-hidden /> Tra từ điển

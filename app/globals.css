@@ -81,6 +81,7 @@ input { font: inherit; }
   flex-direction: column;
   gap: 20px;
   overflow-x: hidden;
+  overflow-x: clip; /* hidden vẫn bị kéo lệch ngang khi trình duyệt cuộn tới một nút */
 }
 .app--nav { padding-bottom: calc(var(--nav-h) + 28px + env(safe-area-inset-bottom)); }
 .app--center { align-items: center; text-align: center; }

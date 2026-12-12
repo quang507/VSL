@@ -177,13 +177,12 @@ export default function ProfilePage() {
           </div>
           <button
             type="button"
-            className="btn btn--secondary"
+            className="btn"
             style={{
               minHeight: 48,
               padding: "0 16px",
               background: "rgba(255,255,255,0.2)",
               color: "#fff",
-              borderColor: "transparent",
               fontWeight: 700,
             }}
             onClick={() => {

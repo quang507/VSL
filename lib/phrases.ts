@@ -23,7 +23,7 @@ export function usePhrases() {
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     labelsP ??= fetch(PHRASE_LABELS)
-      .then((r) => (r.ok ? r.json() : []))
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .catch(() => ((labelsP = null), []));
     labelsP.then((l) => {
       setLabels(l);
@@ -37,7 +37,7 @@ export function usePhraseDemo(phrase: string) {
   const [frames, setFrames] = useState<DemoFrames | null>(null);
   useEffect(() => {
     demoP ??= fetch(PHRASE_DEMO)
-      .then((r) => (r.ok ? r.json() : {}))
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .catch(() => ((demoP = null), {}));
     demoP.then((d) => setFrames(d[phrase] ?? null));
   }, [phrase]);

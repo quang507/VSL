@@ -17,19 +17,11 @@ import type { Prediction } from "@/lib/classifier";
 import { isCorrect } from "@/lib/verdict";
 import Flash from "@/components/Flash";
 import { Bar, Btn, IconBtn, Pill, Ring, Sticker, Segmented } from "@/components/ui";
+import { shuffle } from "@/lib/shuffle";
 
 const QUIZ_LEN = 8;
 const MATCH_ROW = "clamp(96px, 16dvh, 140px)"; // ghép cặp: đủ cao để thấy cả người lẫn bàn tay trong video
 type QuizMode = "choice" | "camera" | "match";
-
-function shuffle<T>(arr: T[]): T[] {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
 
 function QuizInner() {
   const searchParams = useSearchParams();
@@ -348,13 +340,13 @@ function QuizInner() {
                           : "2px solid var(--brand)"
                         : "1.5px solid var(--line)",
                       background: isMatched
-                        ? "var(--pos-soft)"
+                        ? "var(--grn-soft)"
                         : isSelected
                         ? matchError
-                          ? "var(--neg-soft)"
+                          ? "var(--pnk-soft)"
                           : "var(--brand-soft)"
                         : "var(--surface)",
-                      color: isMatched ? "var(--pos-txt)" : isSelected ? "var(--brand)" : "var(--txt)",
+                      color: isMatched ? "var(--grn-txt)" : isSelected ? "var(--brand)" : "var(--txt)",
                       fontWeight: 700,
                       opacity: isMatched ? 0.6 : 1,
                       transition: "all 0.2s ease",
@@ -391,7 +383,7 @@ function QuizInner() {
                           ? "2px solid var(--neg)"
                           : "2px solid var(--brand)"
                         : "1.5px solid var(--line)",
-                      background: isMatched ? "var(--pos-soft)" : isSelected ? "var(--brand-soft)" : "#111",
+                      background: isMatched ? "var(--grn-soft)" : isSelected ? "var(--brand-soft)" : "#111",
                       overflow: "hidden",
                       position: "relative",
                       cursor: isMatched ? "default" : "pointer",
@@ -402,7 +394,7 @@ function QuizInner() {
                     aria-label={`Video ${n + 1} ${isMatched ? "đã ghép" : isSelected ? "đang chọn" : ""}`}
                   >
                     {isMatched ? (
-                      <span style={{ color: "var(--pos-txt)", fontWeight: 700, fontSize: 13, display: "flex", alignItems: "center", justifyContent: "center", height: "100%" }}>✓ Đã khớp</span>
+                      <span style={{ color: "var(--grn-txt)", fontWeight: 700, fontSize: 13, display: "flex", alignItems: "center", justifyContent: "center", height: "100%" }}>✓ Đã khớp</span>
                     ) : (
                       <LoopVideo
                         word={w}

@@ -90,3 +90,32 @@ test("M4 · Chọn video đúng: video không tải được thì có báo, bấ
   await page.getByRole("button", { name: s.answer, exact: true }).click();
   await expect(page.getByRole("status")).toHaveText("Đúng rồi!");
 });
+
+test("M5 · Nhìn tay đoán chữ: cả từ chỉ sang chữ kế khi video phát xong, góc in đáp án bị che, không lệch ngang", async ({ page, browserName }) => {
+  test.skip(browserName === "webkit", "WebKit bản Windows không giải mã MP4");
+  await seedUser(page);
+  const served: string[] = [];
+  await page.route("**/videos/*.mp4", (r) => {
+    served.push(r.request().url());
+    return r.fulfill({ path: "public/samples/Giúp.mp4", contentType: "video/mp4" }); // dài 1,46 giây
+  });
+  await page.goto("/tu-dien/");
+  await page.getByRole("button", { name: /^Chữ cái & Số/ }).click();
+  await page.getByRole("button", { name: "Cả từ" }).click();
+  await page.getByRole("button", { name: "Bắt đầu", exact: true }).click();
+  const video = page.locator("main video[autoplay]");
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.1);
+  // qua 0,8 giây (mốc cũ) vẫn phải còn ở chữ đầu
+  await video.evaluate((v: HTMLVideoElement) => v.pause());
+  await page.waitForTimeout(1200);
+  await expect(page.getByText(/^Chữ 1\/\d$/)).toBeVisible();
+  await video.evaluate((v: HTMLVideoElement) => v.play());
+  await expect(page.getByText("Chọn đáp án")).toBeVisible({ timeout: 20_000 });
+  const cover = await video.evaluate((v) => {
+    const b = v.getBoundingClientRect();
+    const top = document.elementsFromPoint(b.right - 20, b.top + 10)[0];
+    return top !== v && top.tagName === "SPAN";
+  });
+  expect(cover, "góc trên bên phải phải có miếng che").toBe(true);
+  expect(await page.locator("main").evaluate((m) => m.scrollLeft)).toBe(0);
+});

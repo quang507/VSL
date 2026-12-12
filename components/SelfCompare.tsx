@@ -112,7 +112,7 @@ export default function SelfCompare({ sample, onGoPractice, onSelfPass }: {
               />
               <button
                 type="button"
-                className="btn btn--secondary"
+                className="btn"
                 style={{
                   position: "absolute",
                   bottom: 10,
@@ -122,7 +122,6 @@ export default function SelfCompare({ sample, onGoPractice, onSelfPass }: {
                   padding: "0 14px",
                   background: "rgba(0,0,0,0.7)",
                   color: "#fff",
-                  borderColor: "transparent",
                   fontWeight: 600,
                   fontSize: 13,
                 }}
@@ -153,8 +152,8 @@ export default function SelfCompare({ sample, onGoPractice, onSelfPass }: {
         {!recordedUrl && !cameraError && (
           <button
             type="button"
-            className="btn btn--secondary btn--lg"
-            style={{ flex: 1, minHeight: 48, fontWeight: 700, borderColor: recording ? "var(--red)" : undefined, color: recording ? "var(--red-txt)" : undefined }}
+            className="btn btn--tertiary"
+            style={{ flex: 1, minHeight: 48, fontWeight: 700, color: recording ? "var(--red-txt)" : undefined }}
             onClick={startSelfRecord}
             disabled={recording || phase === "loading"}
           >

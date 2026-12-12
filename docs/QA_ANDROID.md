@@ -16,7 +16,31 @@ VSLV là app web đóng gói bằng Capacitor: một Activity chứa một WebVi
 | Vừa | Vùng chạm 44dp, Android khuyên 48dp | Đã nâng lên 48 |
 | Vừa | Ghi file sao lưu trên luồng giao diện | Đã chuyển sang luồng nền |
 | Vừa | Mỗi khung camera chặn luồng giao diện 90–160 ms (số của máy ảo) | Chưa sửa, xem 3.2 |
-| **Chặn nộp** | Chưa có văn bản cho phép của QIPEDC; file `.aab` là bản cũ 3/12 | Việc của nhóm, xem mục 5 |
+| **Chặn nộp** | Chưa có văn bản cho phép của QIPEDC | Việc của nhóm, xem mục 5 |
+
+### Đợt 2: kiểm bằng công cụ
+
+| Cách kiểm | Kết quả |
+|---|---|
+| Monkey trên bản phát hành, 4 lượt, hơn 14.000 thao tác ngẫu nhiên | VSLV không sập lần nào. 2 lượt dừng sớm vì chính giao diện máy ảo (`com.android.systemui`) treo |
+| Bấm loạn trên bản web, 18 lượt, 1.143 lần bấm | Không lỗi JS, không giữ camera sai chỗ |
+| Dữ liệu độc hại: HTML trong tên và đường dẫn, số khổng lồ, dữ liệu hỏng | Không chạy được mã lạ, không màn trắng |
+| 100 video mẫu, bài học, nhãn | Đủ, giải mã được hết, không trùng, không kèm tiếng |
+| 40 video lấy ngẫu nhiên từ từ điển Bộ GD&ĐT | Còn đủ 40, mỗi lần gọi mất khoảng 1,4 giây |
+| Đo lại nhận diện: 34 từ, video mẫu làm camera | Đúng 129/134 lần chấm (96%). Từ **"Uống" luôn trượt** (24–26%, dưới ngưỡng), xem `lib/constants.ts` |
+| Khởi động nguội bản phát hành, máy ảo | 2,1–2,9 giây (5 lần) |
+| Nâng Next.js 14.2.5 → 14.2.35 | 359 test web đạt. Bản phát hành cài mới, học tới màn chấm điểm, thêm 4.000 thao tác ngẫu nhiên: không sập |
+
+Lỗi tìm ra và đã sửa:
+
+| Mức | Lỗi |
+|---|---|
+| Nặng | "Nhìn tay đoán chữ", chế độ cả từ: mỗi chữ chỉ hiện 0,8 giây trong khi video dài 2,7–4 giây, nên chưa kịp thấy bàn tay. Giờ phát xong mới sang chữ kế |
+| Nặng | Cùng trò đó: video của Bộ in sẵn đáp án ở góc. Đã che |
+| Vừa | Đáp án đúng rơi vào hai ô góc 67% số lần (đúng ra 50%), do xáo trộn sai cách |
+| Vừa | 7 nút dùng kiểu không tồn tại nên thành nút xám. Ô ghép đúng/sai không có màu |
+| Vừa | Máy chủ trả lỗi một lần là danh sách từ trống tới khi mở lại app |
+| Nhẹ | Trang từ điển bị lệch ngang 30px khi trình duyệt cuộn tới một nút |
 
 ## 2. Test case
 
@@ -273,7 +297,7 @@ Không có SDK quảng cáo, đo lường hay báo lỗi. Đã rà thư viện t
 | Yêu cầu | Hiện tại | Đạt |
 |---|---|---|
 | Target API 36, bắt buộc từ 31/8/2026 ([Google](https://support.google.com/googleplay/android-developer/answer/11926878?hl=en)) | 36 | Có |
-| File `.aab`, ký khoá riêng | Có, 39 MB, khoá VSLV | Có, nhưng **là bản cũ 3/12** |
+| File `.aab`, ký khoá riêng | Có, 37 MB, khoá VSLV, tạo lại 12/12 | Có |
 | Thư viện native 16 KB | Không có file `.so` nào | Không áp dụng |
 | Màn lớn phải co giãn, phải tự chừa thanh hệ thống ([Android 16](https://developer.android.com/about/versions/16/behavior-changes-16)) | Không khoá hướng xoay, có chừa lề an toàn | Có |
 | Android cũ (minSdk 24) | Chưa thử. Giao diện cần WebView 108 trở lên | **Chưa** |
@@ -290,7 +314,7 @@ Không có SDK quảng cáo, đo lường hay báo lỗi. Đã rà thư viện t
 
 - [ ] Xin **văn bản cho phép của QIPEDC** dùng video từ điển. Chưa có thì tắt mục "Bộ GD&ĐT" trong bản nộp.
 - [ ] Ghi trong mô tả và trong app: nguồn từ điển là qipedc.moet.gov.vn, **VSLV không đại diện cho cơ quan nhà nước**. Google yêu cầu điều này với app đăng thông tin của nhà nước ([Google](https://support.google.com/googleplay/android-developer/answer/9514050?hl=en)).
-- [ ] Tạo lại `.aab` từ code mới.
+- [x] Tạo lại `.aab` từ code mới (12/12).
 - [ ] Nếu tài khoản cá nhân tạo sau 13/11/2023: thử kín với **ít nhất 12 người trong 14 ngày liên tục** rồi mới được xin phát hành ([Google](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en)).
 - [ ] Điền các mục App content: quyền riêng tư, an toàn dữ liệu, quảng cáo (không), độ tuổi, xếp hạng nội dung, ứng dụng nhà nước (không).
 - [ ] Chụp lại ảnh cửa hàng, vì tên nút đã đổi.

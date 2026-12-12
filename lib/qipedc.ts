@@ -46,7 +46,7 @@ let cached: Promise<QEntry[]> | null = null;
 
 function load(): Promise<QEntry[]> {
   cached ??= fetch(asset("/data/qipedc.json"))
-    .then((r) => (r.ok ? r.json() : []))
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
     .catch(() => {
       cached = null;
       return [];

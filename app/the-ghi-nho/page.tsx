@@ -9,17 +9,9 @@ import SampleMedia from "@/components/SampleMedia";
 import { useLabels } from "@/lib/useLabels";
 import { loadProgress, dueWords, recordAttempt, isLearned } from "@/lib/progress";
 import { buildLessons } from "@/lib/lessons";
+import { shuffle } from "@/lib/shuffle";
 
 const LEN = 10;
-
-function shuffle<T>(a: T[]): T[] {
-  const b = [...a];
-  for (let i = b.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [b[i], b[j]] = [b[j], b[i]];
-  }
-  return b;
-}
 
 type Rate = "forgot" | "fuzzy" | "good";
 

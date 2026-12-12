@@ -86,7 +86,7 @@ export default function CameraStage({
               <CameraOff size={40} aria-hidden />
               Camera bị gián đoạn
               {onResume && (
-                <button type="button" className="btn btn--secondary btn--md" onClick={onResume} style={{ minHeight: 48 }}>
+                <button type="button" className="btn btn--tertiary btn--md" onClick={onResume} style={{ minHeight: 48 }}>
                   <RotateCcw size={18} aria-hidden /> Mở lại camera
                 </button>
               )}
