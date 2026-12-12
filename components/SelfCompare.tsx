@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Camera, CheckCircle2, Columns2, RotateCcw, Video } from "lucide-react";
 import CameraStage from "@/components/CameraStage";
+import CameraError from "@/components/CameraError";
 import { Btn, IconCircle } from "@/components/ui";
 import { useSignPractice } from "@/lib/useSignPractice";
 import { LABELS_URL, MODEL_URL, WORD_FEATURES } from "@/lib/constants";
@@ -17,7 +18,7 @@ export default function SelfCompare({ sample, onGoPractice, onSelfPass }: {
   /** Có thì sau khi quay hiện nút tự ghi nhận là đúng (tính vào tiến độ) */
   onSelfPass?: () => void;
 }) {
-  const { videoRef, canvasRef, handsVisible, hint, cameraError, stalled, resumeCamera } = useSignPractice(MODEL_URL, LABELS_URL, WORD_FEATURES);
+  const { videoRef, canvasRef, phase, handsVisible, hint, cameraError, stalled, resumeCamera } = useSignPractice(MODEL_URL, LABELS_URL, WORD_FEATURES);
   const [recordedUrl, setRecordedUrl] = useState<string | null>(null);
   const recordedUrlRef = useRef<string | null>(null);
   const [recording, setRecording] = useState(false);
@@ -141,7 +142,7 @@ export default function SelfCompare({ sample, onGoPractice, onSelfPass }: {
             <CameraStage
               videoRef={videoRef}
               canvasRef={canvasRef}
-              phase="ready"
+              phase={phase === "loading" ? "loading" : "ready"}
               count={0}
               handsVisible={handsVisible}
               hint={hint}
@@ -153,14 +154,16 @@ export default function SelfCompare({ sample, onGoPractice, onSelfPass }: {
         </div>
       </div>
 
+      {cameraError && <CameraError problem={cameraError} note="Bạn vẫn xem được video mẫu." />}
+
       <div className="row" style={{ gap: 10 }}>
-        {!recordedUrl && (
+        {!recordedUrl && !cameraError && (
           <button
             type="button"
             className="btn btn--secondary btn--lg"
             style={{ flex: 1, minHeight: 48, fontWeight: 700, borderColor: recording ? "var(--red)" : undefined, color: recording ? "var(--red-txt)" : undefined }}
             onClick={startSelfRecord}
-            disabled={recording}
+            disabled={recording || phase === "loading"}
           >
             <Video size={20} aria-hidden /> {recording ? "Đang quay 3 giây…" : "Quay 3 giây để đối chiếu"}
           </button>
@@ -170,7 +173,7 @@ export default function SelfCompare({ sample, onGoPractice, onSelfPass }: {
             Giống mẫu rồi, tính là đúng
           </Btn>
         )}
-        {!recordedUrl && onGoPractice && (
+        {!recordedUrl && !cameraError && onGoPractice && (
           <Btn icon={Camera} onClick={onGoPractice} style={{ flex: 1 }}>
             Làm để app chấm
           </Btn>

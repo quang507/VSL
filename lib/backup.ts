@@ -1,6 +1,8 @@
 // Sao lưu / khôi phục dữ liệu học để chống mất mát (iOS Safari xóa storage sau 7 ngày không dùng,
 // Android dọn WebView storage khi đầy máy). Gom tất cả khóa "vsl-*" trong localStorage thành 1 file JSON.
 
+import { saveTextFile } from "./share";
+
 const PREFIX = "vsl-";
 
 export interface Backup {
@@ -38,18 +40,9 @@ export function buildBackup(): Backup {
   return { app: "VSLV", v: 1, exportedAt: new Date().toISOString(), data };
 }
 
-/** Tải file sao lưu .json về máy. */
-export function downloadBackup() {
-  if (typeof window === "undefined") return;
-  const blob = new Blob([JSON.stringify(buildBackup(), null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `vslv-sao-luu-${new Date().toISOString().slice(0, 10)}.json`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
+/** Tải file sao lưu .json về máy. false = người dùng huỷ hoặc máy không cho lưu. */
+export function downloadBackup(): Promise<boolean> {
+  return saveTextFile(`vslv-sao-luu-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(buildBackup(), null, 2));
 }
 
 /** Khôi phục từ nội dung file JSON. Trả về số khóa đã ghi, hoặc ném lỗi nếu file sai định dạng. */
@@ -58,15 +51,30 @@ export function restoreBackup(json: string): number {
   if (parsed?.app !== "VSLV" || !parsed.data || typeof parsed.data !== "object") {
     throw new Error("File sao lưu không hợp lệ");
   }
+  // Kiểm TẤT CẢ trước khi ghi: file hỏng giữa chừng không được đè lên dữ liệu đang tốt
+  const entries = Object.entries(parsed.data).filter(([k, v]) => k.startsWith(PREFIX) && typeof v === "string");
+  const isObj = (v: unknown) => !!v && typeof v === "object" && !Array.isArray(v);
+  for (const [k, v] of entries) {
+    let ok = true;
+    try {
+      if (k === "vsl-progress-v1") {
+        const p = JSON.parse(v);
+        ok = isObj(p) && isObj(p.words) && isObj(p.days);
+      } else if (k === "vsl-profile-v1") ok = isObj(JSON.parse(v));
+      else if (k === "vsl-saved-v1") ok = Array.isArray(JSON.parse(v));
+    } catch {
+      ok = false;
+    }
+    if (!ok) throw new Error("File sao lưu bị hỏng");
+  }
+  if (!entries.length) throw new Error("File sao lưu không có dữ liệu");
   let n = 0;
-  for (const [k, v] of Object.entries(parsed.data)) {
-    if (k.startsWith(PREFIX) && typeof v === "string") {
-      try {
-        localStorage.setItem(k, v);
-        n++;
-      } catch {
-        /* bỏ qua khóa ghi lỗi */
-      }
+  for (const [k, v] of entries) {
+    try {
+      localStorage.setItem(k, v);
+      n++;
+    } catch {
+      /* bỏ qua khóa ghi lỗi */
     }
   }
   return n;

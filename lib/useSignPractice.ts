@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getHandLandmarker, detectHands, getFaceDetector, detectFace } from "./handLandmarker";
+import { loadDetectors, detectHands, detectFace } from "./handLandmarker";
 import { createFaceTracker } from "./faceTracker";
 import type { FeatureKind } from "./constants";
 import { loadModel, predictTopK, type Prediction } from "./classifier";
@@ -10,7 +10,7 @@ import { pickForTarget } from "./verdict";
 import { computeHint, type Hint } from "./hint";
 import { buildFrameFeatures, resampleSequence, type HandResult } from "./landmarks";
 import { drawHands } from "./draw";
-import { cameraErrorText, openCamera, STALL_MS, type CameraHandle } from "./camera";
+import { cameraProblem, openCamera, STALL_MS, type CameraHandle, type CameraProblem } from "./camera";
 import { createWaveDetector } from "./waveDetector";
 
 export type Phase = "loading" | "ready" | "countdown" | "recording" | "result";
@@ -39,7 +39,7 @@ export function useSignPractice(modelUrl: string = MODEL_URL, labelsUrl: string 
   const [handsVisible, setHandsVisible] = useState(0);
   const [hint, setHint] = useState<Hint>("none");
   const [modelReady, setModelReady] = useState(false);
-  const [cameraError, setCameraError] = useState("");
+  const [cameraError, setCameraError] = useState<CameraProblem | "">("");
   /** Tăng 1 mỗi lần nhận ra một cái vẫy tay (xem waveDetector.ts) */
   const [waveTick, setWaveTick] = useState(0);
   const countdownTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -55,7 +55,7 @@ export function useSignPractice(modelUrl: string = MODEL_URL, labelsUrl: string 
     let lastAdvance = 0;
     let isStalled = false;
     const cam = openCamera({
-      onError: (e) => !cancelled && setCameraError(cameraErrorText(e)),
+      onError: (e) => !cancelled && setCameraError(cameraProblem(e)),
       onReopen: () => !cancelled && setCameraError(""),
     });
     camRef.current = cam;
@@ -68,11 +68,10 @@ export function useSignPractice(modelUrl: string = MODEL_URL, labelsUrl: string 
         const first = cam.current();
         if (video && first) {
           video.srcObject = first;
-          await video.play();
+          await video.play().catch(() => {}); // iOS chế độ tiết kiệm pin chặn tự phát; vòng lặp bên dưới sẽ báo "bị gián đoạn"
         }
 
-        const hl = await getHandLandmarker();
-        const fd = features === "face" ? await getFaceDetector() : null;
+        const [hl, fd] = await loadDetectors(features === "face");
         const faces = createFaceTracker();
         const waves = createWaveDetector();
         // Model có thể chưa tồn tại (chưa train) -> KHÔNG được chặn UI
@@ -150,7 +149,8 @@ export function useSignPractice(modelUrl: string = MODEL_URL, labelsUrl: string 
         rafRef.current = requestAnimationFrame(loop);
         setPhase("ready");
       } catch (e: unknown) {
-        if (!cancelled) setCameraError(cameraErrorText(e));
+        cam.dispose(); // không giữ đèn camera sáng khi không dùng được
+        if (!cancelled) setCameraError(cameraProblem(e));
       }
     })();
 

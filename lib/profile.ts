@@ -47,11 +47,21 @@ export function emptyProfile(): Profile {
   };
 }
 
+/** Bỏ các trường sai kiểu trong dữ liệu đã lưu (xem cleanProgress) */
+export function cleanProfile(raw: unknown): Profile {
+  const base = emptyProfile();
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return base;
+  const out: Record<string, unknown> = { ...base, ...raw };
+  for (const [k, v] of Object.entries(base)) if (typeof out[k] !== typeof v) out[k] = v;
+  if (!REGIONS.some((r) => r.id === out.region)) out.region = base.region;
+  return out as unknown as Profile;
+}
+
 export function loadProfile(): Profile {
   if (typeof window === "undefined") return emptyProfile();
   try {
     const raw = localStorage.getItem(KEY);
-    return raw ? { ...emptyProfile(), ...JSON.parse(raw) } : emptyProfile();
+    return raw ? cleanProfile(JSON.parse(raw)) : emptyProfile();
   } catch {
     return emptyProfile();
   }

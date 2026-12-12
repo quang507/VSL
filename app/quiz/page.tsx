@@ -9,6 +9,7 @@ import SignCapture from "@/components/SignCapture";
 import LoopVideo from "@/components/LoopVideo";
 import { useAutoAdvance } from "@/lib/useAutoAdvance";
 import { useLabels } from "@/lib/useLabels";
+import { findLesson } from "@/lib/lessons";
 import { recordAttempt, loadProgress, dueWords, recordCheckpoint } from "@/lib/progress";
 import { signal, fireConfetti } from "@/lib/feedback";
 import { loadProfile } from "@/lib/profile";
@@ -18,6 +19,7 @@ import Flash from "@/components/Flash";
 import { Bar, Btn, IconBtn, Pill, Ring, Sticker, Segmented } from "@/components/ui";
 
 const QUIZ_LEN = 8;
+const MATCH_ROW = "clamp(96px, 16dvh, 140px)"; // ghép cặp: đủ cao để thấy cả người lẫn bàn tay trong video
 type QuizMode = "choice" | "camera" | "match";
 
 function shuffle<T>(arr: T[]): T[] {
@@ -32,9 +34,12 @@ function shuffle<T>(arr: T[]): T[] {
 function QuizInner() {
   const searchParams = useSearchParams();
   const review = searchParams.get("mode") === "review";
-  const checkpoint = searchParams.get("checkpoint");
+  const checkpointId = searchParams.get("checkpoint");
   const router = useRouter();
   const { labels } = useLabels();
+  // Bài thi vượt chặng chỉ hỏi từ của ĐÚNG chặng đó. Id lạ thì coi như đố vui thường.
+  const stage = useMemo(() => (checkpointId ? findLesson(labels, checkpointId) : undefined), [labels, checkpointId]);
+  const checkpoint = labels.length && !stage ? null : checkpointId;
 
   const [deck, setDeck] = useState<string[]>([]);
   const [idx, setIdx] = useState(0);
@@ -47,6 +52,7 @@ function QuizInner() {
 
   // State cho game nối cặp (Matching Pairs Mini-game)
   const [matchSet, setMatchSet] = useState<string[]>([]);
+  const matchVideos = useMemo(() => shuffle(matchSet), [matchSet]); // cột video phải khác thứ tự cột chữ
   const [matchedWords, setMatchedWords] = useState<string[]>([]);
   const [selectedText, setSelectedText] = useState<string | null>(null);
   const [selectedVideo, setSelectedVideo] = useState<string | null>(null);
@@ -54,7 +60,7 @@ function QuizInner() {
 
   const buildDeck = (ls: string[]) => {
     if (review) return dueWords(loadProgress(), ls);
-    if (checkpoint) return shuffle(ls).slice(0, 5); // 5 câu cho bài thi vượt chặng
+    if (stage) return shuffle(stage.words).slice(0, 5); // 5 câu cho bài thi vượt chặng
     return shuffle(ls).slice(0, QUIZ_LEN);
   };
 
@@ -64,7 +70,7 @@ function QuizInner() {
       setMatchSet(shuffle(labels).slice(0, 4));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [labels, review, checkpoint]);
+  }, [labels, review, stage]);
 
   const target = deck[idx] ?? "";
   const finished = deck.length > 0 && idx >= deck.length;
@@ -77,6 +83,14 @@ function QuizInner() {
     return shuffle([target, ...distractors]);
   }, [target, labels]);
 
+  // Mỗi câu chỉ một kết quả, ghi theo số thứ tự câu (đổi dạng bài giữa chừng không được cộng thêm điểm)
+  const record = (ok: boolean) =>
+    setResults((r) => {
+      const out = [...r];
+      out[idx] = ok;
+      return out;
+    });
+
   const onPickChoice = (choice: string) => {
     if (graded) return;
     setSelectedChoice(choice);
@@ -86,7 +100,7 @@ function QuizInner() {
     signal(ok, { sound: p.soundOn, vibrate: prof.vibrate });
     if (prof.flash) setFlash((f) => ({ kind: ok ? "ok" : "no", tick: f.tick + 1 }));
     if (ok) fireConfetti();
-    setResults((r) => [...r, ok]);
+    record(ok);
     setGraded(true);
   };
 
@@ -100,7 +114,7 @@ function QuizInner() {
       if (prof.flash) setFlash((f) => ({ kind: ok ? "ok" : "no", tick: f.tick + 1 }));
       if (ok) fireConfetti();
     }
-    setResults((r) => [...r, ok]);
+    record(ok);
     setGraded(true);
   };
 
@@ -111,7 +125,7 @@ function QuizInner() {
     setGraded(false);
   };
   const skip = () => {
-    setResults((r) => [...r, false]);
+    record(false);
     next();
   };
   const restart = () => {
@@ -123,11 +137,13 @@ function QuizInner() {
     setGraded(false);
   };
 
-  const correct = quizMode === "camera"
+  const correct = graded
+    ? !!results[idx]
+    : quizMode === "camera"
     ? isCorrect(pred, target)
     : selectedChoice === target;
   const auto = typeof window !== "undefined" ? loadProfile().autoSign : true;
-  const adv = useAutoAdvance(auto && graded && correct && !finished, () => next());
+  const adv = useAutoAdvance(auto && graded && correct && !finished && quizMode !== "match", () => next());
 
   // R2 · Vượt chặng: đạt ≥80% thì ghi lại để mở khóa chặng kế trên bản đồ (bền qua tắt app đột ngột)
   useEffect(() => {
@@ -215,7 +231,7 @@ function QuizInner() {
         <img className="cloud" src={asset("/img/cloud.png")} alt="" />
         <div className="grow" />
         <Pill bg={pct >= 80 ? "var(--grn-soft)" : "var(--org-soft)"} fg={pct >= 80 ? "var(--grn-txt)" : "var(--org-txt)"}>
-          {checkpoint ? "Vượt chặng thành công!" : review ? "Hoàn thành phiên ôn" : "Hoàn thành đố vui"}
+          {checkpoint ? "Bài thi vượt chặng" : review ? "Hoàn thành phiên ôn" : "Hoàn thành đố vui"}
         </Pill>
         <Ring pct={pct} color={pct >= 80 ? "var(--grn)" : "var(--org)"} size={176} thick={18}>
           <span className="d3">{pct}%</span>
@@ -225,7 +241,7 @@ function QuizInner() {
         </Ring>
         <h1 className="d4">{checkpoint ? (pct >= 80 ? "Đạt chuẩn vượt chặng!" : "Chưa đạt, hãy thử lại!") : pct === 100 ? "Tuyệt đối!" : pct >= 80 ? "Giỏi lắm!" : pct >= 50 ? "Khá lắm!" : "Cố lên nhé!"}</h1>
         <p className="bm" style={{ margin: 0 }}>
-          {checkpoint ? "Đã mở chặng tiếp theo." : pct >= 80 ? "Bạn nhớ ký hiệu rất tốt." : "Xem lại mẫu những từ sai rồi thử lại."}
+          {checkpoint && pct >= 80 ? "Đã mở chặng tiếp theo." : pct >= 80 ? "Bạn nhớ ký hiệu rất tốt." : "Xem lại mẫu những từ sai rồi thử lại."}
         </p>
         <div className="card" style={{ width: "100%", textAlign: "left" }}>
           {deck.map((w, i) => (
@@ -275,18 +291,18 @@ function QuizInner() {
         value={quizMode}
         onChange={(m) => {
           setQuizMode(m);
-          setGraded(false);
+          if (graded) return; // câu này đã chấm: giữ kết quả, không cho làm lại bằng dạng khác
           setSelectedChoice(null);
           setPred(null);
         }}
         items={[
           { v: "choice", label: "Đoán từ" },
-          { v: "match", label: "Ghép cặp" },
+          ...(checkpoint ? [] : [{ v: "match" as const, label: "Ghép cặp" }]), // ghép cặp không tính điểm thi
           { v: "camera", label: "Làm trước camera" },
         ]}
       />
 
-      <div className="row" style={{ gap: 6 }} aria-hidden>
+      {quizMode !== "match" && <div className="row" style={{ gap: 6 }} aria-hidden>
         {deck.map((_, i) => (
           <span
             key={i}
@@ -298,7 +314,7 @@ function QuizInner() {
             }}
           />
         ))}
-      </div>
+      </div>}
 
       {quizMode === "match" ? (
         <section className="col" style={{ gap: 16 }} aria-label="Ghép cặp phản xạ">
@@ -310,7 +326,7 @@ function QuizInner() {
             </span>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 12 }}>
             {/* Cột trái: Từ vựng */}
             <div className="col" style={{ gap: 10 }}>
               <span className="eyebrow" style={{ textAlign: "center" }}>Từ vựng</span>
@@ -325,7 +341,7 @@ function QuizInner() {
                     disabled={isMatched}
                     className="card"
                     style={{
-                      minHeight: 52,
+                      height: MATCH_ROW,
                       padding: "12px 14px",
                       textAlign: "center",
                       justifyContent: "center",
@@ -361,7 +377,7 @@ function QuizInner() {
             {/* Cột phải: Video cử chỉ */}
             <div className="col" style={{ gap: 10 }}>
               <span className="eyebrow" style={{ textAlign: "center" }}>Cử chỉ</span>
-              {matchSet.map((w) => {
+              {matchVideos.map((w, n) => {
                 const isMatched = matchedWords.includes(w);
                 const isSelected = selectedVideo === w;
                 return (
@@ -371,7 +387,7 @@ function QuizInner() {
                     onClick={() => handleSelectVideo(w)}
                     disabled={isMatched}
                     style={{
-                      height: 52,
+                      height: MATCH_ROW,
                       padding: 4,
                       borderRadius: 16,
                       border: isMatched
@@ -389,16 +405,17 @@ function QuizInner() {
                       boxShadow: "var(--shadow-tile)",
                       transition: "all 0.2s ease",
                     }}
-                    aria-label={`Video ký hiệu cho ${w} ${isMatched ? "đã ghép" : isSelected ? "đang chọn" : ""}`}
+                    aria-label={`Video ${n + 1} ${isMatched ? "đã ghép" : isSelected ? "đang chọn" : ""}`}
                   >
                     {isMatched ? (
                       <span style={{ color: "var(--pos-txt)", fontWeight: 700, fontSize: 13, display: "flex", alignItems: "center", justifyContent: "center", height: "100%" }}>✓ Đã khớp</span>
                     ) : (
                       <LoopVideo
                         word={w}
+                        label={`Video ${n + 1}`}
                         allowScrubber={false}
                         allowSpeedToggle={false}
-                        style={{ width: "100%", height: "100%", objectFit: "cover", pointerEvents: "none" }}
+                        style={{ height: "100%", aspectRatio: "1 / 1", margin: "0 auto", pointerEvents: "none" }}
                       />
                     )}
                   </button>
@@ -434,12 +451,14 @@ function QuizInner() {
             <h1 className="h3" style={{ margin: 0 }}>Video này có nghĩa là gì?</h1>
           </div>
 
-          <div style={{ borderRadius: 20, overflow: "hidden", background: "#000", position: "relative" }}>
+          {/* Video mẫu vuông: giữ đúng tỉ lệ, đừng kéo rộng hết cỡ rồi cắt (mất bàn tay đặt thấp là không đoán nổi) */}
+          <div style={{ borderRadius: 20, overflow: "hidden", background: "#000", position: "relative", width: "min(100%, 46dvh)", margin: "0 auto" }}>
             <LoopVideo
               word={target}
+              label="Video câu hỏi"
               slow
               allowSpeedToggle
-              style={{ width: "100%", height: 260, objectFit: "cover", display: "block" }}
+              style={{ width: "100%", aspectRatio: "1 / 1", display: "block" }}
             />
           </div>
 
@@ -524,7 +543,7 @@ function QuizInner() {
                 <span className="h4">{correct ? "Đúng rồi!" : "Chưa đúng"}</span>
                 {!correct && (
                   <span className="bm">
-                    AI nhận ra: <b style={{ color: "var(--txt)" }}>{pred.label}</b>
+                    App nhận ra: <b style={{ color: "var(--txt)" }}>{pred.label}</b>
                   </span>
                 )}
               </div>
@@ -533,13 +552,13 @@ function QuizInner() {
         </section>
       )}
 
-      {graded && (
+      {graded && quizMode !== "match" && (
         <Btn level={correct ? "positive" : "accent"} icon={ArrowRight} onClick={next}>
           {idx + 1 >= deck.length ? "Xem kết quả" : "Câu tiếp theo"}
           {adv.counting ? ` · ${adv.left}` : ""}
         </Btn>
       )}
-      {!graded && (
+      {!graded && quizMode !== "match" && deck.length > 0 && (
         <Btn level="ghost" size="sm" icon={SkipForward} onClick={skip}>
           Bỏ qua câu này
         </Btn>

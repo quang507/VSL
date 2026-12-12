@@ -12,6 +12,7 @@ import { buildLessons } from "@/lib/lessons";
 import { useLabels } from "@/lib/useLabels";
 import { useProgress } from "@/lib/useProgress";
 import { useProfile } from "@/lib/profile";
+import { greeting, useNow } from "@/lib/useNow";
 import { countLearned, dayStreak, isLearned, todayCount, dueWords, isCheckpointPassed, isLessonUnlocked, isChestClaimed, claimChest, setDailyGoal } from "@/lib/progress";
 import { fireConfetti, signal } from "@/lib/feedback";
 import { lessonUrl, practiceUrl } from "@/lib/nav";
@@ -26,14 +27,10 @@ const GOALS = [
 ];
 const ASK_GOAL_AFTER = 3;
 
-function greeting() {
-  const h = new Date().getHours();
-  return h < 11 ? "Chào buổi sáng" : h < 14 ? "Chào buổi trưa" : h < 18 ? "Chào buổi chiều" : "Chào buổi tối";
-}
-
 /** Figma · Học một bài · "01 Lộ trình" (258:7362) */
 export default function Home() {
   const router = useRouter();
+  const now = useNow();
   const { profile, ready, update } = useProfile();
   const { labels, loading } = useLabels();
   const [progress, setProgress] = useProgress();
@@ -69,7 +66,7 @@ export default function Home() {
       <header className="row row--between">
         <div className="col" style={{ gap: 4, position: "relative" }}>
           <span className="bm" style={{ fontSize: 14, fontWeight: 400 }}>
-            {greeting()}
+            {greeting(now)}
             {profile.name ? `, ${profile.name}` : ""}
           </span>
           <h1 className="h1">Lộ trình học</h1>
@@ -105,6 +102,7 @@ export default function Home() {
                     height: 44,
                     borderRadius: "50%",
                     background: "var(--yel)",
+                    flex: "none",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -123,7 +121,7 @@ export default function Home() {
                   </span>
                 </div>
               </div>
-              <Btn href="/the-ghi-nho" size="sm" style={{ minHeight: 44, padding: "0 14px", fontWeight: 700 }}>
+              <Btn href="/the-ghi-nho" size="sm" block={false} style={{ minHeight: 44, padding: "0 14px", fontWeight: 700, flex: "none" }}>
                 Ôn ngay
               </Btn>
             </div>
@@ -143,7 +141,7 @@ export default function Home() {
             </Btn>
           </div>
           <div className="continue-media">
-            <LoopVideo word={nextWord} style={{ width: "100%", height: "100%", borderRadius: 0 }} />
+            <LoopVideo word={nextWord} allowScrubber={false} allowSpeedToggle={false} style={{ width: "100%", height: "100%", borderRadius: 0 }} />
           </div>
         </section>
       )}

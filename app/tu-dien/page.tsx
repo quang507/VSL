@@ -10,6 +10,7 @@ import { Segmented } from "@/components/ui";
 import { useLabels } from "@/lib/useLabels";
 import { useProgress } from "@/lib/useProgress";
 import { useProfile } from "@/lib/profile";
+import { greeting, useNow } from "@/lib/useNow";
 import { buildLessons } from "@/lib/lessons";
 import { dayStreak, dueWords, isLearned } from "@/lib/progress";
 import { practiceUrl } from "@/lib/nav";
@@ -26,11 +27,6 @@ const initial = (w: string) =>
 const ALPHABET = "A Ă Â B C D Đ E Ê G H I K L M N O Ô Ơ P Q R S T U Ư V X Y".split(" ");
 const TOPIC_TONES = ["var(--brand-soft)", "var(--yel-soft)", "var(--grn-soft)", "var(--pnk-soft)", "var(--pur-soft)", "var(--org-soft)"];
 type Tab = "cam" | "abc" | "all";
-
-function greeting() {
-  const h = new Date().getHours();
-  return h < 11 ? "Chào buổi sáng" : h < 14 ? "Chào buổi trưa" : h < 18 ? "Chào buổi chiều" : "Chào buổi tối";
-}
 
 function groupByLetter(words: string[]) {
   const g: [string, string[]][] = [];
@@ -64,6 +60,7 @@ export default function Dictionary() {
   const { labels, loading } = useLabels();
   const { entries, loading: qLoading } = useQipedc();
   const [progress] = useProgress();
+  const now = useNow();
   const { profile } = useProfile();
   const { saved } = useSaved();
   const online = useOnline();
@@ -288,7 +285,7 @@ export default function Dictionary() {
       <header className="row row--between">
         <div className="col" style={{ gap: 2 }}>
           <span className="bm" style={{ fontSize: 14 }}>
-            {greeting()}
+            {greeting(now)}
             {profile.name ? `, ${profile.name}` : ""}
           </span>
           <h1 className="h1">Từ điển VSL</h1>
@@ -366,7 +363,7 @@ export default function Dictionary() {
                 <span className="t-sub">{topicOf[wordOfDay]}</span>
               </span>
               <span className="wod-media">
-                <LoopVideo word={wordOfDay} style={{ width: "100%", height: "100%", borderRadius: 0 }} />
+                <LoopVideo word={wordOfDay} allowScrubber={false} allowSpeedToggle={false} style={{ width: "100%", height: "100%", borderRadius: 0 }} />
               </span>
             </Link>
           )}

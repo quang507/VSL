@@ -21,8 +21,20 @@ export const CAMERA_CONSTRAINTS: MediaStreamConstraints = {
 /** Camera đứng hình chừng này (frame không đổi) thì coi là bị gián đoạn */
 export const STALL_MS = 2000;
 
-export function cameraErrorText(e: unknown): string {
-  return e instanceof Error && e.message ? e.message : "Không truy cập được camera. Kiểm tra quyền camera.";
+/** Không tải được bộ dò tay / mặt (xem handLandmarker.loadDetectors) */
+export class DetectorLoadError extends Error {}
+
+/** load = không phải lỗi camera mà là chưa tải được bộ dò tay (mất mạng) */
+export type CameraProblem = "denied" | "missing" | "busy" | "load" | "other";
+
+/** Lỗi getUserMedia → loại lỗi, để màn hình nói đúng cách sửa (components/CameraError) */
+export function cameraProblem(e: unknown): CameraProblem {
+  if (e instanceof DetectorLoadError) return "load";
+  const name = (e as { name?: string } | null)?.name ?? "";
+  if (name === "NotAllowedError" || name === "SecurityError" || name === "PermissionDeniedError") return "denied";
+  if (name === "NotFoundError" || name === "DevicesNotFoundError" || name === "OverconstrainedError") return "missing";
+  if (name === "NotReadableError" || name === "TrackStartError" || name === "AbortError") return "busy";
+  return "other";
 }
 
 export interface CameraHandle {

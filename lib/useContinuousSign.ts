@@ -3,8 +3,8 @@
 // Nhận diện LIÊN TỤC cho chế độ "Dịch ký hiệu": camera chạy suốt, tự tách từng lần ký.
 // Một lần ký kết thúc khi: hạ tay khỏi khung, hoặc tay đứng yên ~0,5s, hoặc quá 3,5s (xem signSegmenter.ts).
 import { useCallback, useEffect, useRef, useState } from "react";
-import { cameraErrorText, openCamera, STALL_MS, type CameraHandle } from "./camera";
-import { getHandLandmarker, detectHands, getFaceDetector, detectFace } from "./handLandmarker";
+import { cameraProblem, openCamera, STALL_MS, type CameraHandle, type CameraProblem } from "./camera";
+import { loadDetectors, detectHands, detectFace } from "./handLandmarker";
 import { createFaceTracker } from "./faceTracker";
 import type { FeatureKind } from "./constants";
 import { loadModel, predictTopK, type Prediction } from "./classifier";
@@ -30,7 +30,7 @@ export function useContinuousSign(modelUrl: string, labelsUrl: string, onResult:
   const [hint, setHint] = useState<Hint>("none");
   const [modelReady, setModelReady] = useState(false);
   const [modelFailed, setModelFailed] = useState(false);
-  const [cameraError, setCameraError] = useState("");
+  const [cameraError, setCameraError] = useState<CameraProblem | "">("");
   const [paused, setPaused] = useState(false);
   const pausedRef = useRef(false);
   pausedRef.current = paused;
@@ -54,7 +54,7 @@ export function useContinuousSign(modelUrl: string, labelsUrl: string, onResult:
     let lastAdvance = 0;
     let isStalled = false;
     const cam = openCamera({
-      onError: (e) => !cancelled && setCameraError(cameraErrorText(e)),
+      onError: (e) => !cancelled && setCameraError(cameraProblem(e)),
       onReopen: () => !cancelled && setCameraError(""),
     });
     camRef.current = cam;
@@ -93,8 +93,7 @@ export function useContinuousSign(modelUrl: string, labelsUrl: string, onResult:
       try {
         await cam.ready;
         if (cancelled) return;
-        const hl = await getHandLandmarker();
-        const fd = await getFaceDetector();
+        const [hl, fd] = await loadDetectors(true);
         if (cancelled) return;
         const loop = () => {
           const v = videoRef.current;
@@ -158,7 +157,8 @@ export function useContinuousSign(modelUrl: string, labelsUrl: string, onResult:
         raf = requestAnimationFrame(loop);
         setS("idle");
       } catch (e: unknown) {
-        if (!cancelled) setCameraError(cameraErrorText(e));
+        cam.dispose(); // không giữ đèn camera sáng khi không dùng được
+        if (!cancelled) setCameraError(cameraProblem(e));
       }
     })();
 

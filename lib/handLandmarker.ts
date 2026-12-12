@@ -11,6 +11,7 @@ import { NUM_HANDS } from "./constants";
 import { faceCrop, faceCropSettled, FACE_CROP, type Crop } from "./faceCrop";
 import { asset } from "./base";
 import type { Pt, HandResult } from "./landmarks";
+import { DetectorLoadError } from "./camera";
 
 let landmarker: HandLandmarker | null = null;
 let faceDetector: FaceDetector | null = null;
@@ -153,6 +154,18 @@ export async function getHandLandmarker(): Promise<HandLandmarker> {
 }
 
 // Chạy detect trên 1 frame video -> danh sách tay đã gắn nhãn Left/Right
+/** Bộ dò tay, kèm bộ dò mặt khi model cần. Lỗi tải (mất mạng lần đầu dùng) ném DetectorLoadError. */
+export async function loadDetectors(face: true): Promise<[HandLandmarker, FaceDetector]>;
+export async function loadDetectors(face: boolean): Promise<[HandLandmarker, FaceDetector | null]>;
+export async function loadDetectors(face: boolean): Promise<[HandLandmarker, FaceDetector | null]> {
+  try {
+    const hl = await getHandLandmarker();
+    return [hl, face ? await getFaceDetector() : null];
+  } catch (e) {
+    throw new DetectorLoadError(String(e));
+  }
+}
+
 export function detectHands(
   hl: HandLandmarker,
   video: HTMLVideoElement,

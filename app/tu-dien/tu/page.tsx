@@ -6,6 +6,8 @@ import { Camera, Columns2, Gauge, WifiOff, Volume2, Share2 } from "lucide-react"
 import { Btn, TopBar } from "@/components/ui";
 import { useProfile } from "@/lib/profile";
 import { useLabels } from "@/lib/useLabels";
+import { useCanSpeak } from "@/lib/useCanSpeak";
+import { publicUrl, share } from "@/lib/share";
 import { practiceUrl } from "@/lib/nav";
 import { speakVietnamese } from "@/lib/feedback";
 import { loadProgress, wordStrength } from "@/lib/progress";
@@ -15,8 +17,9 @@ import SaveBtn from "@/components/SaveBtn";
 
 function WordInner() {
   const params = useSearchParams();
-  const w = params.get("w") ?? "";
-  const [si, setSi] = useState(Number(params.get("s")) || 0);
+  const canSpeak = useCanSpeak();
+  const w = (params.get("w") ?? "").normalize("NFC").trim();
+  const [si, setSi] = useState(Math.max(0, Math.floor(Number(params.get("s")) || 0)));
   const { entries, loading } = useQipedc();
   const { labels } = useLabels();
   const { profile } = useProfile();
@@ -62,23 +65,8 @@ function WordInner() {
   const id = sense.v[variant as keyof typeof sense.v];
 
   const shareWord = async () => {
-    if (typeof window === "undefined") return;
-    const url = window.location.href;
-    const shareData = {
-      title: `Học ký hiệu: ${entry.w}`,
-      text: `Cùng học từ ngôn ngữ ký hiệu “${entry.w}” với tôi nhé!`,
-      url,
-    };
-    if (navigator.share) {
-      try {
-        await navigator.share(shareData);
-      } catch {}
-    } else {
-      try {
-        await navigator.clipboard.writeText(url);
-        alert("Đã sao chép link từ để gửi cho người thân!");
-      } catch {}
-    }
+    const r = await share({ title: `Học ký hiệu: ${entry.w}`, text: `Cùng học từ ngôn ngữ ký hiệu “${entry.w}” với tôi nhé!`, url: publicUrl(window.location) });
+    if (r === "copied") alert("Đã sao chép link từ để gửi cho người thân!");
   };
 
   return (
@@ -104,15 +92,17 @@ function WordInner() {
         {sense.t && <span className="eyebrow">{sense.t}</span>}
         <div className="row" style={{ gap: 12, alignItems: "center" }}>
           <h1 className="d4" style={{ margin: 0 }}>{entry.w}</h1>
-          <button
-            type="button"
-            className="icon-circle"
-            style={{ width: 44, height: 44, border: "none", background: "var(--brand-soft)", color: "var(--acc)", flex: "none" }}
-            onClick={() => speakVietnamese(entry.w)}
-            aria-label={`Nghe phát âm từ “${entry.w}”`}
-          >
-            <Volume2 size={22} aria-hidden />
-          </button>
+          {canSpeak && (
+            <button
+              type="button"
+              className="icon-circle"
+              style={{ width: 44, height: 44, border: "none", background: "var(--brand-soft)", color: "var(--acc)", flex: "none" }}
+              onClick={() => speakVietnamese(entry.w)}
+              aria-label={`Nghe phát âm từ “${entry.w}”`}
+            >
+              <Volume2 size={22} aria-hidden />
+            </button>
+          )}
         </div>
         {/* Sức mạnh trí nhớ của từ (Lingvano Word Memory Strength) */}
         {(() => {

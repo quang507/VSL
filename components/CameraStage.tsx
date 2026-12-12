@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type RefObject, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type RefObject, type ReactNode } from "react";
 import { Hand, ScanFace, CameraOff, MoveHorizontal, ZoomOut, ZoomIn, RotateCcw } from "lucide-react";
 import type { Phase } from "@/lib/useSignPractice";
 import type { Hint } from "@/lib/hint";
@@ -19,6 +19,7 @@ export default function CameraStage({
   hint = "none",
   stalled,
   onResume,
+  focus = false,
 }: {
   videoRef: RefObject<HTMLVideoElement>;
   canvasRef: RefObject<HTMLCanvasElement>;
@@ -33,18 +34,27 @@ export default function CameraStage({
   /** Camera đứng hình (bị hệ điều hành ngắt, vd. có cuộc gọi đến) */
   stalled?: boolean;
   onResume?: () => void;
+  /** Kéo khung lên đầu màn hình khi nó dài quá màn hình (màn chấm điểm) */
+  focus?: boolean;
 }) {
   // Khung theo đúng tỉ lệ camera: webcam laptop ngang 4:3, điện thoại dọc → không bị cắt mất tay
-  const [ratio, setRatio] = useState<string | undefined>();
+  const [ratio, setRatio] = useState<[number, number] | undefined>();
+  const box = useRef<HTMLDivElement>(null);
+  // Người học đứng cách máy ~1 m, không cuộn được: kéo khung camera lên đầu màn hình để dòng trạng thái và kết quả
+  // ngay bên dưới cùng lọt vào màn hình (chiều cao khung giới hạn ở .cam trong globals.css)
+  useEffect(() => {
+    if (!focus || !box.current) return;
+    if (box.current.getBoundingClientRect().bottom > window.innerHeight * 0.75) box.current.scrollIntoView({ block: "start" });
+  }, [focus, ratio]);
   return (
-    <div className="cam" style={ratio ? { aspectRatio: ratio } : undefined}>
+    <div ref={box} className="cam" style={ratio ? ({ aspectRatio: `${ratio[0]} / ${ratio[1]}`, "--cam-ratio": ratio[0] / ratio[1] } as CSSProperties) : undefined}>
       <video
         ref={videoRef}
         playsInline
         muted
         onLoadedMetadata={(e) => {
           const v = e.currentTarget;
-          if (v.videoWidth && v.videoHeight) setRatio(`${v.videoWidth} / ${v.videoHeight}`);
+          if (v.videoWidth && v.videoHeight) setRatio([v.videoWidth, v.videoHeight]);
         }}
       />
       <canvas ref={canvasRef} />

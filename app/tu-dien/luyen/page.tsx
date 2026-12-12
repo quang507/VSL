@@ -17,9 +17,9 @@ import { VARIANT_NAME, preferredVariant, useQipedc, variantsOf, videoUrl, wordUr
  */
 function Inner() {
   const params = useSearchParams();
-  const w = params.get("w") ?? "";
-  const si = Number(params.get("s")) || 0;
-  const { entries } = useQipedc();
+  const w = (params.get("w") ?? "").normalize("NFC").trim();
+  const si = Math.max(0, Math.floor(Number(params.get("s")) || 0));
+  const { entries, loading } = useQipedc();
   const { profile } = useProfile();
   const entry = useMemo(() => entries.find((e) => e.w === w), [entries, w]);
   const sense = entry?.s[Math.min(si, entry.s.length - 1)];
@@ -39,6 +39,14 @@ function Inner() {
 
   const id = sense?.v[variant as keyof typeof sense.v];
   const variants = sense ? variantsOf(sense) : [];
+
+  if (!loading && entries.length > 0 && !entry)
+    return (
+      <main className="app">
+        <TopBar back="/tu-dien" title="Từ điển" />
+        <div className="card">{w ? `Không tìm thấy “${w}”.` : "Chưa chọn từ."}</div>
+      </main>
+    );
 
   return (
     <main className="app" style={{ gap: 16 }}>

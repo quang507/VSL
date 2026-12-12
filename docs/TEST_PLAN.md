@@ -72,6 +72,25 @@ Chạy trên ba môi trường: **iPhone 13 (WebKit, nhân của Safari)**, **Pi
 | N10 | Tắt "Tự chấm khi ký" trong Cài đặt rồi luyện | Có nút "Bắt đầu ký", đếm ngược 3-2-1, báo "Không thấy tay" với camera giả |
 | R | Bề rộng 320, 390, 768, 1280px | Không trang nào cuộn ngang |
 
+### Test phá (`robust.spec.ts`, `offline.spec.ts`, `native.spec.ts`) · thêm 12/12/2026
+
+| Nhóm | Kiểm |
+|---|---|
+| K1 | 16 màn, có và chưa có tiến độ: không lỗi JS, không file hỏng, không lộ `undefined`/`NaN` |
+| K2 | 22 đường dẫn sai hoặc thiếu tham số: vẫn có màn hình và lối ra |
+| K3 | Dữ liệu trên máy bị hỏng, sai kiểu, bản cũ, bị chặn hẳn |
+| K4 | Camera bị từ chối, không có, đang bận, bị ngắt giữa chừng; rời màn thì tắt; khung dọc vừa màn hình |
+| K5, K10 | Tải hỏng model, bộ dò tay, video; web mất mạng |
+| K6 | Bấm dồn, Back/Forward, rời trang lúc đang quay |
+| K7, K8 | Màn 320 đến 820px, xoay ngang, tên dài, sao lưu và khôi phục file hỏng |
+| K9 | Đố vui: thi đúng từ của chặng, trượt không báo đạt, không cộng điểm hai lần |
+| bản cài | Giả lập cách Capacitor phục vụ trang: tải lại vẫn đúng màn, link chia sẻ là địa chỉ công khai |
+
+Bản cài thật trên máy ảo Android: `node scripts/android/check.cjs <bước…>` (quyền camera, xuống nền, khoá máy, xoay, nút Back,
+sao lưu ra file, tắt mạng, chữ 150%, bộ nhớ).
+
+Chưa kiểm được: iPhone thật (nhân WebKit trên máy tính không có camera), điện thoại Android thật, VoiceOver và TalkBack.
+
 ### Tiếp cận (`a11y.spec.ts`)
 
 - axe-core với bộ luật WCAG 2.0/2.1 mức A và AA, trên 16 trang.

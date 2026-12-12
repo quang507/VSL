@@ -167,7 +167,7 @@ export default function Settings() {
           fg="var(--blu-txt)"
           title="Tải bản sao lưu"
           sub="Lưu tiến độ ra file, phòng khi máy xoá dữ liệu"
-          right={<Btn size="sm" level="tertiary" onClick={downloadBackup} style={{ minHeight: 44 }}>Tải về</Btn>}
+          right={<Btn size="sm" level="tertiary" onClick={() => void downloadBackup().then((ok) => setBackupMsg(ok ? "Đã tạo file sao lưu" : "Chưa lưu được file")).catch(() => setBackupMsg("Chưa lưu được file"))} style={{ minHeight: 44 }}>Tải về</Btn>}
         />
         <Row
           icon={Upload}

@@ -5,6 +5,7 @@ import { UNCLEAR_PHRASES } from "@/lib/phrases";
 import { useEffect, useState } from "react";
 import { Volume2, Maximize2, Trash2, Pause, Play, X, Info, Hand, Loader2, FlaskConical, BookOpen } from "lucide-react";
 import CameraStage from "@/components/CameraStage";
+import { useCanSpeak } from "@/lib/useCanSpeak";
 import { Btn, Dialog, IconBtn, Pill, Segmented, TopBar } from "@/components/ui";
 import { useContinuousSign } from "@/lib/useContinuousSign";
 import { MODEL_URL, LABELS_URL, WORD_FEATURES } from "@/lib/constants";
@@ -44,6 +45,7 @@ export default function Translate() {
     mode === "word" ? WORD_FEATURES : "hands"
   );
 
+  const canSpeak = useCanSpeak();
   const text = items.map((it) => it.top[it.pick]?.label ?? "").join(" ");
 
   const speak = () => {
@@ -149,9 +151,11 @@ export default function Translate() {
       </section>
 
       <div className="row">
-        <Btn icon={Volume2} size="md" onClick={speak} disabled={!items.length}>
-          Đọc to
-        </Btn>
+        {canSpeak && (
+          <Btn icon={Volume2} size="md" onClick={speak} disabled={!items.length}>
+            Đọc to
+          </Btn>
+        )}
         <Btn icon={Maximize2} size="md" level="tertiary" onClick={() => setBig(true)} disabled={!items.length}>
           Phóng to
         </Btn>
@@ -159,7 +163,7 @@ export default function Translate() {
       </div>
       {ttsMsg && <span className="sm">{ttsMsg}</span>}
 
-      {cameraError && <CameraError />}
+      {cameraError && <CameraError problem={cameraError} />}
 
       <Dialog open={editing !== null} onClose={() => setEditing(null)}>
         <span className="h3">Có phải bạn muốn nói…</span>

@@ -1,3 +1,4 @@
+import { NATIVE_ROUTE_SCRIPT } from "@/lib/nativeRoute";
 import { asset } from "@/lib/base";
 import type { Metadata, Viewport } from "next";
 import "./fonts.css";
@@ -24,6 +25,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="vi">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: NATIVE_ROUTE_SCRIPT }} />
+      </head>
       <body>
         {children}
         <PWARegister />

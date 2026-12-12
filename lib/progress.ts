@@ -19,6 +19,7 @@ export interface Progress {
   dailyGoal: number; // mục tiêu số từ đúng mỗi ngày
   soundOn: boolean; // bật âm thanh + rung
   streakFreeze?: number; // khiên bảo vệ chuỗi ngày học CÒN LẠI (mặc định tặng 2 khiên)
+  metDays?: string[]; // các ngày đã đạt mục tiêu ĐANG ĐẶT LÚC ĐÓ (đổi mục tiêu về sau không làm mất chuỗi cũ)
   freezeDays?: string[]; // các ngày "YYYY-MM-DD" đã được khiên che (mỗi ngày tốn 1 khiên)
   passedCheckpoints?: string[]; // id các chặng đã vượt bài thi Checkpoint (≥80%) → mở khóa chặng kế
   claimedChests?: string[]; // id các rương báu đã nhận thưởng (không nhận lại được)
@@ -39,12 +40,49 @@ export function emptyProgress(): Progress {
   };
 }
 
+const num = (v: unknown, def: number) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : def);
+const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+
+/** Đưa dữ liệu lạ (file sao lưu bị sửa, bản cũ thiếu trường, ghi dở lúc máy hết bộ nhớ) về đúng kiểu.
+ *  Không làm bước này thì một trường hỏng cũng đủ làm trắng mọi màn; mục tiêu = 0 còn làm treo app
+ *  (dayStreak đếm lùi mãi vì ngày nào cũng "đạt mục tiêu"). */
+export function cleanProgress(raw: unknown): Progress {
+  const base = emptyProgress();
+  if (!isObj(raw)) return base;
+  const words: Record<string, WordStat> = {};
+  if (isObj(raw.words))
+    for (const [w, s] of Object.entries(raw.words)) {
+      if (!isObj(s)) continue;
+      const correct = num(s.correct, 0);
+      const stat: WordStat = { attempts: Math.max(num(s.attempts, 0), correct), correct };
+      for (const k of ["box", "due", "last"] as const) if (typeof s[k] === "number" && Number.isFinite(s[k])) stat[k] = s[k] as number;
+      words[w] = stat;
+    }
+  const days: Record<string, number> = {};
+  if (isObj(raw.days)) for (const [d, n] of Object.entries(raw.days)) if (/^\d{4}-\d{2}-\d{2}$/.test(d) && num(n, 0) > 0) days[d] = n as number;
+  return {
+    words,
+    days,
+    streak: num(raw.streak, 0),
+    bestStreak: num(raw.bestStreak, 0),
+    score: num(raw.score, 0),
+    dailyGoal: Math.max(1, Math.round(num(raw.dailyGoal, base.dailyGoal)) || base.dailyGoal),
+    soundOn: typeof raw.soundOn === "boolean" ? raw.soundOn : base.soundOn,
+    streakFreeze: num(raw.streakFreeze, 2),
+    freezeDays: strings(raw.freezeDays),
+    metDays: strings(raw.metDays),
+    passedCheckpoints: strings(raw.passedCheckpoints),
+    claimedChests: strings(raw.claimedChests),
+  };
+}
+
 export function loadProgress(): Progress {
   if (typeof window === "undefined") return emptyProgress();
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return emptyProgress();
-    const p: Progress = { ...emptyProgress(), ...JSON.parse(raw) };
+    const p = cleanProgress(JSON.parse(raw));
     // Hụt ngày học: tiêu khiên ngay khi mở app để giữ chuỗi (chỉ làm một lần cho mỗi ngày hụt)
     const settled = settleStreakFreeze(p);
     if (settled) save(settled);
@@ -128,7 +166,7 @@ export function todayCount(p: Progress): number {
 // Trước đây dayStreak cho "mượn" 2 khiên ảo mỗi lần tính mà không bao giờ trừ → ai cũng được
 // bỏ 2 ngày bất kỳ miễn phí, số khiên hiển thị mãi là 2. Giờ khiên là thứ TIÊU HAO thật:
 // mỗi ngày hụt được che sẽ ghi vào freezeDays và trừ 1 khiên.
-const met = (p: Progress, d: string) => (p.days[d] ?? 0) >= p.dailyGoal;
+const met = (p: Progress, d: string) => (p.days[d] ?? 0) >= Math.max(1, p.dailyGoal) || !!p.metDays?.includes(d);
 const frozen = (p: Progress, d: string) => !!p.freezeDays?.includes(d);
 
 /**
@@ -223,6 +261,8 @@ export function markWordsLearned(words: string[]): Progress {
 // ---- Cài đặt ----
 export function setDailyGoal(goal: number): Progress {
   const p = loadProgress();
+  // Chốt những ngày đã đạt theo mục tiêu cũ trước khi đổi, không thì nâng mục tiêu là đứt chuỗi
+  p.metDays = [...new Set([...(p.metDays ?? []), ...Object.keys(p.days).filter((d) => met(p, d))])];
   p.dailyGoal = goal;
   save(p);
   return p;

@@ -8,8 +8,10 @@ import BottomNav from "@/components/BottomNav";
 import { Bar } from "@/components/ui";
 import { useLabels } from "@/lib/useLabels";
 import { useProgress } from "@/lib/useProgress";
+import { useNow } from "@/lib/useNow";
 import { useProfile, REGIONS } from "@/lib/profile";
 import { useSaved } from "@/lib/saved";
+import { share, WEB_URL } from "@/lib/share";
 import { countLearned, dayKey, dayStreak, levelInfo } from "@/lib/progress";
 import { BADGES, earnedBadgeIds } from "@/lib/badges";
 
@@ -31,6 +33,7 @@ const DOW = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
 /** Figma · Tra từ điển · "10 Profile" (358:7793) */
 export default function ProfilePage() {
   const { labels } = useLabels();
+  const now = useNow();
   const [progress] = useProgress();
   const { profile } = useProfile();
   const { saved } = useSaved();
@@ -42,12 +45,12 @@ export default function ProfilePage() {
   const week = useMemo(() => {
     const out: { label: string; n: number; today: boolean }[] = [];
     for (let i = 6; i >= 0; i--) {
-      const d = new Date();
+      const d = now ? new Date(now) : new Date(1970, 0, 5);
       d.setDate(d.getDate() - i);
       out.push({ label: DOW[d.getDay()], n: progress.days[dayKey(d)] ?? 0, today: i === 0 });
     }
     return out;
-  }, [progress]);
+  }, [progress, now]);
   const goal = progress.dailyGoal;
   const max = Math.max(goal * 1.25, ...week.map((w) => w.n));
   const H = 110;
@@ -184,15 +187,13 @@ export default function ProfilePage() {
               fontWeight: 700,
             }}
             onClick={() => {
-              if (navigator.share) {
-                void navigator.share({
-                  title: `Chứng nhận Ngôn ngữ ký hiệu VSLV: ${profile.name || "Tôi"}`,
-                  text: `Tôi vừa hoàn thành ${learned} từ ký hiệu và đạt Cấp ${lvl.level} trên VSLV!`,
-                  url: window.location.origin,
-                });
-              } else {
-                alert(`🏅 CHỨNG NHẬN VSLV\nChúc mừng ${profile.name || "Bạn"} đã đạt Cấp ${lvl.level} và học thuộc ${learned} từ ký hiệu!`);
-              }
+              void share({
+                title: `Chứng nhận Ngôn ngữ ký hiệu VSLV: ${profile.name || "Tôi"}`,
+                text: `Tôi vừa hoàn thành ${learned} từ ký hiệu và đạt Cấp ${lvl.level} trên VSLV!`,
+                url: `${WEB_URL}/`,
+              }).then((r) => {
+                if (r === "copied") alert("Đã sao chép lời chứng nhận để gửi cho người thân!");
+              });
             }}
           >
             Chia sẻ

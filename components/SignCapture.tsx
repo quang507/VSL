@@ -158,8 +158,8 @@ function AutoCapture({ modelUrl, labelsUrl, features = "hands", onResult, locked
 
   return (
     <>
-      <CameraStage videoRef={videoRef} canvasRef={canvasRef} phase={phase} count={0} handsVisible={handsVisible} hint={features === "face" && !faceSeen && status !== "loading" ? "noface" : hint} error={!!cameraError} stalled={stalled} onResume={resumeCamera} corner={corner} />
-      {cameraError && <CameraError note={errorNote} />}
+      <CameraStage videoRef={videoRef} canvasRef={canvasRef} phase={phase} count={0} handsVisible={handsVisible} hint={features === "face" && !faceSeen && status !== "loading" ? "noface" : hint} error={!!cameraError} stalled={stalled} onResume={resumeCamera} corner={corner} focus />
+      {cameraError && <CameraError problem={cameraError} note={errorNote} />}
       {msg && (
         <p className="row" role="status" aria-live="polite" style={{ margin: 0, gap: 8, justifyContent: "center", textAlign: "center", fontWeight: 700, color: "var(--ink)" }}>
           <Sparkles size={18} aria-hidden style={{ flex: "none" }} />
@@ -194,8 +194,8 @@ function ManualCapture({ modelUrl, labelsUrl, features = "hands", onResult, lock
 
   return (
     <>
-      <CameraStage videoRef={videoRef} canvasRef={canvasRef} phase={phase} count={count} handsVisible={handsVisible} hint={features === "face" && !faceSeen && phase !== "loading" ? "noface" : hint} error={!!cameraError} stalled={stalled} onResume={resumeCamera} corner={corner} />
-      {cameraError && <CameraError note={errorNote} />}
+      <CameraStage videoRef={videoRef} canvasRef={canvasRef} phase={phase} count={count} handsVisible={handsVisible} hint={features === "face" && !faceSeen && phase !== "loading" ? "noface" : hint} error={!!cameraError} stalled={stalled} onResume={resumeCamera} corner={corner} focus />
+      {cameraError && <CameraError problem={cameraError} note={errorNote} />}
       {!modelReady && !cameraError && phase !== "loading" && (
         <div className="tile t-yel" style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
           <Info size={22} color="var(--yel-txt)" aria-hidden />

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { sampleUrl } from "@/lib/theme";
 import { useProfile } from "@/lib/profile";
+import { keepOffline } from "@/lib/keepOffline";
 
 /**
  * Video ký hiệu thật, tắt tiếng, lặp lại. Chỉ chạy khi đang nằm trong màn hình
@@ -38,6 +39,7 @@ export default function LoopVideo({
   useEffect(() => {
     setRate(slow ? 0.5 : 1);
   }, [slow]);
+  useEffect(() => setBroken(false), [word]); // video từ trước tải hỏng thì từ này vẫn phải thử
 
   useEffect(() => {
     const v = ref.current;
@@ -107,7 +109,7 @@ export default function LoopVideo({
 
   return (
     <div className={`vid ${className ?? ""}`} style={{ ...style, position: "relative" }}>
-      {!broken && (
+      {!broken && word && (
         <>
           <video
             ref={ref}
@@ -123,6 +125,7 @@ export default function LoopVideo({
             onLoadedData={() => {
               const v = ref.current;
               if (v) {
+                keepOffline(v.currentSrc);
                 v.playbackRate = rate;
                 (v as unknown as { preservesPitch?: boolean }).preservesPitch = true;
               }
@@ -148,7 +151,7 @@ export default function LoopVideo({
                   setShowScrubber((s) => !s);
                 }}
                 style={{
-                  background: showScrubber ? "var(--brand)" : "rgba(0,0,0,0.6)",
+                  background: showScrubber ? "var(--btn)" : "rgba(0,0,0,0.6)",
                   color: "#fff",
                   border: "none",
                   borderRadius: 16,
@@ -173,7 +176,7 @@ export default function LoopVideo({
                 type="button"
                 onClick={toggleSpeed}
                 style={{
-                  background: rate === 0.5 ? "var(--brand)" : "rgba(0,0,0,0.6)",
+                  background: rate === 0.5 ? "var(--btn)" : "rgba(0,0,0,0.6)",
                   color: "#fff",
                   border: "none",
                   borderRadius: 16,

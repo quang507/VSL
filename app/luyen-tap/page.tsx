@@ -8,16 +8,18 @@ import BottomNav from "@/components/BottomNav";
 import { Btn } from "@/components/ui";
 import { useLabels } from "@/lib/useLabels";
 import { useProgress } from "@/lib/useProgress";
+import { useNow } from "@/lib/useNow";
 import { dueWords, dayStreak } from "@/lib/progress";
 import { practiceUrl } from "@/lib/nav";
 import { thumbUrl } from "@/lib/theme";
 
-const today = () =>
-  new Date().toLocaleDateString("vi-VN", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (c) => c.toUpperCase());
+const dateText = (now: Date) =>
+  now.toLocaleDateString("vi-VN", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (c) => c.toUpperCase());
 
 /** Figma · Luyện tập & Ôn tập · "01 Luyện tập" (2010:7352) */
 export default function PracticeHub() {
   const { labels } = useLabels();
+  const now = useNow();
   const [progress] = useProgress();
   const due = useMemo(() => dueWords(progress, labels), [progress, labels]);
   const learnedCount = useMemo(() => Object.values(progress.words).filter((s) => s.correct > 0).length, [progress]);
@@ -40,7 +42,7 @@ export default function PracticeHub() {
       <header className="row row--between">
         <div className="col" style={{ gap: 0 }}>
           <span className="bm" style={{ fontSize: 14 }}>
-            {today()}
+            {now ? dateText(now) : "\u00a0"}
           </span>
           <h1 className="h1" style={{ color: "var(--txt)" }}>
             Luyện tập

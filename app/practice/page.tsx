@@ -7,12 +7,14 @@ import { MODEL_URL, LABELS_URL, WORD_FEATURES } from "@/lib/constants";
 import { recordAttempt, loadProgress, countLearned } from "@/lib/progress";
 import { findLesson } from "@/lib/lessons";
 import { useLabels } from "@/lib/useLabels";
+import { useCanSpeak } from "@/lib/useCanSpeak";
 import { practiceUrl, lessonUrl } from "@/lib/nav";
 import { signal, speakVietnamese, fireConfetti } from "@/lib/feedback";
 import { BADGES, earnedBadgeIds } from "@/lib/badges";
 import { loadProfile } from "@/lib/profile";
 import type { Prediction } from "@/lib/classifier";
 import { isCorrect } from "@/lib/verdict";
+import { publicUrl, share } from "@/lib/share";
 import SignCapture from "@/components/SignCapture";
 import SelfCompare from "@/components/SelfCompare";
 import CameraIntro, { useCameraIntro } from "@/components/CameraIntro";
@@ -21,12 +23,13 @@ import { useAutoAdvance } from "@/lib/useAutoAdvance";
 import SampleMedia from "@/components/SampleMedia";
 import Flash from "@/components/Flash";
 import SaveBtn from "@/components/SaveBtn";
-import { Bar, Btn, IconBtn, IconCircle, Ring, Segmented } from "@/components/ui";
+import { Bar, Btn, IconBtn, IconCircle, Ring, Segmented, TopBar } from "@/components/ui";
 
 function PracticeInner() {
   const params = useSearchParams();
   const router = useRouter();
-  const target = params.get("word") ?? "";
+  // Link chép từ máy Mac có thể ở dạng tách dấu (NFD) → đưa về NFC cho khớp tên từ, tên file video
+  const target = (params.get("word") ?? "").normalize("NFC").trim();
   const lessonId = params.get("lesson") ?? "";
 
   const [pred, setPred] = useState<Prediction | null>(null);
@@ -38,6 +41,7 @@ function PracticeInner() {
   const slow = typeof window !== "undefined" ? loadProfile().slowVideo : false;
   const auto = typeof window !== "undefined" ? loadProfile().autoSign : true;
   const [introSeen, startCamera] = useCameraIntro();
+  const canSpeak = useCanSpeak();
 
   useEffect(() => {
     if (!newBadge) return;
@@ -84,7 +88,7 @@ function PracticeInner() {
     setStep(stay ? "practice" : "demo");
     setNewBadge(null);
     setFailCount(0);
-    router.push(practiceUrl(word, lessonId || undefined));
+    router.replace(practiceUrl(word, lessonId || undefined)); // replace: Back thoát khỏi bài, không lùi qua từng từ đã học
   };
 
   // Người học tự xác nhận đã ký giống mẫu (app chưa chắc, hoặc tự so với mẫu)
@@ -104,24 +108,19 @@ function PracticeInner() {
   const badge = BADGES.find((b) => b.id === newBadge);
 
   const shareWord = async () => {
-    if (typeof window === "undefined" || !target) return;
-    const url = window.location.href;
-    const shareData = {
-      title: `Học ký hiệu từ: ${target}`,
-      text: `Cùng học từ ngôn ngữ ký hiệu “${target}” với tôi nhé!`,
-      url,
-    };
-    if (navigator.share) {
-      try {
-        await navigator.share(shareData);
-      } catch {}
-    } else {
-      try {
-        await navigator.clipboard.writeText(url);
-        alert("Đã sao chép link bài học để gửi cho người thân!");
-      } catch {}
-    }
+    if (!target) return;
+    const r = await share({ title: `Học ký hiệu từ: ${target}`, text: `Cùng học từ ngôn ngữ ký hiệu “${target}” với tôi nhé!`, url: publicUrl(window.location) });
+    if (r === "copied") alert("Đã sao chép link bài học để gửi cho người thân!");
   };
+
+  if (labels.length > 0 && !labels.includes(target))
+    return (
+      <main className="app">
+        <TopBar title="Luyện ký hiệu" back="/tu-dien" />
+        <div className="card">{target ? `Chưa có bài luyện cho “${target}”.` : "Chưa chọn từ để luyện."}</div>
+        <Btn href="/tu-dien">Chọn từ khác</Btn>
+      </main>
+    );
 
   return (
     <main className="app" style={{ gap: 18 }}>
@@ -162,7 +161,7 @@ function PracticeInner() {
         </span>
         <div className="row" style={{ gap: 12, alignItems: "center" }}>
           <h1 className="d4" style={{ margin: 0 }}>{target || "—"}</h1>
-          {target && (
+          {target && canSpeak && (
             <button
               type="button"
               className="icon-circle"
@@ -215,7 +214,7 @@ function PracticeInner() {
             locked={correct && !!lesson && !stayed}
             attempted={done}
             errorNote="Bạn vẫn xem được video mẫu."
-            corner={target ? <LoopVideo word={target} label={`Video mẫu “${target}”`} style={{ width: "100%", height: "100%", borderRadius: 0 }} /> : undefined}
+            corner={target ? <LoopVideo word={target} allowScrubber={false} allowSpeedToggle={false} label={`Video mẫu “${target}”`} style={{ width: "100%", height: "100%", borderRadius: 0 }} /> : undefined}
           />
 
           {/* Báo hiệu thị giác góc rộng (Far-Distance Feedback Banner) cho người Điếc đứng xa 1.5m */}

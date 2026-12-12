@@ -1,14 +1,15 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Camera, Eye, SkipForward, Info, ChevronLeft, MessageCircle, Volume2 } from "lucide-react";
 import SignCapture from "@/components/SignCapture";
 import { PHRASE_CONFIDENCE_THRESHOLD as CONFIDENCE_THRESHOLD } from "@/lib/constants";
 import { recordAttempt } from "@/lib/progress";
+import { useCanSpeak } from "@/lib/useCanSpeak";
 import { signal, speakVietnamese, fireConfetti } from "@/lib/feedback";
 import { loadProfile } from "@/lib/profile";
-import { PHRASE_MODEL, PHRASE_LABELS, usePhrases, usePhraseDemo, phraseUrl, getPhraseMeta } from "@/lib/phrases";
+import { PHRASE_MODEL, PHRASE_LABELS, UNCLEAR_PHRASES, usePhrases, usePhraseDemo, phraseUrl, getPhraseMeta } from "@/lib/phrases";
 import type { Prediction } from "@/lib/classifier";
 import SkeletonDemo from "@/components/SkeletonDemo";
 import Flash from "@/components/Flash";
@@ -16,10 +17,14 @@ import { Bar, Btn, IconBtn, Ring, Segmented } from "@/components/ui";
 
 function Inner() {
   const router = useRouter();
-  const i = Number(useSearchParams().get("i") ?? 0);
+  const raw = Number(useSearchParams().get("i") ?? 0);
   const { labels } = usePhrases();
-  const target = labels[i] ?? "";
-  const next = i + 1 < labels.length ? i + 1 : null;
+  const canSpeak = useCanSpeak();
+  // Câu chưa rõ nghĩa bị ẩn ở danh sách (59 câu) thì ở đây cũng không đếm và không nhảy tới
+  const shown = useMemo(() => labels.map((l, n) => ({ l, n })).filter((x) => !UNCLEAR_PHRASES.has(x.l)), [labels]);
+  const pos = Math.max(0, shown.findIndex((x) => x.n === raw)); // số lạ trong link thì về câu đầu
+  const target = shown[pos]?.l ?? "";
+  const next = shown[pos + 1]?.n ?? null;
   const frames = usePhraseDemo(target);
   const meta = getPhraseMeta(target);
   const [step, setStep] = useState<"demo" | "practice">("demo");
@@ -66,7 +71,7 @@ function Inner() {
     setPred(null);
     setDone(false);
     setStep("demo");
-    router.push(phraseUrl(n));
+    router.replace(phraseUrl(n));
   };
 
   return (
@@ -76,9 +81,9 @@ function Inner() {
         <IconBtn icon={ChevronLeft} label="Quay lại" onClick={() => router.push("/cau")} />
         <div className="col col--tight grow">
           <span className="sm">
-            Câu giao tiếp · {i + 1}/{labels.length || "…"}
+            Câu giao tiếp · {pos + 1}/{shown.length || "…"}
           </span>
-          <Bar pct={labels.length ? ((i + (correct ? 1 : 0)) / labels.length) * 100 : 0} h={8} color="var(--pur)" />
+          <Bar pct={shown.length ? ((pos + (correct ? 1 : 0)) / shown.length) * 100 : 0} h={8} color="var(--pur)" />
         </div>
       </div>
       <div className="col col--tight">
@@ -102,15 +107,17 @@ function Inner() {
               <div className="row" style={{ gap: 8, alignItems: "center" }}>
                 <span className="sm" style={{ color: "var(--pur-txt)", fontWeight: 700 }}>Tình huống hội thoại phân nhánh</span>
               </div>
-              <button
-                type="button"
-                className="icon-circle"
-                style={{ width: 44, height: 44, border: "none", background: "var(--pur-soft)", color: "var(--pur-txt)" }}
-                onClick={() => speakVietnamese(meta.dialogue.partnerPrompt)}
-                aria-label="Nghe người thân nói câu này"
-              >
-                <Volume2 size={20} aria-hidden />
-              </button>
+              {canSpeak && (
+                <button
+                  type="button"
+                  className="icon-circle"
+                  style={{ width: 44, height: 44, border: "none", background: "var(--pur-soft)", color: "var(--pur-txt)" }}
+                  onClick={() => speakVietnamese(meta.dialogue.partnerPrompt)}
+                  aria-label="Nghe người thân nói câu này"
+                >
+                  <Volume2 size={20} aria-hidden />
+                </button>
+              )}
             </div>
             <span className="bb" style={{ color: "var(--txt)", fontSize: 16 }}>{meta.dialogue.partnerPrompt}</span>
 

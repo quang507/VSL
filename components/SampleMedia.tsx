@@ -5,11 +5,12 @@ import { useEffect, useRef, useState } from "react";
 import { Gauge, Repeat, FlipHorizontal } from "lucide-react";
 import { sampleUrl } from "@/lib/theme";
 import { useProfile } from "@/lib/profile";
+import { keepOffline } from "@/lib/keepOffline";
 
 /** Video mẫu của một từ (public/samples/<từ>.mp4). Không có file thì hiện ảnh minh hoạ. */
 export default function SampleMedia({ word, slow = false, aspect = "1 / 1", controls = true }: { word: string; slow?: boolean; aspect?: string; controls?: boolean }) {
   const { profile } = useProfile();
-  const [ok, setOk] = useState(true);
+  const [ok, setOk] = useState(!!word);
   const [rate, setRate] = useState(slow ? 0.5 : 1);
   const [flipped, setFlipped] = useState(profile.leftHanded);
   const ref = useRef<HTMLVideoElement>(null);
@@ -18,7 +19,7 @@ export default function SampleMedia({ word, slow = false, aspect = "1 / 1", cont
     setFlipped(profile.leftHanded);
   }, [profile.leftHanded]);
 
-  useEffect(() => setOk(true), [word]);
+  useEffect(() => setOk(!!word), [word]);
   // Lỗi có thể xảy ra trước khi React gắn onError (lúc hydrate) → kiểm tra lại
   useEffect(() => {
     const v = ref.current;
@@ -50,6 +51,7 @@ export default function SampleMedia({ word, slow = false, aspect = "1 / 1", cont
           onLoadedData={() => {
             const v = ref.current;
             if (!v) return;
+            keepOffline(v.currentSrc);
             v.playbackRate = rate;
             (v as unknown as { preservesPitch?: boolean }).preservesPitch = true;
             v.play().catch(() => {});
@@ -74,7 +76,7 @@ export default function SampleMedia({ word, slow = false, aspect = "1 / 1", cont
               type="button"
               className="pill"
               onClick={() => setRate(rate === 1 ? 0.5 : 1)}
-              style={{ background: rate === 0.5 ? "var(--brand)" : "rgba(0,0,0,.6)", color: "#fff", border: "none", minHeight: 44, padding: "0 12px", fontWeight: 700 }}
+              style={{ background: rate === 0.5 ? "var(--btn)" : "rgba(0,0,0,.6)", color: "#fff", border: "none", minHeight: 44, padding: "0 12px", fontWeight: 700 }}
               aria-label="Đổi tốc độ video"
             >
               🐢 {rate === 1 ? "Tốc độ 1x" : "Chậm 0.5x"}
@@ -83,7 +85,7 @@ export default function SampleMedia({ word, slow = false, aspect = "1 / 1", cont
               type="button"
               className="pill"
               onClick={() => setFlipped(!flipped)}
-              style={{ background: flipped ? "var(--brand)" : "rgba(0,0,0,.6)", color: "#fff", border: "none", minHeight: 44, padding: "0 12px", fontWeight: 600 }}
+              style={{ background: flipped ? "var(--btn)" : "rgba(0,0,0,.6)", color: "#fff", border: "none", minHeight: 44, padding: "0 12px", fontWeight: 600 }}
               aria-label="Lật video cho người thuận tay trái"
               title="Lật video để dễ học theo nếu bạn thuận tay trái"
             >
