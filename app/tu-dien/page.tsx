@@ -16,6 +16,7 @@ import { dayStreak, dueWords, isLearned } from "@/lib/progress";
 import { practiceUrl } from "@/lib/nav";
 import { thumbUrl } from "@/lib/theme";
 import { shuffle } from "@/lib/shuffle";
+import DictVideo from "@/components/DictVideo";
 import { useSaved } from "@/lib/saved";
 import { useOnline } from "@/lib/useOnline";
 import { speakVietnamese } from "@/lib/feedback";
@@ -696,18 +697,13 @@ export default function Dictionary() {
                             return vidId ? (
                               <>
                               <span className="sm" style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: "#fff" }}>Đang tải video…</span>
-                              <video
+                              <DictVideo
                                 onError={() => setFailedVid(vidId)}
                                 key={`${vidId}-${wordCharIndex}-${wordRun}`}
-                                ref={(v) => {
-                                  if (v) v.defaultPlaybackRate = v.playbackRate = trainerSpeed;
-                                }}
+                                id={vidId}
+                                rate={trainerSpeed}
                                 onEnded={trainerMode === "word" ? nextLetter : undefined}
-                                src={videoUrl(vidId)}
-                                autoPlay
                                 loop={trainerMode === "letter"}
-                                muted
-                                playsInline
                                 style={{
                                   position: "relative", // nằm trên chữ "Đang tải"
                                   width: "100%",

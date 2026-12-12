@@ -119,3 +119,19 @@ test("M5 · Nhìn tay đoán chữ: cả từ chỉ sang chữ kế khi video ph
   expect(cover, "góc trên bên phải phải có miếng che").toBe(true);
   expect(await page.locator("main").evaluate((m) => m.scrollLeft)).toBe(0);
 });
+
+test("M6 · video từ điển tải xong mà đứng hình thì tự chạy tiếp; đổi tốc độ có tác dụng", async ({ page, browserName }) => {
+  test.skip(browserName === "webkit", "WebKit bản Windows không giải mã MP4");
+  await seedUser(page);
+  await page.route("**/videos/*.mp4", (r) => r.fulfill({ path: "public/samples/Giúp.mp4", contentType: "video/mp4" }));
+  await page.goto("/tu-dien/tu/?w=" + encodeURIComponent("a"));
+  const video = page.locator(".vid video");
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.1);
+  await page.getByRole("button", { name: "Đổi tốc độ video" }).click();
+  expect(await video.evaluate((v: HTMLVideoElement) => v.playbackRate)).toBe(0.5);
+  // giả lập đứng hình: thời gian không nhích, ghi lại xem có được tua tại chỗ không
+  await video.evaluate((v: HTMLVideoElement) => {
+    Object.defineProperty(v, "currentTime", { configurable: true, get: () => 0.5, set: (t) => ((window as unknown as { nudge: number }).nudge = t) });
+  });
+  await expect.poll(() => page.evaluate(() => (window as unknown as { nudge?: number }).nudge)).toBe(0.5);
+});

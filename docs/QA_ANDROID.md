@@ -37,6 +37,7 @@ Lỗi tìm ra và đã sửa:
 |---|---|
 | Nặng | "Nhìn tay đoán chữ", chế độ cả từ: mỗi chữ chỉ hiện 0,8 giây trong khi video dài 2,7–4 giây, nên chưa kịp thấy bàn tay. Giờ phát xong mới sang chữ kế |
 | Nặng | Cùng trò đó: video của Bộ in sẵn đáp án ở góc. Đã che |
+| Nặng | Video từ điển đôi khi tải xong mà vẫn đứng hình, nên trò đoán chữ bị kẹt. Giờ tự chạy tiếp (`components/DictVideo.tsx`): thử 16 lượt, 5 lần đứng, đều qua được |
 | Vừa | Đáp án đúng rơi vào hai ô góc 67% số lần (đúng ra 50%), do xáo trộn sai cách |
 | Vừa | 7 nút dùng kiểu không tồn tại nên thành nút xám. Ô ghép đúng/sai không có màu |
 | Vừa | Máy chủ trả lỗi một lần là danh sách từ trống tới khi mở lại app |

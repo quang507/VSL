@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import DictVideo from "@/components/DictVideo";
 import { useSearchParams } from "next/navigation";
 import { Camera, Columns2, Gauge, WifiOff, Volume2, Share2 } from "lucide-react";
 import { Btn, TopBar } from "@/components/ui";
@@ -11,7 +12,7 @@ import { publicUrl, share } from "@/lib/share";
 import { practiceUrl } from "@/lib/nav";
 import { speakVietnamese } from "@/lib/feedback";
 import { loadProgress, wordStrength } from "@/lib/progress";
-import { QIPEDC_SOURCE, VARIANT_NAME, fold, preferredVariant, useQipedc, variantsOf, videoUrl, wordUrl } from "@/lib/qipedc";
+import { QIPEDC_SOURCE, VARIANT_NAME, fold, preferredVariant, useQipedc, variantsOf, wordUrl } from "@/lib/qipedc";
 import Link from "next/link";
 import SaveBtn from "@/components/SaveBtn";
 
@@ -38,9 +39,6 @@ function WordInner() {
     setFailed(false);
     setReady(false);
   }, [variant, si]);
-  useEffect(() => {
-    if (ref.current) ref.current.playbackRate = slow ? 0.5 : 1;
-  }, [slow, variant]);
 
   // Từ này có trong bộ 100 từ chấm bằng camera không (so không phân biệt hoa thường)
   const trained = useMemo(() => labels.find((l) => fold(l) === fold(w)), [labels, w]);
@@ -140,19 +138,14 @@ function WordInner() {
 
       <div className="vid" style={{ aspectRatio: "16 / 9", background: "#111", maxWidth: 720 }}>
         {id && !failed ? (
-          <video
+          <DictVideo
             key={id}
             ref={ref}
-            src={videoUrl(id)}
-            autoPlay
+            id={id}
+            rate={slow ? 0.5 : 1}
             loop
-            muted
-            playsInline
             style={{ transform: profile.leftHanded ? "scaleX(-1)" : undefined, transition: "transform 0.2s ease" }}
-            onLoadedData={() => {
-              setReady(true);
-              if (ref.current) ref.current.playbackRate = slow ? 0.5 : 1;
-            }}
+            onLoadedData={() => setReady(true)}
             onClick={() => (ref.current?.paused ? ref.current.play().catch(() => {}) : ref.current?.pause())}
             onError={() => setFailed(true)}
             aria-label={`Video ký hiệu “${entry.w}”, ${VARIANT_NAME[variant]}`}

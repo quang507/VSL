@@ -1,13 +1,14 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import DictVideo from "@/components/DictVideo";
 import { useSearchParams } from "next/navigation";
 import { Gauge, WifiOff } from "lucide-react";
 import { TopBar } from "@/components/ui";
 import SelfCompare from "@/components/SelfCompare";
 import CameraIntro, { useCameraIntro } from "@/components/CameraIntro";
 import { useProfile } from "@/lib/profile";
-import { VARIANT_NAME, preferredVariant, useQipedc, variantsOf, videoUrl, wordUrl } from "@/lib/qipedc";
+import { VARIANT_NAME, preferredVariant, useQipedc, variantsOf, wordUrl } from "@/lib/qipedc";
 
 /**
  * Tự so với mẫu cho từ trong từ điển Bộ GD&ĐT: quay 3 giây rồi xem cạnh video mẫu (components/SelfCompare,
@@ -27,15 +28,11 @@ function Inner() {
   const [slow, setSlow] = useState(true);
   // Video lấy từ server Bộ GD&ĐT: mạng rớt / server lỗi thì báo rõ thay vì ô đen
   const [failedId, setFailedId] = useState<string | null>(null);
-  const demo = useRef<HTMLVideoElement>(null);
   const [introSeen, startCamera] = useCameraIntro();
 
   useEffect(() => {
     if (sense) setVariant(preferredVariant(sense, profile.region));
   }, [sense, profile.region]);
-  useEffect(() => {
-    if (demo.current) demo.current.playbackRate = slow ? 0.5 : 1;
-  }, [slow, variant]);
 
   const id = sense?.v[variant as keyof typeof sense.v];
   const variants = sense ? variantsOf(sense) : [];
@@ -74,19 +71,13 @@ function Inner() {
               </div>
             )}
             {id && failedId !== id && (
-              <video
+              <DictVideo
                 key={id}
-                ref={demo}
-                src={videoUrl(id)}
+                id={id}
+                rate={slow ? 0.5 : 1}
                 onError={() => setFailedId(id)}
-                autoPlay
                 loop
-                muted
-                playsInline
                 style={{ transform: profile.leftHanded ? "scaleX(-1)" : undefined, transition: "transform 0.2s ease" }}
-                onLoadedData={() => {
-                  if (demo.current) demo.current.playbackRate = slow ? 0.5 : 1;
-                }}
                 aria-label={`Video mẫu “${w}”`}
               />
             )}
