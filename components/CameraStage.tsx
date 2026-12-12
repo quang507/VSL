@@ -22,6 +22,7 @@ export default function CameraStage({
   focus = false,
   twoHands = false,
   heading,
+  focusKey,
 }: {
   videoRef: RefObject<HTMLVideoElement>;
   canvasRef: RefObject<HTMLCanvasElement>;
@@ -42,6 +43,8 @@ export default function CameraStage({
   twoHands?: boolean;
   /** Từ đang tập, nằm ngay trên khung camera: màn hình cuộn xuống camera thì tên từ vẫn còn thấy */
   heading?: ReactNode;
+  /** Đổi giá trị (sang từ mới, vừa có kết quả) thì canh lại màn hình về khung camera */
+  focusKey?: string;
 }) {
   // Khung theo đúng tỉ lệ camera: webcam laptop ngang 4:3, điện thoại dọc → không bị cắt mất tay
   const [ratio, setRatio] = useState<[number, number] | undefined>();
@@ -50,8 +53,9 @@ export default function CameraStage({
   // ngay bên dưới cùng lọt vào màn hình (chiều cao khung giới hạn ở .cam trong globals.css)
   useEffect(() => {
     if (!focus || !box.current) return;
-    if (box.current.getBoundingClientRect().bottom > window.innerHeight * 0.75) box.current.scrollIntoView({ block: "start" });
-  }, [focus, ratio]);
+    const r = box.current.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight * 0.75) box.current.scrollIntoView({ block: "start" });
+  }, [focus, ratio, focusKey]);
   return (
     <div ref={box} className="cam-wrap">
     {heading}

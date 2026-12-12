@@ -88,7 +88,7 @@ function PracticeInner() {
     setStep(stay ? "practice" : "demo");
     setNewBadge(null);
     setFailCount(0);
-    router.replace(practiceUrl(word, lessonId || undefined)); // replace: Back thoát khỏi bài, không lùi qua từng từ đã học
+    router.replace(practiceUrl(word, lessonId || undefined), { scroll: !stay }); // replace: Back thoát khỏi bài, không lùi qua từng từ đã học
   };
 
   // Người học tự xác nhận đã ký giống mẫu (app chưa chắc, hoặc tự so với mẫu)
@@ -216,6 +216,7 @@ function PracticeInner() {
             target={target}
             heading={heading}
             onResult={onResult}
+            onMiss={() => setFailCount((c) => c + 1)}
             locked={correct && !!lesson && !stayed}
             attempted={done}
             errorNote="Bạn vẫn xem được video mẫu."
@@ -271,8 +272,8 @@ function PracticeInner() {
           )}
 
           {/* "Gần đúng" không phải ngõ cụt: tự quay để so hoặc tự ghi nhận ngay lần đầu (docs/NGHIEN_CUU_UX.md F3, F4).
-              App thấy một từ KHÁC thì chờ 2 lần trượt. */}
-          {pred && !correct && (nearMiss || failCount >= 2) && (
+              App không nhận ra thì chờ 3 lần trượt, không để người học làm mãi mà không có lối đi tiếp. */}
+          {!correct && (nearMiss || failCount >= 3) && (
             <div className="row" style={{ gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
               <Btn level="tertiary" size="md" block={false} icon={Columns2} onClick={() => setStep("mirror")}>
                 Tự quay để so

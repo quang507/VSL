@@ -22,6 +22,8 @@ interface Props {
   features?: FeatureKind;
   /** Kết quả một lần ký. null = không thấy tay (chỉ ở chế độ bấm nút). */
   onResult: (pred: Prediction | null) => void;
+  /** Vừa làm một lần mà app không nhận ra (chỉ ở chế độ tự chấm). */
+  onMiss?: () => void;
   /** Ngừng chấm (đã đúng, hoặc đang chờ sang câu khác). */
   locked?: boolean;
   /** Đã ký ít nhất một lần → nút ghi "Thử lại" (chế độ bấm nút). */
@@ -120,9 +122,11 @@ function idleText(miss: Miss, hint: Hint, hasTarget: boolean) {
   return "Làm theo mẫu"; // đã lùi ra rồi thì thôi nhắc
 }
 
-function AutoCapture({ modelUrl, labelsUrl, features = "hands", onResult, locked, errorNote, corner, target, heading }: Props) {
+function AutoCapture({ modelUrl, labelsUrl, features = "hands", onResult, onMiss, locked, errorNote, corner, target, heading }: Props) {
   const cb = useRef(onResult);
   cb.current = onResult;
+  const missCb = useRef(onMiss);
+  missCb.current = onMiss;
   const lockedRef = useRef(!!locked);
   lockedRef.current = !!locked;
   const targetRef = useRef(target);
@@ -144,10 +148,12 @@ function AutoCapture({ modelUrl, labelsUrl, features = "hands", onResult, locked
     const matched = !!curTarget && !!best && best.label.trim().toLowerCase() === curTarget;
     if (!best || best.confidence < MIN_CONF) {
       setMiss(why || "unclear");
+      missCb.current?.();
       return;
     }
     if (curTarget && !matched) {
       setMiss(why || "unclear");
+      missCb.current?.();
       setCooling(true);
       clearTimeout(timer.current);
       timer.current = setTimeout(() => setCooling(false), 800);
@@ -183,7 +189,7 @@ function AutoCapture({ modelUrl, labelsUrl, features = "hands", onResult, locked
 
   return (
     <>
-      <CameraStage videoRef={videoRef} canvasRef={canvasRef} phase={phase} count={0} handsVisible={handsVisible} hint={features === "face" && !faceSeen && status !== "loading" ? "noface" : hint} error={!!cameraError} stalled={stalled} onResume={resumeCamera} corner={corner} focus twoHands={needsTwoHands(target)} heading={heading} />
+      <CameraStage videoRef={videoRef} canvasRef={canvasRef} phase={phase} count={0} handsVisible={handsVisible} hint={features === "face" && !faceSeen && status !== "loading" ? "noface" : hint} error={!!cameraError} stalled={stalled} onResume={resumeCamera} corner={corner} focus twoHands={needsTwoHands(target)} heading={heading} focusKey={`${target}|${!!locked}`} />
       {cameraError && <CameraError problem={cameraError} note={errorNote} />}
       {msg && (
         <p className="row" role="status" aria-live="polite" style={{ margin: 0, gap: 8, justifyContent: "center", textAlign: "center", fontWeight: 700, fontSize: "clamp(19px, 5.4vw, 26px)", lineHeight: 1.25, color: "var(--ink)" }}>
@@ -219,7 +225,7 @@ function ManualCapture({ modelUrl, labelsUrl, features = "hands", onResult, lock
 
   return (
     <>
-      <CameraStage videoRef={videoRef} canvasRef={canvasRef} phase={phase} count={count} handsVisible={handsVisible} hint={features === "face" && !faceSeen && phase !== "loading" ? "noface" : hint} error={!!cameraError} stalled={stalled} onResume={resumeCamera} corner={corner} focus twoHands={needsTwoHands(target)} heading={heading} />
+      <CameraStage videoRef={videoRef} canvasRef={canvasRef} phase={phase} count={count} handsVisible={handsVisible} hint={features === "face" && !faceSeen && phase !== "loading" ? "noface" : hint} error={!!cameraError} stalled={stalled} onResume={resumeCamera} corner={corner} focus twoHands={needsTwoHands(target)} heading={heading} focusKey={`${target}|${!!locked}`} />
       {cameraError && <CameraError problem={cameraError} note={errorNote} />}
       {!modelReady && !cameraError && phase !== "loading" && (
         <div className="tile t-yel" style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
