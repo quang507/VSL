@@ -8,7 +8,7 @@ import { TopBar } from "@/components/ui";
 import SelfCompare from "@/components/SelfCompare";
 import CameraIntro, { useCameraIntro } from "@/components/CameraIntro";
 import { useProfile } from "@/lib/profile";
-import { VARIANT_NAME, preferredVariant, useQipedc, variantsOf, wordUrl } from "@/lib/qipedc";
+import { HAS_QIPEDC, VARIANT_NAME, preferredVariant, useQipedc, variantsOf, wordUrl } from "@/lib/qipedc";
 
 /**
  * Tự so với mẫu cho từ trong từ điển Bộ GD&ĐT: quay 3 giây rồi xem cạnh video mẫu (components/SelfCompare,
@@ -37,7 +37,7 @@ function Inner() {
   const id = sense?.v[variant as keyof typeof sense.v];
   const variants = sense ? variantsOf(sense) : [];
 
-  if (!loading && entries.length > 0 && !entry)
+  if (!loading && (entries.length > 0 || !HAS_QIPEDC) && !entry)
     return (
       <main className="app">
         <TopBar back="/tu-dien" title="Từ điển" />

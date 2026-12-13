@@ -1,4 +1,8 @@
+import { existsSync } from "node:fs";
 import type { Page } from "@playwright/test";
+
+/** out/ là bản nộp cửa hàng (npm run build:store), không có từ điển Bộ GD&ĐT */
+export const STORE = !existsSync("out/data/qipedc.json");
 
 /** Người dùng đã qua onboarding, có chút tiến độ — để các màn hiện đủ trạng thái. */
 export async function seedUser(page: Page, opts: { progress?: boolean; saved?: string[] } = {}) {

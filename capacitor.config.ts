@@ -4,7 +4,7 @@ const config: CapacitorConfig = {
   appId: "vn.vslv.app",
   appName: "VSLV",
   webDir: "out",
-  backgroundColor: "#f4f8ff",
+  backgroundColor: "#ffffff",
   android: { allowMixedContent: false },
   ios: { contentInset: "never" },
   server: {

@@ -1,25 +1,36 @@
 "use client";
 
-import { asset } from "@/lib/base";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import Link from "next/link";
-import { Copy, ArrowRight, Camera, ChevronRight, Languages, RotateCcw, Zap, Hash, Users, MessageCircleQuestion } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
-import { Btn } from "@/components/ui";
+import { Bar, Btn } from "@/components/ui";
 import { useLabels } from "@/lib/useLabels";
 import { useProgress } from "@/lib/useProgress";
-import { useNow } from "@/lib/useNow";
-import { dueWords, dayStreak } from "@/lib/progress";
+import { dueWords } from "@/lib/progress";
+import { HAS_QIPEDC } from "@/lib/qipedc";
 import { practiceUrl } from "@/lib/nav";
 import { thumbUrl } from "@/lib/theme";
 
-const dateText = (now: Date) =>
-  now.toLocaleDateString("vi-VN", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (c) => c.toUpperCase());
+const face = (w: string, cls = "") => (
+  // eslint-disable-next-line @next/next/no-img-element
+  <img key={w} src={thumbUrl(w)} alt="" className={cls} loading="lazy" />
+);
 
-/** Figma · Luyện tập & Ôn tập · "01 Luyện tập" (2010:7352) */
+/** Ảnh nhỏ đầu dòng cho thấy bài đó chơi kiểu gì, ghép từ người làm mẫu thật */
+const MODES: { href: string; t: string; pv: ReactNode }[] = [
+  { href: "/the-ghi-nho", t: "Thẻ ghi nhớ", pv: <><i className="pv-back" />{face("Chấp nhận", "pv-card")}</> },
+  { href: "/quiz", t: "Đố vui", pv: <>{face("Xin lỗi")}<b>?</b></> },
+  { href: "/tinh-huong", t: "Chọn video đúng", pv: <>{face("Đồng ý")}{face("Vâng lời", "pv-pick")}</> },
+  { href: "/tu-dien", t: "Chọn từ", pv: <>{face("Chào", "pv-wide")}<i className="pv-frame" /></> },
+  { href: "/do-nguoi-than", t: "Chơi 2 người", pv: <>{face("Mời vào")}{face("Cảm ơn")}</> },
+  { href: "/cau", t: "Câu giao tiếp", pv: <>{face("Chào")}{face("Bạn thân")}{face("Giúp")}</> },
+  { href: "/dich", t: "Dịch ký hiệu", pv: <>{face("Nhà")}<b>Nhà</b></> },
+  ...(HAS_QIPEDC ? [{ href: "/tu-dien?tab=abc", t: "Bảng chữ cái & Chữ số", pv: <b>A 1</b> }] : []),
+];
+
 export default function PracticeHub() {
   const { labels } = useLabels();
-  const now = useNow();
   const [progress] = useProgress();
   const due = useMemo(() => dueWords(progress, labels), [progress, labels]);
 
@@ -35,181 +46,61 @@ export default function PracticeHub() {
   const combo = Math.min(progress.bestStreak, 10);
 
   return (
-    <main className="app app--nav" style={{ gap: 24 }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="deco-cloud" src={asset("/img/figma/cloud.webp")} alt="" style={{ width: 130 }} />
-      <header className="row row--between">
-        <div className="col" style={{ gap: 0 }}>
-          <span className="bm" style={{ fontSize: 14 }}>
-            {now ? dateText(now) : "\u00a0"}
-          </span>
-          <h1 className="h1" style={{ color: "var(--txt)" }}>
-            Luyện tập
-          </h1>
-        </div>
-        <Link href="/ho-so" className="pill" style={{ background: "var(--surface)", boxShadow: "var(--shadow-tile)", padding: "8px 14px 8px 10px", minHeight: 48, fontSize: 14 }} aria-label={`Chuỗi ${dayStreak(progress)} ngày`}>
-          <Zap size={22} color="var(--org)" fill="var(--org)" aria-hidden />
-          {dayStreak(progress)} ngày
-        </Link>
-      </header>
+    <main className="app app--nav app--plain">
+      <h1 className="page-title">Luyện tập</h1>
 
-      {/* Đến hạn hôm nay */}
-      <section className="hero hero--deep" style={{ borderRadius: 28, padding: "22px 20px 22px 22px" }} aria-label="Từ đến hạn ôn">
-        <div className="col grow" style={{ gap: 8, minWidth: 0 }}>
-          <span className="bb" style={{ fontSize: 14 }}>
-            Đến hạn hôm nay
-          </span>
-          <div className="row" style={{ gap: 10 }}>
-            <span className="d1 num" style={{ color: "#fff" }}>
-              {due.length}
-            </span>
-            <span className="h4" style={{ color: "#fff" }}>
-              từ cần
-              <br />
-              ôn lại
-            </span>
+      {due.length > 0 && (
+        <section className="due bleed" aria-label="Từ cần ôn">
+          {due.length >= 3 && (
+            <div className="due-faces" aria-hidden>
+              {due.slice(0, 3).map((w) => face(w))}
+            </div>
+          )}
+          <div className="due-act">
+            <h2>{due.length} từ cần ôn</h2>
+            <Btn level="yellow" size="md" block={false} href="/quiz?mode=review">
+              Ôn ngay
+            </Btn>
           </div>
-          <Btn href="/quiz?mode=review" level="tertiary" size="md" block={false} disabled={!due.length} style={{ width: "fit-content", minHeight: 48 }}>
-            Ôn ngay
-          </Btn>
-        </div>
-        <div className="sticker-tilt" aria-hidden>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={asset("/img/mascot_cheer.webp")} alt="" style={{ width: 96, height: 98, objectFit: "contain" }} />
-        </div>
-      </section>
-
-      <h2 className="h4">Chế độ luyện</h2>
-      <div style={{ display: "flex", gap: 12, minHeight: 200 }}>
-        <Link href="/the-ghi-nho" className="tile t-yel" style={{ flex: 1, minWidth: 0, justifyContent: "flex-start" }}>
-          <span className="icon-circle" style={{ width: 48, height: 48, background: "var(--surface)", boxShadow: "var(--shadow-tile)" }}>
-            <Copy size={24} aria-hidden />
-          </span>
-          <span className="col" style={{ gap: 2 }}>
-            <span className="h4">Thẻ ghi nhớ</span>
-          </span>
-          <span className="grow" />
-          <span className="row" style={{ gap: 6, fontSize: 14, fontWeight: 600, color: "var(--yel-txt)" }}>
-            Bắt đầu <ArrowRight size={18} aria-hidden />
-          </span>
-        </Link>
-        <div className="col" style={{ flex: 1, minWidth: 0, gap: 12 }}>
-          <Link href="/quiz" className="tile t-grn" style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 10 }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={asset("/img/hand_yellow.png")} alt="" style={{ width: 40, height: 40, objectFit: "contain", flex: "none" }} />
-            <span className="col" style={{ gap: 2, minWidth: 0 }}>
-              <span className="h4">Đố vui</span>
-            </span>
-          </Link>
-          <Link href="/tu-dien" className="tile t-pnk" style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <span className="icon-circle" style={{ width: 40, height: 40, background: "var(--surface)", boxShadow: "var(--shadow-tile)" }}>
-              <Camera size={22} aria-hidden />
-            </span>
-            <span className="col" style={{ gap: 2, minWidth: 0 }}>
-              <span className="h4">Chọn từ</span>
-            </span>
-          </Link>
-        </div>
-      </div>
-
-      <div className="grid2">
-        <Link href="/do-nguoi-than" className="tile t-org" style={{ gap: 10 }}>
-          <span className="icon-circle" style={{ width: 48, height: 48, background: "var(--surface)", boxShadow: "var(--shadow-tile)" }}>
-            <Users size={24} color="var(--org-txt)" aria-hidden />
-          </span>
-          <span className="col" style={{ gap: 2 }}>
-            <span className="h4">Chơi 2 người</span>
-          </span>
-        </Link>
-        <Link href="/tinh-huong" className="tile t-blu" style={{ gap: 10 }}>
-          <span className="icon-circle" style={{ width: 48, height: 48, background: "var(--surface)", boxShadow: "var(--shadow-tile)" }}>
-            <MessageCircleQuestion size={24} color="var(--acc)" aria-hidden />
-          </span>
-          <span className="col" style={{ gap: 2 }}>
-            <span className="h4">Chọn video đúng</span>
-          </span>
-        </Link>
-      </div>
-
-      <Link href="/tu-dien?tab=abc" className="tile t-yel" style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
-        <span className="icon-circle" style={{ width: 48, height: 48, background: "var(--surface)", boxShadow: "var(--shadow-tile)" }}>
-          <Hash size={24} color="var(--org)" aria-hidden />
-        </span>
-        <span className="col grow" style={{ gap: 2, minWidth: 0 }}>
-          <span className="h4">Bảng chữ cái & Chữ số</span>
-        </span>
-        <ChevronRight size={20} aria-hidden />
-      </Link>
-
-      <Link href="/cau" className="tile t-pur" style={{ flexDirection: "row", gap: 8, padding: "18px 0 0 18px", alignItems: "flex-start" }}>
-        <span className="col grow" style={{ gap: 4, paddingBottom: 18, minWidth: 0 }}>
-          <span className="h4">Câu giao tiếp</span>
-        </span>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={asset("/img/presenter_peace.webp")} alt="" style={{ width: 112, height: 140, objectFit: "contain", flex: "none" }} />
-      </Link>
-      <Link href="/dich" className="tile t-blu" style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-        <span className="icon-circle" style={{ width: 48, height: 48, background: "var(--surface)", boxShadow: "var(--shadow-tile)" }}>
-          <Languages size={24} aria-hidden />
-        </span>
-        <span className="col grow" style={{ gap: 2, minWidth: 0 }}>
-          <span className="h4">Dịch ký hiệu</span>
-        </span>
-        <ChevronRight size={20} aria-hidden />
-      </Link>
-
-      <h2 className="h4">Từ hay làm sai</h2>
-      {weak.length === 0 ? (
-        <p className="bm" style={{ margin: 0 }}>
-          Chưa có từ nào.
-        </p>
-      ) : (
-        <div className="card card--list" style={{ borderRadius: 24, padding: "4px 16px" }}>
-          {weak.map(([w, s]) => {
-            const pct = Math.round((s.correct / s.attempts) * 100);
-            return (
-              <Link key={w} href={practiceUrl(w)} className="list-row" style={{ gap: 14 }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className="thumb thumb--52" src={thumbUrl(w)} alt="" style={{ borderRadius: 14 }} loading="lazy" />
-                <span className="col grow" style={{ gap: 4, minWidth: 0 }}>
-                  <span className="bb" style={{ fontSize: 14, fontWeight: 600 }}>
-                    {w}
-                  </span>
-                  <span className="t-sub">
-                    Đúng {s.correct}/{s.attempts} lần
-                  </span>
-                  <span className="bar" style={{ height: 6 }}>
-                    <i style={{ width: `${Math.max(pct, 4)}%`, background: pct < 40 ? "var(--red)" : "var(--yel)" }} />
-                  </span>
-                </span>
-                <span className="icon-circle" style={{ width: 44, height: 44, background: "var(--brand-soft)", color: "var(--acc)" }} aria-hidden>
-                  <RotateCcw size={22} />
-                </span>
-              </Link>
-            );
-          })}
-        </div>
+        </section>
       )}
 
-      <section className="tile t-org" style={{ flexDirection: "row", alignItems: "center", gap: 14 }} aria-label="Thử thách">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={asset("/img/target.png")} alt="" style={{ width: 60, height: 60, objectFit: "contain", flex: "none" }} />
-        <span className="col grow" style={{ gap: 6, minWidth: 0 }}>
-          <span className="t-sub" style={{ color: "var(--org-txt)", fontWeight: 600 }}>
-            Thử thách · huy hiệu Combo
-          </span>
-          <span className="bb" style={{ fontSize: 14 }}>
-            Làm đúng 10 lần liên tiếp
-          </span>
-          <span className="row" style={{ gap: 10 }}>
-            <span className="bar grow" style={{ height: 10 }}>
-              <i style={{ width: `${Math.max((combo / 10) * 100, combo ? 4 : 0)}%`, background: "var(--org)" }} />
+      <nav className="lines lines--pv" aria-label="Kiểu luyện tập">
+        {MODES.map((m) => (
+          <Link key={m.href} href={m.href}>
+            <span className="pv" aria-hidden>
+              {m.pv}
             </span>
-            <span className="bb num" style={{ fontSize: 14 }}>
-              {combo}/10
-            </span>
-          </span>
-        </span>
+            <b>{m.t}</b>
+            <ChevronRight size={22} aria-hidden />
+          </Link>
+        ))}
+      </nav>
+
+      {weak.length > 0 && (
+        <section className="col" style={{ gap: 4 }} aria-label="Từ hay làm sai">
+          <h2 className="h4">Từ hay làm sai</h2>
+          <div className="lines">
+            {weak.map(([w, s]) => (
+              <Link key={w} href={practiceUrl(w)}>
+                {face(w)}
+                <b>{w}</b>
+                <span className="num">
+                  Đúng {s.correct}/{s.attempts}
+                </span>
+                <ChevronRight size={22} aria-hidden />
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="col" style={{ gap: 8 }} aria-label="Thử thách">
+        <div className="row row--between" style={{ alignItems: "baseline" }}>
+          <h2 className="h4">Làm đúng 10 lần liên tiếp</h2>
+          <span className="bb num">{combo}/10</span>
+        </div>
+        <Bar pct={combo * 10} h={8} color="var(--yel)" />
       </section>
       <BottomNav />
     </main>

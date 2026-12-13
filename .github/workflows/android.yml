@@ -27,8 +27,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: npm ci
-      - name: Build web (không có tiền tố đường dẫn, như bản đóng gói)
-        run: npm run build
+      - name: Build web (bản nộp cửa hàng, không có từ điển Bộ GD&ĐT)
+        run: npm run build:store
       - name: Chép web vào project Android
         run: npx cap sync android
       - name: Đóng gói APK debug

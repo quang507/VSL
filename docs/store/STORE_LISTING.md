@@ -2,6 +2,8 @@
 
 Dùng cho App Store Connect và Google Play Console. Số ký tự đã kiểm bằng `scripts/check_listing.py`.
 
+**Bản nộp đầu không có từ điển 3.315 từ của Bộ GD&ĐT** (chưa có văn bản cho phép), nên mô tả và ảnh không được nhắc tới. Có giấy rồi thì lấy lại đoạn cũ trong lịch sử git.
+
 Nguyên tắc khi sửa: không viết "chính xác", "100%", "AI số 1". Camera hiện nhận đúng khoảng 2/3 với người mới, viết quá lên sẽ bị trả về theo mục 2.3 (mô tả sai sự thật).
 
 ## Thông tin chung
@@ -72,13 +74,13 @@ LÀM CHO NGƯỜI ĐIẾC
 • Chữ lớn, nút lớn, màu tương phản cao.
 • Chế độ Dịch (thử nghiệm): ký liên tục, app hiện chữ và đọc to cho người nghe.
 
-TỪ ĐIỂN 3.315 TỪ
-• Tra từ điển ngôn ngữ ký hiệu của Bộ Giáo dục và Đào tạo: video, nghĩa, từ loại.
-• Chọn cách ký theo miền Bắc, Trung hoặc Nam.
-• Tìm không cần gõ dấu. Lưu từ để học sau.
+TRA TỪ
+• Tìm không cần gõ dấu, hoặc xem theo chủ đề.
+• Lưu từ để học sau.
 
 NHỚ LÂU
 • Ôn tập lặp lại ngắt quãng: từ đã học quay lại đúng lúc sắp quên.
+• Bài học trộn nhiều kiểu: xem, đoán nghĩa, chọn video, ghép cặp, tự ký.
 • Thẻ ghi nhớ, đố vui, 59 câu giao tiếp thường ngày.
 • Mục tiêu mỗi ngày, chuỗi ngày học và huy hiệu.
 
@@ -86,9 +88,9 @@ RIÊNG TƯ
 • Không cần tài khoản.
 • Camera xử lý ngay trên máy. Hình ảnh và video không được lưu và không được gửi đi đâu.
 • Không quảng cáo, không theo dõi.
-• Bài học và phần chấm chạy được khi không có mạng. Chỉ từ điển mở rộng cần mạng để phát video.
+• Học và chấm điểm không cần mạng.
 
-Nguồn nội dung: ViSignLanguage-Video (PTIT AI Challenge, CC-BY-4.0), dự án Look & Tell (Apache-2.0), Từ điển ngôn ngữ ký hiệu của Bộ Giáo dục và Đào tạo.
+Nguồn nội dung: ViSignLanguage-Video (PTIT AI Challenge, CC-BY-4.0), dự án Look & Tell (Apache-2.0).
 
 Góp ý và báo lỗi: quanggooner1996@gmail.com
 ```
@@ -144,13 +146,13 @@ BUILT FOR DEAF USERS
 • Large text, large buttons and high contrast.
 • Translate mode (experimental): sign continuously and the app shows text and reads it aloud for hearing people.
 
-A 3,315-WORD DICTIONARY
-• Browse the Vietnamese Ministry of Education and Training sign dictionary with videos, meanings and parts of speech.
-• Choose the Northern, Central or Southern variant of a sign.
-• Search without typing accents. Save words for later.
+FIND A SIGN
+• Search without typing accents, or browse by topic.
+• Save words for later.
 
 REMEMBER MORE
 • Spaced repetition brings each sign back just before you would forget it.
+• Mixed lessons: watch, guess, pick the video, match pairs, sign it yourself.
 • Flashcards, quizzes and 59 everyday phrases.
 • Daily goal, streaks and badges.
 
@@ -158,9 +160,9 @@ PRIVATE BY DESIGN
 • No account.
 • The camera is processed on your device. Images and video are never stored or uploaded.
 • No ads and no tracking.
-• Lessons and scoring work offline. Only the extended dictionary needs a connection to stream videos.
+• Lessons and scoring work offline.
 
-Content sources: ViSignLanguage-Video (PTIT AI Challenge, CC-BY-4.0), the Look & Tell project (Apache-2.0), and the Ministry of Education and Training sign language dictionary.
+Content sources: ViSignLanguage-Video (PTIT AI Challenge, CC-BY-4.0) and the Look & Tell project (Apache-2.0).
 
 Feedback: quanggooner1996@gmail.com
 ```
@@ -226,10 +228,11 @@ Google Play chỉ nhận ảnh tỉ lệ 9:16 hoặc 16:9 (điện thoại: 2–
 | # | Màn | Chú thích gợi ý |
 |---|---|---|
 | 1 | Lộ trình | Học từng ký hiệu theo lộ trình |
-| 2 | Xem mẫu | Người thật ký mẫu, xem chậm được |
-| 3 | Từ điển | 3.315 từ, tìm không cần gõ dấu |
-| 4 | Chi tiết từ | Cách ký theo miền Bắc, Trung, Nam |
+| 2 | Làm trước camera | Ký trước camera, app chấm ngay |
+| 3 | Bài học | Người thật ký mẫu |
+| 4 | Từ điển | Tìm không cần gõ dấu |
 | 5 | Luyện tập | Ôn đúng lúc để nhớ lâu |
-| 6 | Hồ sơ | Theo dõi chuỗi ngày và thành tích |
+| 6 | Hồ sơ | Mỗi từ đã thuộc là một người có màu |
 
-Chưa có ảnh màn camera đang chấm, vì cần người thật đứng trước máy. Nên chụp thêm một ảnh như vậy trên điện thoại thật và đặt ở vị trí số 2: đó là tính năng chính của app.
+Ảnh 2 chụp app đang chạy thật, camera giả phát lại video người ký trong bộ dữ liệu CC-BY-4.0.
+Ảnh phải chụp từ bản nộp: `npm run build:store` rồi mới `npm run store:screenshots`.

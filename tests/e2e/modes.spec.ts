@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { seedUser } from "./helpers";
+import { seedUser, STORE } from "./helpers";
 import { SITUATIONS } from "../../lib/situations";
 
 const score = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("vsl-progress-v1") || '{"score":0}').score);
@@ -92,6 +92,7 @@ test("M4 · Chọn video đúng: video không tải được thì có báo, bấ
 });
 
 test("M5 · Nhìn tay đoán chữ: cả từ chỉ sang chữ kế khi video phát xong, góc in đáp án bị che, không lệch ngang", async ({ page, browserName }) => {
+  test.skip(STORE, "cần từ điển Bộ GD&ĐT");
   test.skip(browserName === "webkit", "WebKit bản Windows không giải mã MP4");
   await seedUser(page);
   const served: string[] = [];
@@ -121,6 +122,7 @@ test("M5 · Nhìn tay đoán chữ: cả từ chỉ sang chữ kế khi video ph
 });
 
 test("M6 · video từ điển tải xong mà đứng hình thì tự chạy tiếp; đổi tốc độ có tác dụng", async ({ page, browserName }) => {
+  test.skip(STORE, "cần từ điển Bộ GD&ĐT");
   test.skip(browserName === "webkit", "WebKit bản Windows không giải mã MP4");
   await seedUser(page);
   await page.route("**/videos/*.mp4", (r) => r.fulfill({ path: "public/samples/Giúp.mp4", contentType: "video/mp4" }));

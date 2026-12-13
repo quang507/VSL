@@ -16,7 +16,7 @@ VSLV là app web đóng gói bằng Capacitor: một Activity chứa một WebVi
 | Vừa | Vùng chạm 44dp, Android khuyên 48dp | Đã nâng lên 48 |
 | Vừa | Ghi file sao lưu trên luồng giao diện | Đã chuyển sang luồng nền |
 | Vừa | Mỗi khung camera chặn luồng giao diện 90–160 ms (số của máy ảo) | Chưa sửa, xem 3.2 |
-| **Chặn nộp** | Chưa có văn bản cho phép của QIPEDC | Việc của nhóm, xem mục 5 |
+| ~~Chặn nộp~~ | Chưa có văn bản cho phép của QIPEDC | Đã tắt từ điển của Bộ trong bản nộp, xem 6.4 |
 
 ### Đợt 2: kiểm bằng công cụ
 
@@ -313,18 +313,18 @@ Không có SDK quảng cáo, đo lường hay báo lỗi. Đã rà thư viện t
 
 **Bắt buộc**
 
-- [ ] Xin **văn bản cho phép của QIPEDC** dùng video từ điển. Chưa có thì tắt mục "Bộ GD&ĐT" trong bản nộp.
-- [ ] Ghi trong mô tả và trong app: nguồn từ điển là qipedc.moet.gov.vn, **VSLV không đại diện cho cơ quan nhà nước**. Google yêu cầu điều này với app đăng thông tin của nhà nước ([Google](https://support.google.com/googleplay/android-developer/answer/9514050?hl=en)).
+- [x] Chưa có văn bản cho phép của QIPEDC nên đã tắt từ điển Bộ GD&ĐT trong bản nộp (`npm run build:store`, 13/12).
+- [x] Bản nộp không còn nội dung của nhà nước. Bản web ghi trong Cài đặt: nguồn từ điển là qipedc.moet.gov.vn, **VSLV không đại diện cho cơ quan nhà nước**. Google yêu cầu điều này với app đăng thông tin của nhà nước ([Google](https://support.google.com/googleplay/android-developer/answer/9514050?hl=en)).
 - [x] Tạo lại `.aab` từ code mới (12/12).
 - [ ] Nếu tài khoản cá nhân tạo sau 13/11/2023: thử kín với **ít nhất 12 người trong 14 ngày liên tục** rồi mới được xin phát hành ([Google](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en)).
-- [ ] Điền các mục App content: quyền riêng tư, an toàn dữ liệu, quảng cáo (không), độ tuổi, xếp hạng nội dung, ứng dụng nhà nước (không).
-- [ ] Chụp lại ảnh cửa hàng, vì tên nút đã đổi.
+- [ ] Điền các mục App content (câu trả lời soạn sẵn ở `docs/store/PHAT_HANH_CH_PLAY.md`): quyền riêng tư, an toàn dữ liệu, quảng cáo (không), độ tuổi, xếp hạng nội dung, ứng dụng nhà nước (không).
+- [x] Chụp lại ảnh cửa hàng và ảnh bìa từ bản nộp (13/12).
 
 **Nên làm**
 
 - [ ] Chọn độ tuổi từ 13 trở lên. Chọn dưới 13 sẽ phải theo chính sách Gia đình, chặt hơn nhiều.
 - [ ] Thử trên ít nhất một máy Android thật tầm rẻ và một máy Android 10 trở xuống.
-- [ ] Sửa câu sao lưu trong trang quyền riêng tư (6.2).
-- [ ] Xoá `external-path` trong `file_paths.xml`.
+- [x] Sửa câu sao lưu trong trang quyền riêng tư (6.2).
+- [x] Bỏ quyền mở cả bộ nhớ ngoài, `external-path` trong `file_paths.xml`.
 
 Chính sách Google tra ngày 12/12/2026 qua kết quả tìm kiếm. Mở lại các link trên để đối chiếu lần cuối trước khi nộp.

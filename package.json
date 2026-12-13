@@ -5,8 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:store": "node scripts/build-store.mjs",
     "start": "next start",
-    "cap:sync": "next build && cap sync",
+    "cap:sync": "npm run build:store && cap sync",
     "cap:android": "cap open android",
     "cap:ios": "cap open ios",
     "test:e2e": "playwright test",

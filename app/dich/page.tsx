@@ -10,7 +10,7 @@ import { Btn, Dialog, IconBtn, Pill, Segmented, TopBar } from "@/components/ui";
 import { useContinuousSign } from "@/lib/useContinuousSign";
 import { MODEL_URL, LABELS_URL, WORD_FEATURES } from "@/lib/constants";
 import type { Prediction } from "@/lib/classifier";
-import { wordUrl } from "@/lib/qipedc";
+import { practiceUrl } from "@/lib/nav";
 import { speakVietnamese } from "@/lib/feedback";
 import Link from "next/link";
 
@@ -179,11 +179,11 @@ export default function Translate() {
         <div className="row" style={{ gap: 10, width: "100%", marginTop: 8 }}>
           {editing !== null && (
             <Link
-              href={wordUrl(items[editing]?.top[items[editing]?.pick]?.label ?? "")}
+              href={practiceUrl(items[editing]?.top[items[editing]?.pick]?.label ?? "")}
               className="btn btn--tertiary btn--md"
               style={{ flex: 1, minHeight: 48, textDecoration: "none", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6 }}
             >
-              <BookOpen size={18} aria-hidden /> Tra từ điển
+              <BookOpen size={18} aria-hidden /> Xem mẫu
             </Link>
           )}
           <Btn

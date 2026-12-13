@@ -2,23 +2,20 @@
 
 import { Suspense, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
-import Link from "next/link";
-import { CheckCircle2, ChevronRight, PlayCircle } from "lucide-react";
-import { Bar, Btn, TopBar } from "@/components/ui";
+import Faces from "@/components/Faces";
+import { Btn, TopBar } from "@/components/ui";
 import { buildLessons } from "@/lib/lessons";
 import { useLabels } from "@/lib/useLabels";
 import { useProgress } from "@/lib/useProgress";
-import { learnUrl, practiceUrl } from "@/lib/nav";
-import { isLearned, countLearned } from "@/lib/progress";
-import { TONE, lessonIcon } from "@/lib/theme";
+import { learnUrl } from "@/lib/nav";
+import { countLearned } from "@/lib/progress";
 
 function LessonInner() {
   const id = useSearchParams().get("id") ?? "";
   const { labels, loading } = useLabels();
   const [progress] = useProgress();
   const lessons = useMemo(() => buildLessons(labels), [labels]);
-  const idx = lessons.findIndex((l) => l.id === id);
-  const lesson = idx >= 0 ? lessons[idx] : undefined;
+  const lesson = lessons.find((l) => l.id === id);
 
   if (loading)
     return (
@@ -37,51 +34,18 @@ function LessonInner() {
     );
 
   const done = countLearned(progress, lesson.words);
-  const Icon = lessonIcon(lesson.id);
 
   return (
-    <main className="app">
-      <TopBar title={lesson.title} back="/" />
-      <section className={`tile ${TONE[lesson.color]}`} style={{ padding: 20, gap: 12 }}>
-        <div className="row">
-          <span className="icon-circle" style={{ width: 64, height: 64, background: "var(--surface)", boxShadow: "var(--shadow-soft)" }}>
-            <Icon size={32} className="tone-txt" aria-hidden />
-          </span>
-          <div className="col col--tight grow">
-            <span className="sm tone-txt">{lesson.words.length} ký hiệu</span>
-            <span className="h3">{lesson.title}</span>
-          </div>
-        </div>
-        <div className="row">
-          <Bar pct={(done / lesson.words.length) * 100} color="var(--tone)" track="rgba(255,255,255,.6)" />
-          <span className="bb" style={{ flex: "none" }}>
-            {done}/{lesson.words.length}
-          </span>
-        </div>
-      </section>
-
-      <Btn href={learnUrl(lesson.id)} icon={PlayCircle}>
-        {done === 0 ? "Bắt đầu bài học" : done === lesson.words.length ? "Ôn lại" : "Học tiếp"}
-      </Btn>
-
-      <div className="card card--list">
-        {lesson.words.map((w, i) => {
-          const learned = isLearned(progress, w);
-          const stat = progress.words[w];
-          return (
-            <Link key={w} href={practiceUrl(w, lesson.id)} className="list-row" style={{ minHeight: 64 }}>
-              <span className="icon-circle" style={{ width: 36, height: 36, background: learned ? "var(--grn)" : "var(--neu)", color: learned ? "#fff" : "var(--txt2)", fontWeight: 700 }}>
-                {learned ? <CheckCircle2 size={20} aria-hidden /> : i + 1}
-              </span>
-              <span className="col col--tight grow">
-                <span className="bb">{w}</span>
-                <span className="sm">{stat ? `Đúng ${stat.correct}/${stat.attempts} lần` : "Chưa luyện"}</span>
-              </span>
-              <ChevronRight size={20} color="var(--txt3)" aria-hidden />
-            </Link>
-          );
-        })}
+    <main className="app app--plain">
+      <TopBar back="/" />
+      <div className="row row--between" style={{ alignItems: "baseline" }}>
+        <h1 className="page-title">{lesson.title}</h1>
+        <span className="h4 num">
+          {done}/{lesson.words.length}
+        </span>
       </div>
+      <Btn href={learnUrl(lesson.id)}>{done === 0 ? "Bắt đầu bài học" : done === lesson.words.length ? "Ôn lại" : "Học tiếp"}</Btn>
+      <Faces big words={lesson.words} lessonId={lesson.id} progress={progress} />
     </main>
   );
 }

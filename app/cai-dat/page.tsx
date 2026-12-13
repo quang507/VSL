@@ -8,6 +8,7 @@ import { REGIONS, useProfile, resetProfile } from "@/lib/profile";
 import { useProgress } from "@/lib/useProgress";
 import { setDailyGoal, setSoundOn, resetProgress, loadProgress } from "@/lib/progress";
 import { canVibrate, signal } from "@/lib/feedback";
+import { HAS_QIPEDC } from "@/lib/qipedc";
 import { downloadBackup, restoreBackup } from "@/lib/backup";
 
 function Row({ icon, bg, fg, title, sub, right }: { icon: typeof MapPin; bg: string; fg: string; title: string; sub?: string; right: React.ReactNode }) {
@@ -49,14 +50,16 @@ export default function Settings() {
 
       <span className="bb muted">Học tập</span>
       <div className="card card--list">
-        <button type="button" className="list-row" onClick={() => setRegionOpen(true)} style={{ border: "none", background: "none", textAlign: "left", width: "100%", padding: "14px 0" }}>
-          <IconCircle icon={MapPin} size={36} bg="var(--brand-soft)" fg="var(--acc)" square />
-          <span className="col col--tight grow">
-            <span className="bb">Vùng ký hiệu</span>
-            <span className="sm">{region?.name}</span>
-          </span>
-        </button>
-        <div className="col" style={{ padding: "14px 0", borderTop: "1px solid var(--line)" }}>
+        {HAS_QIPEDC && (
+          <button type="button" className="list-row" onClick={() => setRegionOpen(true)} style={{ border: "none", background: "none", textAlign: "left", width: "100%", padding: "14px 0" }}>
+            <IconCircle icon={MapPin} size={36} bg="var(--brand-soft)" fg="var(--acc)" square />
+            <span className="col col--tight grow">
+              <span className="bb">Vùng ký hiệu</span>
+              <span className="sm">{region?.name}</span>
+            </span>
+          </button>
+        )}
+        <div className="col" style={{ padding: "14px 0", borderTop: HAS_QIPEDC ? "1px solid var(--line)" : undefined }}>
           <span className="bb">Số lần làm đúng mỗi ngày</span>
           <Segmented
             label="Mục tiêu mỗi ngày"
@@ -163,7 +166,7 @@ export default function Settings() {
       <div className="row" style={{ gap: 8, alignItems: "flex-start" }}>
         <Info size={18} color="var(--txt3)" aria-hidden style={{ flex: "none", marginTop: 2 }} />
         <span className="sm" style={{ fontSize: 12 }}>
-          VSLV 1.0 · Nhận diện bằng MediaPipe + TensorFlow.js. Video mẫu từ đơn: ViSignLanguage-Video (PTIT AI Challenge), CC-BY-4.0. Dữ liệu câu giao tiếp: dự án Look & Tell (khooinguyeen/Vietnamese-Sign-Language-Translation), Apache-2.0.
+          VSLV 1.0 · Nhận diện bằng MediaPipe + TensorFlow.js. Video mẫu từ đơn: ViSignLanguage-Video (PTIT AI Challenge), CC-BY-4.0. Dữ liệu câu giao tiếp: dự án Look & Tell (khooinguyeen/Vietnamese-Sign-Language-Translation), Apache-2.0.{HAS_QIPEDC && " VSLV là app độc lập, không phải của cơ quan nhà nước."}
         </span>
       </div>
 

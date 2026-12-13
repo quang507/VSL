@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { seedUser, MAIN_PAGES } from "./helpers";
+import { seedUser, MAIN_PAGES, STORE } from "./helpers";
 
 // Mỗi test = một nhiệm vụ trong kịch bản usability (docs/TEST_PLAN.md mục 6), chạy tự động.
 
@@ -7,12 +7,14 @@ test("N1 · Onboarding: người mới chọn vùng rồi vào thẳng từ đ�
   await page.goto("/");
   await expect(page).toHaveURL(/chao-mung/);
   await page.getByRole("button", { name: "Bắt đầu" }).click();
-  await page.getByRole("button", { name: /Hà Nội/ }).click();
-  await page.getByRole("button", { name: "Học từ đầu tiên" }).click();
+  if (!STORE) {
+    await page.getByRole("button", { name: /Hà Nội/ }).click();
+    await page.getByRole("button", { name: "Học từ đầu tiên" }).click();
+  }
   await expect(page).toHaveURL(/practice/);
   await expect(page.getByRole("heading", { level: 1 })).not.toHaveText("—");
   const profile = await page.evaluate(() => JSON.parse(localStorage.getItem("vsl-profile-v1") || "{}"));
-  expect(profile).toMatchObject({ region: "hn", onboarded: true, goalAsked: false });
+  expect(profile).toMatchObject({ region: STORE ? "all" : "hn", onboarded: true, goalAsked: false });
 });
 
 test("N1b · Mục tiêu mỗi ngày được hỏi sau 3 từ đã thuộc, chọn xong thì không hỏi nữa", async ({ page }) => {
@@ -26,7 +28,7 @@ test("N1b · Mục tiêu mỗi ngày được hỏi sau 3 từ đã thuộc, ch�
   await page.goto("/");
   await expect(page.getByText(/Mỗi ngày bạn muốn làm đúng bao nhiêu lần/)).toBeVisible();
   await page.getByRole("button", { name: /10 lần mỗi ngày/ }).click();
-  await expect(page.getByText("0 / 10 lần làm đúng")).toBeVisible();
+  await expect(page.getByText("Hôm nay đúng 0/10 lần")).toBeVisible();
   await page.reload();
   await expect(page.getByText(/Mỗi ngày bạn muốn làm đúng bao nhiêu lần/)).toHaveCount(0);
 });
@@ -37,7 +39,8 @@ test("N2 · Học tiếp: từ Lộ trình mở đúng bài đang học", async 
   const card = page.getByRole("region", { name: "Tiếp tục học" });
   const word = (await card.getByRole("heading").textContent())!.trim();
   await card.getByRole("link", { name: /Học tiếp/ }).click();
-  await expect(page).toHaveURL(/practice/);
+  // Vào thẳng bài học nhiều kiểu, mở đầu bằng đúng từ ghi trên thẻ
+  await expect(page).toHaveURL(/\/hoc\/?\?id=/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(word);
   // Từ trong chặng không khoá. Chặng chưa vượt vẫn mở xem được, có ghi chú là chưa mở trên lộ trình.
   await page.goBack();
@@ -48,6 +51,7 @@ test("N2 · Học tiếp: từ Lộ trình mở đúng bài đang học", async 
 });
 
 test("N3 · Tra từ không dấu, cả hai nguồn", async ({ page }) => {
+  test.skip(STORE, "cần từ điển Bộ GD&ĐT");
   await seedUser(page);
   await page.goto("/tu-dien/");
   const box = page.getByRole("textbox", { name: /Tìm từ/ });
@@ -62,12 +66,13 @@ test("N3 · Tra từ không dấu, cả hai nguồn", async ({ page }) => {
 });
 
 test("N4 · Lưu từ rồi tìm lại ở Từ điển và Hồ sơ", async ({ page }) => {
+  test.skip(STORE, "cần từ điển Bộ GD&ĐT");
   await seedUser(page, { saved: [] });
   await page.goto("/tu-dien/tu/?w=nh%C3%A2n%20vi%C3%AAn");
   await page.getByRole("button", { name: /Lưu “nhân viên”/ }).click();
   await expect(page.getByRole("button", { name: /Bỏ lưu “nhân viên”/ })).toHaveAttribute("aria-pressed", "true");
   await page.goto("/tu-dien/");
-  await expect(page.getByRole("heading", { name: "Đã lưu gần đây" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Đã lưu" })).toBeVisible();
   await page.goto("/ho-so/");
   await expect(page.getByRole("link", { name: /1 từ\s*Đã lưu/ })).toBeVisible();
 });
@@ -75,12 +80,12 @@ test("N4 · Lưu từ rồi tìm lại ở Từ điển và Hồ sơ", async ({ 
 test("N5 · Ôn tập: số từ đến hạn khớp giữa các màn", async ({ page }) => {
   await seedUser(page);
   await page.goto("/luyen-tap/");
-  const hero = page.getByRole("region", { name: "Từ đến hạn ôn" });
+  const hero = page.getByRole("region", { name: "Từ cần ôn" });
   // Seed có 3 từ đến hạn: Chào (quá hạn), Ho (quá hạn), Cảm ơn (box 1 < 2 nên luôn tới hạn ôn).
-  await expect(hero.getByText("3", { exact: true })).toBeVisible();
+  await expect(hero.getByRole("heading", { name: "3 từ cần ôn" })).toBeVisible();
   await expect(hero.getByRole("link", { name: "Ôn ngay" })).toBeVisible();
   await page.goto("/tu-dien/");
-  await expect(page.getByText("3 từ cần ôn lại")).toBeVisible();
+  await expect(page.getByText("3 từ cần ôn")).toBeVisible();
 });
 
 test("N6 · Câu giao tiếp: 59 câu, câu chưa rõ nghĩa bị ẩn", async ({ page }) => {
@@ -90,7 +95,7 @@ test("N6 · Câu giao tiếp: 59 câu, câu chưa rõ nghĩa bị ẩn", async (
   await expect(page.getByText("trông cậu")).toHaveCount(0);
 });
 
-test("N7 · Thanh điều hướng đi được 4 tab; nút tìm mở ô tìm", async ({ page, isMobile }) => {
+test("N7 · Thanh điều hướng đi được 4 tab", async ({ page }) => {
   await seedUser(page);
   await page.goto("/");
   for (const [name, url] of [
@@ -101,10 +106,6 @@ test("N7 · Thanh điều hướng đi được 4 tab; nút tìm mở ô tìm", 
   ] as const) {
     await page.getByRole("navigation", { name: "Điều hướng chính" }).getByRole("link", { name }).click();
     await expect(page).toHaveURL(url);
-  }
-  if (isMobile) {
-    await page.getByRole("link", { name: "Tìm từ" }).click();
-    await expect(page.getByRole("textbox", { name: /Tìm từ/ })).toBeFocused();
   }
 });
 
@@ -145,7 +146,7 @@ test.describe("camera", () => {
     });
     await seedUser(page);
     await page.goto("/");
-    await page.getByRole("region", { name: "Tiếp tục học" }).getByRole("link", { name: /Học tiếp/ }).click();
+    await page.getByRole("link", { name: /^Bài học .*, bắt đầu học$/ }).first().click();
     await expect(page.locator(".media video")).toHaveJSProperty("readyState", 4);
     await page.getByRole("button", { name: /Làm trước camera/ }).click();
     // Bộ nhận diện tay và model đều nằm trong app

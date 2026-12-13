@@ -1,6 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
+import { STORE } from "./helpers";
 
 // Giả lập bản cài Capacitor: https://localhost, đường dẫn không đuôi file thì trả về trang chủ index.html
 // (WebViewLocalServer của Android, CapacitorRouter của iOS). Nhiều lỗi chỉ xảy ra ở đây mà web không có.
@@ -22,7 +23,7 @@ test.beforeEach(({}, info) => test.skip(info.project.name !== "desktop-chromium"
 
 for (const [url, want] of [
   ["/practice/?word=Ch%C3%A0o&lesson=chao-hoi", "Tự quay để so"],
-  ["/tu-dien/tu/?w=nh%C3%A2n%20vi%C3%AAn", "nhân viên"],
+  ["/tu-dien/tu/?w=nh%C3%A2n%20vi%C3%AAn", STORE ? "Không tìm thấy" : "nhân viên"],
   ["/cai-dat/", "Sao lưu dữ liệu"],
   ["/quiz/?checkpoint=chao-hoi", "Thi vượt chặng"],
 ] as const)
@@ -44,7 +45,7 @@ test("bản cài · camera lỗi, bấm Thử lại thì ở nguyên bài đang 
     navigator.mediaDevices.getUserMedia = async () => { throw new DOMException("x", "NotAllowedError"); };
   });
   await page.goto("https://localhost/");
-  await page.getByRole("link", { name: /Học tiếp/ }).click();
+  await page.getByRole("link", { name: /^Bài học .*, bắt đầu học$/ }).first().click();
   await page.getByRole("button", { name: "Làm trước camera" }).click();
   await page.getByRole("button", { name: "Thử lại" }).click();
   await expect(page.getByRole("button", { name: "Làm trước camera" })).toBeVisible();

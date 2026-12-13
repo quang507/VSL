@@ -1,18 +1,15 @@
 "use client";
 
-import { asset } from "@/lib/base";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Search, X, CheckCircle2, ChevronRight, Camera, ArrowRight, AlarmClock, RotateCcw, Zap, WifiOff, Play, Timer } from "lucide-react";
+import { Search, X, CheckCircle2, ChevronRight, Camera, RotateCcw, WifiOff, Play } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
-import LoopVideo from "@/components/LoopVideo";
 import { Segmented } from "@/components/ui";
 import { useLabels } from "@/lib/useLabels";
 import { useProgress } from "@/lib/useProgress";
 import { useProfile } from "@/lib/profile";
-import { greeting, useNow } from "@/lib/useNow";
 import { buildLessons } from "@/lib/lessons";
-import { dayStreak, dueWords, isLearned } from "@/lib/progress";
+import { dueWords, isLearned } from "@/lib/progress";
 import { practiceUrl } from "@/lib/nav";
 import { thumbUrl } from "@/lib/theme";
 import { shuffle } from "@/lib/shuffle";
@@ -20,14 +17,13 @@ import DictVideo from "@/components/DictVideo";
 import { useSaved } from "@/lib/saved";
 import { useOnline } from "@/lib/useOnline";
 import { speakVietnamese } from "@/lib/feedback";
-import { QIPEDC_SOURCE, fold, useQipedc, wordUrl, videoUrl, preferredVariant, type QEntry } from "@/lib/qipedc";
+import { HAS_QIPEDC, QIPEDC_SOURCE, fold, useQipedc, wordUrl, videoUrl, preferredVariant, type QEntry } from "@/lib/qipedc";
 
 // Chữ cái đầu theo bảng chữ Việt: bỏ dấu thanh, giữ Ă Â Đ Ê Ô Ơ Ư
 const initial = (w: string) =>
   w.normalize("NFD").replace(/[̣̀́̃̉]/g, "").normalize("NFC").charAt(0).toUpperCase();
 
 const ALPHABET = "A Ă Â B C D Đ E Ê G H I K L M N O Ô Ơ P Q R S T U Ư V X Y".split(" ");
-const TOPIC_TONES = ["var(--brand-soft)", "var(--yel-soft)", "var(--grn-soft)", "var(--pnk-soft)", "var(--pur-soft)", "var(--org-soft)"];
 type Tab = "cam" | "abc" | "all";
 
 function groupByLetter(words: string[]) {
@@ -57,21 +53,17 @@ function QRow({ e, trained }: { e: QEntry; trained: boolean }) {
   );
 }
 
-/** Figma · Tra từ điển · "01 Dictionary Home" (330:6601) + danh sách đầy đủ hai nguồn */
 export default function Dictionary() {
   const { labels, loading } = useLabels();
   const { entries, loading: qLoading } = useQipedc();
   const [progress] = useProgress();
-  const now = useNow();
   const { profile } = useProfile();
   const { saved } = useSaved();
   const online = useOnline();
   const [q, setQ] = useState("");
   const [tab, setTab] = useState<Tab>("cam");
   const [topic, setTopic] = useState<string>("all");
-  const [allTopics, setAllTopics] = useState(false);
   const [letter, setLetter] = useState("A");
-  const searchRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const lessons = useMemo(() => buildLessons(labels), [labels]);
   const topicOf = useMemo(() => {
@@ -82,8 +74,9 @@ export default function Dictionary() {
   const trainedSet = useMemo(() => new Set(labels.map(fold)), [labels]);
   const due = useMemo(() => new Set(dueWords(progress, labels)), [progress, labels]);
 
-  // Nhớ tab; hỗ trợ URL param ?tab=cam|abc|all; nút tìm ở thanh điều hướng mở trang với ?tim=1 → focus ô tìm
+  // Nhớ tab; hỗ trợ URL param ?tab=cam|abc|all
   useEffect(() => {
+    if (!HAS_QIPEDC) return; // chỉ còn một danh sách
     try {
       const sp = new URLSearchParams(window.location.search);
       const urlTab = sp.get("tab") as Tab | null;
@@ -93,7 +86,6 @@ export default function Dictionary() {
         const t = localStorage.getItem("vsl-dict-tab");
         if (t === "all" || t === "cam" || t === "abc") setTab(t);
       }
-      if (sp.get("tim")) searchRef.current?.focus();
     } catch {}
   }, []);
   const pickTab = (t: Tab) => {
@@ -269,28 +261,16 @@ export default function Dictionary() {
     pickTab("cam");
     requestAnimationFrame(() => listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
+  const savedHere = HAS_QIPEDC ? saved : saved.filter((w) => labels.includes(w));
   const savedHref = (w: string) => (labels.includes(w) ? practiceUrl(w) : wordUrl(w));
 
   return (
-    <main className="app app--nav" style={{ gap: 16 }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="deco-cloud" src={asset("/img/figma/cloud.webp")} alt="" style={{ width: 130 }} />
-      <header className="row row--between">
-        <div className="col" style={{ gap: 2 }}>
-          <span className="bm" style={{ fontSize: 14 }}>
-            {greeting(now)}
-            {profile.name ? `, ${profile.name}` : ""}
-          </span>
-          <h1 className="h1">Từ điển VSL</h1>
-        </div>
-        <span className="badge badge--s badge--yel-subtle">
-          <Zap size={12} fill="var(--org)" color="var(--org)" aria-hidden /> {dayStreak(progress)} ngày
-        </span>
-      </header>
+    <main className="app app--nav app--plain">
+      <h1 className="page-title">Từ điển</h1>
 
       <label className="search">
         <Search size={20} color="var(--acc)" aria-hidden />
-        <input ref={searchRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm từ bạn muốn học" aria-label="Tìm từ, gõ có dấu hoặc không dấu" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm từ bạn muốn học" aria-label="Tìm từ, gõ có dấu hoặc không dấu" />
         {q && (
           <button type="button" onClick={() => setQ("")} aria-label="Xoá tìm kiếm" style={{ border: "none", background: "none", minWidth: 48, minHeight: 48 }}>
             <X size={20} aria-hidden />
@@ -303,7 +283,7 @@ export default function Dictionary() {
         <section className="col" style={{ gap: 16 }} aria-live="polite">
           {camList.length > 0 && (
             <div className="col" style={{ gap: 8 }}>
-              <span className="sub">Luyện được với camera · {camList.length}</span>
+              <span className="sub">{HAS_QIPEDC ? "Luyện được với camera" : "Tìm thấy"} · {camList.length}</span>
               <div className="rows">
                 {camList.map((w) => (
                   <Link key={w} href={practiceUrl(w)}>
@@ -321,7 +301,7 @@ export default function Dictionary() {
           )}
           {(qLoading || qHits.length > 0 || camList.length === 0) && (
             <div className="col" style={{ gap: 8 }}>
-              <span className="sub">Từ điển Bộ GD&ĐT · {qLoading ? "…" : qHits.length}</span>
+              {HAS_QIPEDC && <span className="sub">Từ điển Bộ GD&ĐT · {qLoading ? "…" : qHits.length}</span>}
               {qHits.length > 0 ? (
                 <div className="rows">
                   {qHits.slice(0, 60).map((e) => (
@@ -342,135 +322,90 @@ export default function Dictionary() {
         </section>
       ) : (
         <>
-          {/* Từ của ngày */}
-          {!wordOfDay && <div className="skeleton" style={{ height: 128, borderRadius: 24 }} />}
+          {!wordOfDay && <div className="skeleton bleed" style={{ aspectRatio: "2 / 1", borderRadius: 0 }} />}
           {wordOfDay && (
-            <Link href={practiceUrl(wordOfDay)} className="wod">
-              <span className="col" style={{ gap: 8, maxWidth: "calc(100% - 140px)" }}>
-                <span className="badge badge--s badge--yel">
-                  <Zap size={12} fill="currentColor" aria-hidden /> Từ của ngày
-                </span>
-                <span className="d4" style={{ wordBreak: "break-word", fontSize: "calc(36px / max(1, var(--tz, 1) / 1.2))" }}>
-                  {wordOfDay}
-                </span>
-                <span className="t-sub">{topicOf[wordOfDay]}</span>
-              </span>
-              <span className="wod-media">
-                <LoopVideo decor word={wordOfDay} allowScrubber={false} allowSpeedToggle={false} style={{ width: "100%", height: "100%", borderRadius: 0 }} />
+            <Link href={practiceUrl(wordOfDay)} className="wod bleed">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={thumbUrl(wordOfDay)} alt="" />
+              <span>
+                <b>{wordOfDay}</b>
+                Từ của ngày
               </span>
             </Link>
           )}
 
-          {/* Chủ đề phổ biến */}
-          <div className="row row--between" style={{ marginTop: 8 }}>
-            <h2 className="sub">Chủ đề phổ biến</h2>
-            <button type="button" className="btn btn--ghost btn--sm" onClick={() => setAllTopics(!allTopics)} style={{ minHeight: 48 }}>
-              {allTopics ? "Thu gọn" : "Tất cả"} <ArrowRight size={16} aria-hidden />
-            </button>
-          </div>
-          <div className="topics">
-            {lessons.length === 0 && [0, 1, 2, 3].map((i) => <div key={i} className="skeleton" style={{ height: 72, borderRadius: 20 }} />)}
-            {(allTopics ? lessons : lessons.slice(0, 4)).map((l, i) => (
-              <button key={l.id} type="button" className="topic" style={{ background: TOPIC_TONES[i % TOPIC_TONES.length] }} onClick={() => openTopic(l.id)}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className="thumb" src={thumbUrl(l.words[0])} alt="" loading="lazy" />
-                <span className="col" style={{ minWidth: 0 }}>
-                  <span className="t-title" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                    {l.title.split(" & ")[0]}
-                  </span>
-                  <span className="t-sub">{l.words.length} từ</span>
-                </span>
-              </button>
-            ))}
-          </div>
+          <section className="col" style={{ gap: 14 }} aria-label="Chủ đề">
+            <h2 className="h4">Chủ đề</h2>
+            <div className="faces faces--big">
+              {lessons.map((l) => (
+                <button key={l.id} type="button" onClick={() => openTopic(l.id)}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={thumbUrl(l.words[0])} alt="" loading="lazy" />
+                  <span>{l.title.split(" & ")[0]}</span>
+                </button>
+              ))}
+            </div>
+          </section>
 
-          {/* Từ đã học gần đây */}
           {recent.length > 0 && (
-            <>
-              <div className="row row--between" style={{ marginTop: 8 }}>
-                <h2 className="sub row" style={{ gap: 8 }}>
-                  <AlarmClock size={20} color="var(--acc)" aria-hidden /> Từ đã học gần đây
-                </h2>
-                <span className="t-sub" style={{ fontWeight: 600 }}>
-                  {due.size} từ cần ôn lại
-                </span>
+            <section className="col" style={{ gap: 4 }} aria-label="Từ đã học gần đây">
+              <div className="row row--between" style={{ alignItems: "baseline" }}>
+                <h2 className="h4">Từ đã học gần đây</h2>
+                {due.size > 0 && <span className="bb">{due.size} từ cần ôn</span>}
               </div>
-              {recent.map(([w, s]) => {
-                const pct = Math.round((s.correct / s.attempts) * 100);
-                return (
-                  <Link key={w} href={practiceUrl(w)} className="lrow" style={{ gap: 16 }}>
+              <div className="lines">
+                {recent.map(([w, s]) => (
+                  <Link key={w} href={practiceUrl(w)}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img className="thumb thumb--52" src={thumbUrl(w)} alt="" loading="lazy" />
-                    <span className="col grow" style={{ gap: 2, minWidth: 0 }}>
-                      <span className="t-title">{w}</span>
-                      <span className="row" style={{ gap: 12 }}>
-                        <span className="minibar">
-                          <i style={{ width: `${pct}%`, background: pct === 100 ? "var(--grn)" : "var(--brand)" }} />
-                        </span>
-                        <span className="t-sub num" style={{ fontWeight: 600, color: pct === 100 ? "var(--pos)" : "var(--acc)" }}>
-                          {pct}%
-                        </span>
-                      </span>
+                    <img src={thumbUrl(w)} alt="" loading="lazy" />
+                    <b>{w}</b>
+                    <span className="num">
+                      Đúng {s.correct}/{s.attempts}
                     </span>
-                    <span className="btn btn--soft" style={{ minHeight: 32, borderRadius: 999, gap: 4 }}>
-                      <RotateCcw size={18} aria-hidden /> Ôn tập
-                    </span>
+                    <ChevronRight size={22} aria-hidden />
                   </Link>
-                );
-              })}
-            </>
+                ))}
+              </div>
+            </section>
           )}
 
-          {/* Đã lưu gần đây */}
-          {saved.length > 0 && (
-            <>
-              <div className="row row--between" style={{ marginTop: 8 }}>
-                <h2 className="sub">Đã lưu gần đây</h2>
-                <span className="t-sub" style={{ fontWeight: 600, color: "var(--acc)" }}>
-                  {saved.length} từ
-                </span>
+          {savedHere.length > 0 && (
+            <section className="col" style={{ gap: 14 }} aria-label="Đã lưu">
+              <div className="row row--between" style={{ alignItems: "baseline" }}>
+                <h2 className="h4">Đã lưu</h2>
+                <span className="bb num">{savedHere.length} từ</span>
               </div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16 }}>
-                {saved.slice(0, 3).map((w) => {
-                  const c = Math.min(progress.words[w]?.correct ?? 0, 3);
-                  return (
-                    <Link key={w} href={savedHref(w)} className="lrow" style={{ flexDirection: "column", gap: 8, alignItems: "center", minWidth: 0 }}>
-                      {labels.includes(w) ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img className="thumb thumb--72" src={thumbUrl(w)} alt="" loading="lazy" />
-                      ) : (
-                        <span className="thumb thumb--72 h3" style={{ background: "var(--brand-soft)", color: "var(--ink)" }} aria-hidden>
-                          {w.charAt(0).toUpperCase()}
-                        </span>
-                      )}
-                      <span className="t-sub" style={{ color: "var(--txt)", fontWeight: 600, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                        {w}
-                      </span>
-                      <span className="mastery" aria-label={`Đã làm đúng ${c} lần`}>
-                        {[0, 1, 2].map((k) => (
-                          <i key={k} className={k < c ? "on" : ""} />
-                        ))}
-                      </span>
-                    </Link>
-                  );
-                })}
+              <div className="faces">
+                {savedHere.map((w) => (
+                  <Link key={w} href={savedHref(w)}>
+                    {labels.includes(w) ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={thumbUrl(w)} alt="" loading="lazy" />
+                    ) : (
+                      <em aria-hidden>{w.charAt(0).toUpperCase()}</em>
+                    )}
+                    <span>{w}</span>
+                  </Link>
+                ))}
               </div>
-            </>
+            </section>
           )}
 
           {/* Tất cả từ: hai nguồn */}
-          <div ref={listRef} className="col" style={{ gap: 12, marginTop: 8, scrollMarginTop: 16 }}>
-            <h2 className="sub">Tất cả từ</h2>
-            <Segmented<Tab>
-              label="Nguồn từ điển"
-              value={tab}
-              onChange={pickTab}
-              items={[
-                { v: "cam", label: `Chấm điểm · ${labels.length}` },
-                { v: "abc", label: "Chữ cái & Số" },
-                { v: "all", label: `Bộ GD&ĐT · ${entries.length ? entries.length.toLocaleString("vi") : "…"}` },
-              ]}
-            />
+          <div ref={listRef} className="col" style={{ gap: 12, scrollMarginTop: 16 }}>
+            <h2 className="h4">Tất cả từ</h2>
+            {HAS_QIPEDC && (
+              <Segmented<Tab>
+                label="Nguồn từ điển"
+                value={tab}
+                onChange={pickTab}
+                items={[
+                  { v: "cam", label: `Chấm điểm · ${labels.length}` },
+                  { v: "abc", label: "Chữ cái & Số" },
+                  { v: "all", label: `Bộ GD&ĐT · ${entries.length ? entries.length.toLocaleString("vi") : "…"}` },
+                ]}
+              />
+            )}
           </div>
 
           {tab === "cam" ? (
@@ -516,21 +451,10 @@ export default function Dictionary() {
           ) : tab === "abc" ? (
             <section className="col" style={{ gap: 20 }} aria-label="Bảng chữ cái và chữ số ngón tay">
               {/* Fingerspelling Speed Trainer */}
-              <div
-                className="card"
-                style={{
-                  gap: 12,
-                  background: trainerActive ? "var(--surface)" : "var(--brand-soft)",
-                  borderColor: trainerActive ? "var(--acc)" : "transparent",
-                  padding: "16px 18px",
-                  boxShadow: "var(--shadow-tile)",
-                }}
-              >
+              <div className="col" style={{ gap: 12 }}>
                 {!trainerActive ? (
                   <div className="col" style={{ gap: 12 }}>
-                    <div className="row row--between" style={{ alignItems: "center" }}>
-                      <span className="h4" style={{ color: "var(--acc)" }}>Nhìn tay đoán chữ</span>
-                    </div>
+                    <h3 className="h4">Nhìn tay đoán chữ</h3>
 
                     {/* Lựa chọn Chế độ & Tốc độ */}
                     <div className="col" style={{ gap: 8 }}>
@@ -595,8 +519,7 @@ export default function Dictionary() {
                   <div className="col" style={{ gap: 14 }}>
                     <div className="row row--between" style={{ alignItems: "center" }}>
                       <div className="row" style={{ gap: 8, alignItems: "center" }}>
-                        <Timer size={20} color="var(--acc)" aria-hidden />
-                        <span className="bb" style={{ color: "var(--acc)" }}>Chuỗi: {trainerStreak} 🔥</span>
+                        <span className="bb" style={{ color: "var(--acc)" }}>Đúng liền: {trainerStreak}</span>
                         <span className="sm num" style={{ color: "var(--txt2)" }}>Điểm: {trainerScore}</span>
                       </div>
                       <div className="row" style={{ gap: 8, alignItems: "center" }}>
@@ -754,7 +677,7 @@ export default function Dictionary() {
 
               <div className="col" style={{ gap: 10 }}>
                 <div className="row row--between">
-                  <h3 className="h4" style={{ color: "var(--txt)" }}>Bảng chữ cái & Dấu thanh</h3>
+                  <h3 className="h4">Bảng chữ cái & Dấu thanh</h3>
                   <span className="sm num">{alphabetEntries.length} ký tự</span>
                 </div>
                 {qLoading ? (
@@ -770,18 +693,14 @@ export default function Dictionary() {
                           padding: "12px 6px",
                           alignItems: "center",
                           justifyContent: "center",
-                          background: "var(--surface)",
-                          boxShadow: "var(--shadow-tile)",
+                          background: "var(--acc-subtle)",
                           borderRadius: 16,
                           minHeight: 68,
                           textDecoration: "none",
                         }}
                         aria-label={`Ký tự ${e.w}`}
                       >
-                        <span className="h3" style={{ color: "var(--acc)", margin: 0, lineHeight: 1 }}>{e.w}</span>
-                        <span className="sm" style={{ fontSize: 11, color: "var(--txt2)", marginTop: 4, textAlign: "center" }}>
-                          {e.w.length === 1 ? `Chữ ${e.w}` : e.w}
-                        </span>
+                        <span className={e.w.length > 2 ? "bb" : "h3"} style={{ color: "var(--acc)", lineHeight: 1.2, textAlign: "center" }}>{e.w}</span>
                       </Link>
                     ))}
                   </div>
@@ -790,7 +709,7 @@ export default function Dictionary() {
 
               <div className="col" style={{ gap: 10 }}>
                 <div className="row row--between">
-                  <h3 className="h4" style={{ color: "var(--txt)" }}>Chữ số ngón tay</h3>
+                  <h3 className="h4">Chữ số ngón tay</h3>
                   <span className="sm num">{numberEntries.length} số</span>
                 </div>
                 {qLoading ? (
@@ -806,18 +725,14 @@ export default function Dictionary() {
                           padding: "12px 6px",
                           alignItems: "center",
                           justifyContent: "center",
-                          background: "var(--surface)",
-                          boxShadow: "var(--shadow-tile)",
+                          background: "var(--acc-subtle)",
                           borderRadius: 16,
                           minHeight: 68,
                           textDecoration: "none",
                         }}
                         aria-label={`Số ${e.w}`}
                       >
-                        <span className="h3" style={{ color: "var(--org)", margin: 0, lineHeight: 1 }}>{e.w}</span>
-                        <span className="sm" style={{ fontSize: 11, color: "var(--txt2)", marginTop: 4, textAlign: "center" }}>
-                          {e.w.length <= 2 ? `Số ${e.w}` : e.w}
-                        </span>
+                        <span className={e.w.length > 2 ? "bb" : "h3"} style={{ color: "var(--acc)", lineHeight: 1.2, textAlign: "center" }}>{e.w}</span>
                       </Link>
                     ))}
                   </div>

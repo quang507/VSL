@@ -13,7 +13,7 @@ import { PHRASE_MODEL, PHRASE_LABELS, UNCLEAR_PHRASES, usePhrases, usePhraseDemo
 import type { Prediction } from "@/lib/classifier";
 import SkeletonDemo from "@/components/SkeletonDemo";
 import Flash from "@/components/Flash";
-import { Bar, Btn, IconBtn, Ring, Segmented } from "@/components/ui";
+import { Bar, Btn, IconBtn, Segmented } from "@/components/ui";
 
 function Inner() {
   const router = useRouter();
@@ -199,9 +199,6 @@ function Inner() {
 
           {pred && (
             <section className="card card--row" aria-live="polite" style={{ border: `2.5px solid ${correct ? "var(--grn)" : "var(--red)"}` }}>
-              <Ring pct={Math.round(pred.confidence * 100)} color={correct ? "var(--grn)" : "var(--org)"} size={76} thick={9}>
-                <span className="bb">{Math.round(pred.confidence * 100)}%</span>
-              </Ring>
               <div className="col col--tight grow">
                 <span className="h4">{correct ? "Đúng rồi! +10 XP" : "Chưa đúng"}</span>
                 {!correct && (

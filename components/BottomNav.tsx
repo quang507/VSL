@@ -3,19 +3,16 @@
 import { asset } from "@/lib/base";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Route, Dumbbell, Languages, CircleUserRound, Search } from "lucide-react";
+import { Route, Dumbbell, Search, CircleUserRound } from "lucide-react";
 
 const ITEMS = [
   { href: "/", label: "Lộ trình", icon: Route },
   { href: "/luyen-tap", label: "Luyện tập", icon: Dumbbell },
-  { href: "/tu-dien", label: "Từ điển", icon: Languages },
+  { href: "/tu-dien", label: "Từ điển", icon: Search },
   { href: "/ho-so", label: "Hồ sơ", icon: CircleUserRound },
 ];
 
-/**
- * Figma "Bottom nav" (355:7814): viên thuốc nổi + nút tìm tròn 76px.
- * Máy tính (≥1100px): thành cột trái có logo, ẩn nút tìm.
- */
+/** Thanh dính đáy màn hình. Máy tính (≥1100px): thành cột trái có logo. */
 export default function BottomNav() {
   const path = usePathname();
   return (
@@ -33,9 +30,6 @@ export default function BottomNav() {
           );
         })}
       </div>
-      <Link href="/tu-dien?tim=1" className="nav-search" aria-label="Tìm từ">
-        <Search size={28} aria-hidden />
-      </Link>
     </nav>
   );
 }

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ChevronLeft, X, type LucideIcon } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 
-type BtnLevel = "accent" | "tertiary" | "positive" | "danger" | "ghost";
+type BtnLevel = "accent" | "yellow" | "tertiary" | "positive" | "danger" | "ghost";
 type BtnSize = "xl" | "md" | "sm";
 
 interface BtnProps {

@@ -9,6 +9,7 @@ import { REGIONS, saveProfile, type Region } from "@/lib/profile";
 import { useLabels } from "@/lib/useLabels";
 import { buildLessons } from "@/lib/lessons";
 import { practiceUrl } from "@/lib/nav";
+import { HAS_QIPEDC } from "@/lib/qipedc";
 
 // Luồng chào mừng (docs/NGHIEN_CUU_UX.md mục 8): cho người học thấy ký hiệu đầu tiên càng sớm càng tốt.
 // Chỉ hỏi vùng ký hiệu; tên đổi trong Cài đặt, mục tiêu mỗi ngày hỏi ở Lộ trình sau 3 từ đầu tiên,
@@ -16,7 +17,7 @@ import { practiceUrl } from "@/lib/nav";
 export default function Onboarding() {
   const router = useRouter();
   const [step, setStep] = useState(0);
-  const [region, setRegion] = useState<Region>("hcm");
+  const [region, setRegion] = useState<Region>(HAS_QIPEDC ? "hcm" : "all");
   const { labels } = useLabels();
 
   const finish = () => {
@@ -60,7 +61,7 @@ export default function Onboarding() {
               Học ngôn ngữ ký hiệu
             </h1>
           </div>
-          <Btn onClick={() => setStep(1)} style={{ background: "var(--yel)", color: "var(--txt)", boxShadow: "0 4px 0 #c99a12" }}>
+          <Btn onClick={() => (HAS_QIPEDC ? setStep(1) : finish())} style={{ background: "var(--yel)", color: "var(--txt)", boxShadow: "0 4px 0 #c99a12" }}>
             Bắt đầu
           </Btn>
         </section>

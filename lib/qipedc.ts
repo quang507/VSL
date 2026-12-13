@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import type { Region } from "@/lib/profile";
 import { asset } from "./base";
 
+/** Bản nộp cửa hàng tắt từ điển của Bộ cho tới khi có văn bản cho phép (scripts/build-store.mjs) */
+export const HAS_QIPEDC = process.env.NEXT_PUBLIC_QIPEDC !== "0";
+
 type Variants = Partial<Record<"B" | "T" | "N" | "_", string>>; // mã video theo miền
 
 /** Một nghĩa của từ; mỗi nghĩa có video riêng (vd. "tác động" danh từ / động từ). */
@@ -45,6 +48,7 @@ export const fold = (s: string) =>
 let cached: Promise<QEntry[]> | null = null;
 
 function load(): Promise<QEntry[]> {
+  if (!HAS_QIPEDC) return Promise.resolve([]);
   cached ??= fetch(asset("/data/qipedc.json"))
     .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
     .catch(() => {

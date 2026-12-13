@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { seedUser, ALL_PAGES } from "./helpers";
+import { seedUser, ALL_PAGES, STORE } from "./helpers";
 
 // Test phá: dữ liệu hỏng, đường dẫn sai, camera lỗi, mất mạng, bấm dồn. Mục tiêu: app không bao giờ trắng trang,
 // không ném lỗi, và luôn còn đường đi tiếp.
@@ -124,7 +124,7 @@ test.describe("K3 · dữ liệu lưu trên máy bị hỏng", () => {
     });
     await page.goto("/chao-mung/");
     await page.getByRole("button", { name: "Bắt đầu" }).click();
-    await page.getByRole("button", { name: "Học từ đầu tiên" }).click();
+    if (!STORE) await page.getByRole("button", { name: "Học từ đầu tiên" }).click();
     await expect(page).toHaveURL(/practice/);
     await alive(page);
     expect(errors).toEqual([]);
@@ -141,6 +141,7 @@ test.describe("K4 · camera hỏng", () => {
     for (const url of ["/practice/?word=Ch%C3%A0o&lesson=chao-hoi", "/tu-dien/luyen/?w=nh%C3%A2n%20vi%C3%AAn", "/cau/luyen/?i=13", "/dich/"])
       test(`${name} · ${decodeURIComponent(url)}`, async ({ page }) => {
         desktopOnly();
+        test.skip(STORE && url.startsWith("/tu-dien/"), "cần từ điển Bộ GD&ĐT");
         const errors = watch(page);
         await seedUser(page);
         await page.addInitScript((n) => {
@@ -328,7 +329,7 @@ test.describe("K6 · bấm dồn, quay lại, đi nhanh", () => {
     await page.goto("/");
     for (const n of ["Luyện tập", "Từ điển", "Hồ sơ", "Lộ trình"]) await page.getByRole("navigation", { name: "Điều hướng chính" }).getByRole("link", { name: n }).click();
     await page.getByRole("link", { name: /Học tiếp/ }).click();
-    await expect(page).toHaveURL(/practice/);
+    await expect(page).toHaveURL(/\/hoc\//);
     for (let i = 0; i < 5; i++) { await page.goBack(); await page.waitForTimeout(250); await alive(page); }
     for (let i = 0; i < 5; i++) { await page.goForward(); await page.waitForTimeout(250); await alive(page); }
     expect(errors).toEqual([]);

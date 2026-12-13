@@ -1,9 +1,9 @@
 // Tạo đồ hoạ Google Play còn thiếu ngoài ảnh chụp màn hình, vào docs/store/play/:
 //   feature-graphic-1024x500.png  ảnh bìa (bắt buộc; JPEG hoặc PNG 24-bit KHÔNG có kênh alpha, đúng 1024×500)
 // (Biểu tượng 512×512 cho Play do scripts/make_icons.py tạo: docs/store/play/icon-512.png.)
-// Ảnh bìa dựng từ tài sản thương hiệu sẵn có (logo, phông chữ của app) và hai ảnh chụp màn hình điện thoại,
+// Ảnh bìa dựng từ tài sản thương hiệu sẵn có (phông chữ của app) và hai ảnh chụp màn hình điện thoại,
 // nên phải chụp ảnh màn hình trước:
-//   npm run build && npm run store:screenshots && node scripts/make-play-graphics.mjs
+//   npm run build:store && npm run store:screenshots && node scripts/make-play-graphics.mjs
 //   PW_CHANNEL=chrome  dùng Chrome cài sẵn khi máy chưa có Chromium của Playwright
 import { chromium } from "@playwright/test";
 import { mkdirSync, readFileSync } from "node:fs";
@@ -26,31 +26,22 @@ ${font("Baloo 2", "baloo-2-vietnamese-wght-normal.woff2", VI)}
 ${font("Nunito", "nunito-latin-wght-normal.woff2", LATIN)}
 ${font("Nunito", "nunito-vietnamese-wght-normal.woff2", VI)}
 *{box-sizing:border-box;margin:0}
-body{width:1024px;height:500px;overflow:hidden;position:relative;background:#f4f8ff;font-family:'Nunito',sans-serif;color:#1e2e5c}
-.blob{position:absolute;border-radius:50%}
-.b1{width:620px;height:620px;right:-150px;top:-90px;background:#cde1fd}
-.b2{width:300px;height:300px;left:-120px;bottom:-170px;background:#ffecb0}
-.b3{width:120px;height:120px;left:470px;top:-50px;background:#ffecb0}
+body{width:1024px;height:500px;overflow:hidden;position:relative;background:#1e2e5c;font-family:'Nunito',sans-serif;color:#fff}
 .copy{position:absolute;left:64px;top:50%;transform:translateY(-50%);width:500px}
-.logo{display:block;width:250px;height:auto;margin-left:-20px;clip-path:inset(0 0 21% 0);margin-bottom:-18px}
-h1{font:800 44px/1.1 'Baloo 2',sans-serif;letter-spacing:-.5px}
-h1 span{color:#2c63c4}
-.chips{display:flex;gap:9px;margin-top:20px}
-.chip{font:800 15.5px/1 'Nunito',sans-serif;white-space:nowrap;padding:11px 15px;border-radius:999px;background:#fff;color:#1e2e5c;box-shadow:0 3px 0 rgba(30,46,92,.12)}
-.chip.y{background:#fccf48}
-.phone{position:absolute;border-radius:34px;padding:8px;background:#1e2e5c;box-shadow:0 22px 44px rgba(30,46,92,.28)}
-.phone img{display:block;width:100%;border-radius:26px}
+h1{white-space:nowrap;font:800 46px/1.12 'Baloo 2',sans-serif;letter-spacing:-.5px}
+h1 span{color:#fccf48}
+.name{font:800 34px/1 "Baloo 2",sans-serif;margin-bottom:14px}
+.phone{position:absolute;border-radius:34px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.phone img{display:block;width:100%}
 .p1{width:214px;left:596px;top:92px;transform:rotate(-7deg)}
 .p2{width:246px;left:748px;top:46px;transform:rotate(5deg)}
 </style>
-<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
 <div class="copy">
-  <img class="logo" src="${uri("image/png", "public", "img", "logo.png")}">
+  <p class="name">VSLV</p>
   <h1>Học ngôn ngữ ký hiệu<br><span>ngay trên điện thoại</span></h1>
-  <div class="chips"><span class="chip">Xem người thật ký</span><span class="chip">Ký trước camera</span><span class="chip y">Chấm ngay</span></div>
 </div>
 <div class="phone p1"><img src="${shot("1-lo-trinh")}"></div>
-<div class="phone p2"><img src="${shot("2-xem-mau")}"></div>`;
+<div class="phone p2"><img src="${shot("2-lam-truoc-camera")}"></div>`;
 
 const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
 try {

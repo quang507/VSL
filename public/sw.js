@@ -12,7 +12,7 @@ const PAGES = ["", "luyen-tap/", "tu-dien/", "tu-dien/tu/", "tu-dien/luyen/", "h
 
 async function precache() {
   const c = await caches.open(CACHE);
-  const assets = new Set(["labels.json"].map((p) => new URL(p, self.registration.scope).href));
+  const assets = new Set(["labels.json", "img/faces.webp"].map((p) => new URL(p, self.registration.scope).href));
   await Promise.all(
     PAGES.map(async (p) => {
       const url = new URL(p, self.registration.scope).href;

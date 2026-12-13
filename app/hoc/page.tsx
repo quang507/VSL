@@ -1,16 +1,15 @@
 "use client";
 
-import { asset } from "@/lib/base";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, Award, Camera, CheckCircle2, Circle, SkipForward, X } from "lucide-react";
+import { ArrowRight, Camera, CheckCircle2, SkipForward, X } from "lucide-react";
 import CameraIntro, { useCameraIntro } from "@/components/CameraIntro";
 import { MatchPairs, VideoChoices, WordChoices } from "@/components/Exercises";
 import Flash from "@/components/Flash";
 import LoopVideo from "@/components/LoopVideo";
 import SampleMedia from "@/components/SampleMedia";
 import SignCapture from "@/components/SignCapture";
-import { Bar, Btn, IconBtn, Pill, TopBar } from "@/components/ui";
+import { Bar, Btn, IconBtn, TopBar } from "@/components/ui";
 import type { Prediction } from "@/lib/classifier";
 import { LABELS_URL, MODEL_URL, WORD_FEATURES } from "@/lib/constants";
 import { fireConfetti, signal } from "@/lib/feedback";
@@ -21,6 +20,7 @@ import { loadProfile } from "@/lib/profile";
 import { countLearned, emptyProgress, isCheckpointPassed, isLearned, loadProgress, recordAttempt, type Progress } from "@/lib/progress";
 import { SITUATIONS } from "@/lib/situations";
 import { BADGES, earnedBadgeIds } from "@/lib/badges";
+import { thumbUrl } from "@/lib/theme";
 import { useAutoAdvance } from "@/lib/useAutoAdvance";
 import { useLabels } from "@/lib/useLabels";
 import { usePrefetchCamera } from "@/lib/usePrefetchCamera";
@@ -157,43 +157,42 @@ function MixedLesson() {
   if (end) {
     const left = lesson.words.length - countLearned(end.progress, lesson.words);
     return (
-      <main className="app app--center" style={{ gap: 18 }}>
-        <div className="grow" />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={asset("/img/mascot_cheer.webp")} alt="" style={{ width: 132, height: 135, objectFit: "contain" }} />
-        <h1 className="d4">{end.learned.length ? `Xong ${end.learned.length} từ!` : "Xong lượt này!"}</h1>
-        <span className="h3" style={{ color: "var(--acc)" }}>
-          +{end.xp} XP
-        </span>
-        {end.badges.length > 0 && (
-          <Pill bg="var(--yel)" fg="var(--yel-txt)" icon={Award}>
-            Huy hiệu mới: {end.badges.join(", ")}
-          </Pill>
-        )}
-        <div className="card card--list" style={{ width: "100%", textAlign: "left" }}>
-          {words.map((w) => (
-            <div key={w} className="row" style={{ gap: 12, minHeight: 48 }}>
-              {end.learned.includes(w) ? <CheckCircle2 size={22} color="var(--grn)" aria-label="Đã học" /> : <Circle size={22} color="var(--line)" aria-label="Chưa học xong" />}
-              <span className="bb grow">{w}</span>
-              {signedWords.includes(w) && <Camera size={20} color="var(--acc)" aria-label="Đã làm trước camera" />}
-            </div>
-          ))}
-        </div>
-        <div className="grow" />
-        {left > 0 ? (
-          <Btn icon={ArrowRight} onClick={deal}>
-            Học tiếp
-          </Btn>
-        ) : (
-          !isCheckpointPassed(end.progress, lesson.id) && (
-            <Btn icon={ArrowRight} href={`/quiz?checkpoint=${lesson.id}`}>
-              Thi vượt chặng
+      <main className="app app--blue">
+        <ul className="wall" aria-label="Từ trong lượt này">
+          {words.map((w) => {
+            const ok = end.learned.includes(w);
+            return (
+              <li key={w} className={ok ? "" : "is-new"}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={thumbUrl(w)} alt="" />
+                <span>
+                  {w}
+                  <span className="sr-only">{ok ? ", đã học" : ", chưa học xong"}</span>
+                  {signedWords.includes(w) && <Camera size={20} aria-label="Đã làm trước camera" />}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="wall-end">
+          <h1>{end.learned.length ? `Xong ${end.learned.length} từ!` : "Xong lượt này!"}</h1>
+          <p className="num">+{end.xp} XP</p>
+          {end.badges.length > 0 && <p>Huy hiệu mới: {end.badges.join(", ")}</p>}
+          {left > 0 ? (
+            <Btn level="yellow" onClick={deal}>
+              Học tiếp
             </Btn>
-          )
-        )}
-        <Btn level="tertiary" href={back}>
-          Về bài học
-        </Btn>
+          ) : (
+            !isCheckpointPassed(end.progress, lesson.id) && (
+              <Btn level="yellow" href={`/quiz?checkpoint=${lesson.id}`}>
+                Thi vượt chặng
+              </Btn>
+            )
+          )}
+          <Btn level="ghost" href={back}>
+            Về bài học
+          </Btn>
+        </div>
       </main>
     );
   }

@@ -107,7 +107,6 @@ function PracticeInner() {
   });
   // Bấm "Ở lại từ này" là muốn tập tiếp → mở lại camera chấm, không khoá nữa
   const stayed = auto && correct && !!lesson && !adv.counting;
-  const confPct = pred ? Math.round(pred.confidence * 100) : 0;
   // AI đã nhận ra đúng từ đang tập nhưng chưa đủ chắc: không được báo như thể người dùng ký từ khác
   const nearMiss = !!pred && !correct && pred.label === target;
   const badge = BADGES.find((b) => b.id === newBadge);
@@ -272,7 +271,6 @@ function PracticeInner() {
                   </span>
                 </div>
               </div>
-              <span style={{ fontSize: 24, fontWeight: 800 }}>{confPct}%</span>
             </div>
           )}
 

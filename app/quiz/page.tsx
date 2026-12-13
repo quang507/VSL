@@ -322,11 +322,6 @@ function QuizInner() {
 
           {pred && (
             <section className="card card--row" aria-live="polite" style={{ border: `2.5px solid ${correct ? "var(--grn)" : "var(--red)"}` }}>
-              <Ring pct={Math.round(pred.confidence * 100)} color={correct ? "var(--grn)" : "var(--org)"} size={64} thick={8}>
-                <span className="sm" style={{ color: "var(--txt)" }}>
-                  {Math.round(pred.confidence * 100)}%
-                </span>
-              </Ring>
               <div className="col col--tight grow">
                 <span className="h4">{correct ? "Đúng rồi!" : "Chưa đúng"}</span>
                 {!correct && (
