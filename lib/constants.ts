@@ -1,7 +1,7 @@
 // Hằng số dùng chung — PHẢI khớp y hệt training/config.py
 export const NUM_HANDS = 2;
 export const NUM_LANDMARKS = 21;
-export const COORDS = 3;
+const COORDS = 3;
 export const FEATURES_PER_HAND = NUM_LANDMARKS * COORDS; // 63
 export const FEATURES_PER_FRAME = NUM_HANDS * FEATURES_PER_HAND; // 126
 

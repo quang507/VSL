@@ -3,7 +3,7 @@ import type { Prediction } from "./classifier";
 import { CLEAR_LEAD_MIN, CLEAR_LEAD_RATIO, wordThreshold } from "./constants";
 
 /** Kết quả đã chọn cho từ đang tập, kèm điểm của từ KHÁC cao nhất (để biết nó đứng đầu rõ đến đâu) */
-export interface Verdict extends Prediction {
+interface Verdict extends Prediction {
   runnerUp?: number;
 }
 

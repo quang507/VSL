@@ -1,7 +1,7 @@
 // Lưu tiến độ học vào localStorage (chạy trong browser, không cần server)
 const KEY = "vsl-progress-v1";
 
-export interface WordStat {
+interface WordStat {
   attempts: number;
   correct: number;
   // Ôn tập lặp lại kiểu Leitner (tùy chọn — dữ liệu cũ không có cũng chạy)
@@ -47,7 +47,7 @@ const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 
 /** Đưa dữ liệu lạ (file sao lưu bị sửa, bản cũ thiếu trường, ghi dở lúc máy hết bộ nhớ) về đúng kiểu.
  *  Không làm bước này thì một trường hỏng cũng đủ làm trắng mọi màn; mục tiêu = 0 còn làm treo app
  *  (dayStreak đếm lùi mãi vì ngày nào cũng "đạt mục tiêu"). */
-export function cleanProgress(raw: unknown): Progress {
+function cleanProgress(raw: unknown): Progress {
   const base = emptyProgress();
   if (!isObj(raw)) return base;
   const words: Record<string, WordStat> = {};

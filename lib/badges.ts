@@ -1,6 +1,6 @@
 import { dayStreak, levelInfo, type Progress } from "@/lib/progress";
 
-export interface Badge {
+interface Badge {
   id: string;
   emoji: string;
   title: string;

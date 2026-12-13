@@ -6,7 +6,6 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
     "cap:sync": "next build && cap sync",
     "cap:android": "cap open android",
     "cap:ios": "cap open ios",

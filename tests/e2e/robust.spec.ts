@@ -526,3 +526,32 @@ test.describe("K8 · chữ và tiến độ", () => {
     expect(errors).toEqual([]);
   });
 });
+
+test("Loa chỉ đọc khi máy có giọng Việt, không đọc tiếng Việt bằng giọng Anh", async ({ page }) => {
+  const fake = (langs: string[]) =>
+    page.addInitScript((langs) => {
+      const w = window as unknown as { spoken: string[]; SpeechSynthesisUtterance: unknown };
+      w.spoken = [];
+      w.SpeechSynthesisUtterance = class {
+        voice: { lang: string } | null = null;
+        constructor(public text: string) {}
+      };
+      const synth = Object.assign(new EventTarget(), {
+        getVoices: () => langs.map((lang) => ({ lang, name: lang })),
+        cancel: () => {},
+        speak: (u: { text: string; voice: { lang: string } | null }) => w.spoken.push(`${u.voice?.lang}:${u.text}`),
+      });
+      Object.defineProperty(window, "speechSynthesis", { configurable: true, value: synth });
+    }, langs);
+  await seedUser(page);
+  const loa = page.getByRole("button", { name: /^Nghe phát âm/ });
+  await fake(["en-US", "en-GB"]);
+  await page.goto("/practice/?word=Ch%C3%A0o&lesson=chao-hoi");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Chào");
+  await page.waitForTimeout(1200);
+  await expect(loa).toHaveCount(0);
+  await fake(["en-US", "vi_VN"]);
+  await page.reload();
+  await loa.click();
+  expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken)).toEqual(["vi_VN:Chào"]);
+});

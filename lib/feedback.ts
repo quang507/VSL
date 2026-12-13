@@ -54,7 +54,7 @@ function vibrate(ok: boolean) {
   }
 }
 
-export interface FeedbackOpts {
+interface FeedbackOpts {
   sound: boolean;
   vibrate: boolean;
 }
@@ -153,40 +153,25 @@ export function signal(ok: boolean, o: FeedbackOpts) {
   }
 }
 
-/** Máy có đọc to được không (WebView Android thì không). Gọi sau khi mount. */
-export const canSpeak = () => typeof window !== "undefined" && "speechSynthesis" in window;
+/** Giọng tiếng Việt của máy. Không có thì thôi không đọc: để máy tự chọn là nó đọc tiếng Việt bằng giọng Anh. */
+const vietnameseVoice = () =>
+  typeof window !== "undefined" && "speechSynthesis" in window
+    ? window.speechSynthesis.getVoices().find((v) => /^vi\b/i.test(v.lang.replace("_", "-")))
+    : undefined;
 
-/** Phát âm tiếng Việt bằng giọng nói (cho người nghe trong gia đình). */
+/** Máy có đọc to tiếng Việt được không. Danh sách giọng có thể tới muộn, xem useCanSpeak. */
+export const canSpeak = () => !!vietnameseVoice();
+
+/** Đọc to bằng giọng Việt của máy (cho người nghe trong gia đình). */
 export function speakVietnamese(text: string) {
-  if (typeof window === "undefined" || !("speechSynthesis" in window) || !text) return;
+  const voice = vietnameseVoice();
+  if (!voice || !text) return;
   try {
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = "vi-VN";
-    
-    const applyVoiceAndSpeak = () => {
-      const voices = window.speechSynthesis.getVoices();
-      const vi = voices.find((v) => v.lang.toLowerCase().replace(/_/g, "-").startsWith("vi"));
-      if (vi) u.voice = vi;
-      window.speechSynthesis.speak(u);
-    };
-
-    const currentVoices = window.speechSynthesis.getVoices();
-    if (currentVoices.length > 0) {
-      applyVoiceAndSpeak();
-    } else {
-      // Chrome/Edge có thể tải danh sách voices bất đồng bộ
-      window.speechSynthesis.onvoiceschanged = () => {
-        window.speechSynthesis.onvoiceschanged = null;
-        applyVoiceAndSpeak();
-      };
-      // Fallback nói ngay nếu onvoiceschanged không kích hoạt
-      setTimeout(() => {
-        if (!window.speechSynthesis.speaking) {
-          window.speechSynthesis.speak(u);
-        }
-      }, 250);
-    }
+    u.lang = voice.lang;
+    u.voice = voice;
+    window.speechSynthesis.speak(u);
   } catch {
     /* bỏ qua nếu browser chặn */
   }

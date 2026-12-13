@@ -75,7 +75,7 @@ export default function PracticeHub() {
         </div>
         <div className="sticker-tilt" aria-hidden>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={asset("/img/mascot_cheer.png")} alt="" style={{ width: 96, height: 98, objectFit: "contain" }} />
+          <img src={asset("/img/mascot_cheer.webp")} alt="" style={{ width: 96, height: 98, objectFit: "contain" }} />
         </div>
       </section>
 
@@ -146,7 +146,7 @@ export default function PracticeHub() {
           <span className="h4">Câu giao tiếp</span>
         </span>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={asset("/img/presenter_peace.png")} alt="" style={{ width: 112, height: 140, objectFit: "contain", flex: "none" }} />
+        <img src={asset("/img/presenter_peace.webp")} alt="" style={{ width: 112, height: 140, objectFit: "contain", flex: "none" }} />
       </Link>
       <Link href="/dich" className="tile t-blu" style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         <span className="icon-circle" style={{ width: 48, height: 48, background: "var(--surface)", boxShadow: "var(--shadow-tile)" }}>

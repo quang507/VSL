@@ -33,7 +33,7 @@ function dist(a: number[], b: number[]) {
   return m;
 }
 
-export interface Segmenter {
+interface Segmenter {
   /** Đưa vào một frame camera. Trả về chuỗi đặc trưng khi vừa chốt xong một lần ký, ngược lại null. */
   push(now: number, hands: HandResult[], aspect?: number, face?: FaceRef | null): Float32Array[] | null;
   /** Đang có động tác dở dang (để hiện "Đang xem bạn ký"). */

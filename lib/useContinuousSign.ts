@@ -13,10 +13,10 @@ import { createSegmenter } from "./signSegmenter";
 import { drawHands } from "./draw";
 import { computeHint, type Hint } from "./hint";
 
-export type Status = "loading" | "idle" | "watching" | "thinking";
+type Status = "loading" | "idle" | "watching" | "thinking";
 
 /** Lúc làm động tác, app thấy được gì (để nói đúng lý do khi không nhận ra) */
-export interface SeenInfo {
+interface SeenInfo {
   /** phần frame thấy đủ hai tay, 0..1 */
   bothHands: number;
   /** ngồi quá sát, bụng nằm ngoài khung */

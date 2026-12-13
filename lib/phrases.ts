@@ -6,7 +6,7 @@ import { asset } from "./base";
 
 export const PHRASE_MODEL = asset("/models/phrases/model.json");
 export const PHRASE_LABELS = asset("/models/phrases/labels.json");
-export const PHRASE_DEMO = asset("/models/phrases/demo.json");
+const PHRASE_DEMO = asset("/models/phrases/demo.json");
 
 /** Mỗi frame: 84 số = 2 tay × 21 điểm × (x, y), toạ độ ảnh 0..1; tay vắng = toàn 0 */
 export type DemoFrames = number[][];
@@ -48,7 +48,7 @@ export function phraseUrl(i: number) {
   return `/cau/luyen?i=${i}`;
 }
 
-export interface PhraseMeta {
+interface PhraseMeta {
   category: "family" | "health" | "questions" | "daily";
   categoryLabel: string;
   expression: {

@@ -6,7 +6,7 @@ const KEY = "vsl-profile-v1";
 
 export type Region = "hcm" | "hn" | "hp" | "all";
 
-export interface Profile {
+interface Profile {
   name: string;
   region: Region;
   onboarded: boolean;
@@ -28,7 +28,7 @@ export const REGIONS: { id: Region; name: string }[] = [
   { id: "all", name: "Chưa rõ / Toàn quốc" },
 ];
 
-export function emptyProfile(): Profile {
+function emptyProfile(): Profile {
   return {
     name: "",
     region: "all",
@@ -42,7 +42,7 @@ export function emptyProfile(): Profile {
 }
 
 /** Bỏ các trường sai kiểu trong dữ liệu đã lưu (xem cleanProgress) */
-export function cleanProfile(raw: unknown): Profile {
+function cleanProfile(raw: unknown): Profile {
   const base = emptyProfile();
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return base;
   const out: Record<string, unknown> = { ...base, ...raw };

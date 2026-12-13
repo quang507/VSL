@@ -5,7 +5,7 @@ import { saveTextFile } from "./share";
 
 const PREFIX = "vsl-";
 
-export interface Backup {
+interface Backup {
   app: "VSLV";
   v: 1;
   exportedAt: string;
@@ -24,7 +24,7 @@ export async function requestPersistentStorage(): Promise<boolean> {
 }
 
 /** Gom mọi khóa vsl-* thành đối tượng sao lưu. */
-export function buildBackup(): Backup {
+function buildBackup(): Backup {
   const data: Record<string, string> = {};
   try {
     for (let i = 0; i < localStorage.length; i++) {

@@ -24,7 +24,7 @@ export const TONE: Record<Lesson["color"], string> = {
   orange: "t-org",
 };
 
-export const LESSON_ICON: Record<string, LucideIcon> = {
+const LESSON_ICON: Record<string, LucideIcon> = {
   "y-te": Stethoscope,
   "chao-hoi": Hand,
   "cam-xuc": Heart,

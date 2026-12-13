@@ -27,7 +27,6 @@ export default function Translate() {
   const [items, setItems] = useState<Item[]>([]);
   const [editing, setEditing] = useState<number | null>(null);
   const [big, setBig] = useState(false);
-  const [ttsMsg, setTtsMsg] = useState("");
 
   useEffect(() => {
     fetch(PHRASE_MODEL, { method: "HEAD" })
@@ -47,15 +46,6 @@ export default function Translate() {
 
   const canSpeak = useCanSpeak();
   const text = items.map((it) => it.top[it.pick]?.label ?? "").join(" ");
-
-  const speak = () => {
-    if (!text) return;
-    if (typeof window !== "undefined" && !("speechSynthesis" in window)) {
-      setTtsMsg("Trình duyệt không hỗ trợ phát âm.");
-      return;
-    }
-    speakVietnamese(text);
-  };
 
   const statusPill =
     status === "loading" || !modelReady ? (
@@ -152,7 +142,7 @@ export default function Translate() {
 
       <div className="row">
         {canSpeak && (
-          <Btn icon={Volume2} size="md" onClick={speak} disabled={!items.length}>
+          <Btn icon={Volume2} size="md" onClick={() => speakVietnamese(text)} disabled={!items.length}>
             Đọc to
           </Btn>
         )}
@@ -161,7 +151,6 @@ export default function Translate() {
         </Btn>
         <IconBtn icon={Trash2} label="Xoá bản dịch" onClick={() => setItems([])} />
       </div>
-      {ttsMsg && <span className="sm">{ttsMsg}</span>}
 
       {cameraError && <CameraError problem={cameraError} />}
 

@@ -15,6 +15,7 @@ import { loadProfile } from "@/lib/profile";
 import type { Prediction } from "@/lib/classifier";
 import { isCorrect } from "@/lib/verdict";
 import { publicUrl, share } from "@/lib/share";
+import { usePrefetchCamera } from "@/lib/usePrefetchCamera";
 import SignCapture from "@/components/SignCapture";
 import SelfCompare from "@/components/SelfCompare";
 import CameraIntro, { useCameraIntro } from "@/components/CameraIntro";
@@ -37,6 +38,7 @@ function PracticeInner() {
   const [failCount, setFailCount] = useState(0);
   const [step, setStep] = useState<"demo" | "mirror" | "practice">("demo");
   const [newBadge, setNewBadge] = useState<string | null>(null);
+  usePrefetchCamera(step === "demo");
   const [flash, setFlash] = useState<{ kind: "ok" | "no" | null; tick: number }>({ kind: null, tick: 0 });
   const slow = typeof window !== "undefined" ? loadProfile().slowVideo : false;
   const auto = typeof window !== "undefined" ? loadProfile().autoSign : true;

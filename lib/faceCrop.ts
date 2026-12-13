@@ -15,7 +15,7 @@ export const FACE_CROP = {
   INPUT_PX: 256, // kích thước ảnh vẽ ô ra để đưa cho bộ dò (bộ dò tự thu về 128)
 };
 
-export interface FaceBox {
+interface FaceBox {
   /** Tâm và bề ngang khung mặt, đơn vị điểm ảnh của khung camera */
   cx: number;
   cy: number;

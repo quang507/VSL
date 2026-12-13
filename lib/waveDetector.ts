@@ -15,7 +15,7 @@ export const WAVE = {
 };
 
 /** Bàn tay xoè, các ngón hướng lên, ở nửa trên khung hình */
-export function isOpenPalm(h: HandResult): boolean {
+function isOpenPalm(h: HandResult): boolean {
   const p = h.points;
   if (p.length < 21) return false;
   if (p[0].y > 0.75) return false; // cổ tay ở nửa trên khung

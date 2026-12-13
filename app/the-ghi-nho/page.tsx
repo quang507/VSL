@@ -54,7 +54,7 @@ export default function Flashcards() {
       <main className="app app--center" style={{ gap: 18 }}>
         <div className="grow" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="photo" src={asset("/img/celebrate.png")} alt="" style={{ width: 260, borderRadius: 32, border: "6px solid #fff", boxShadow: "var(--shadow-soft)", transform: "rotate(-3deg)" }} />
+        <img className="photo" src={asset("/img/celebrate.webp")} alt="" style={{ width: 260, borderRadius: 32, border: "6px solid #fff", boxShadow: "var(--shadow-soft)", transform: "rotate(-3deg)" }} />
         <Pill bg="var(--grn-soft)" fg="var(--grn-txt)" icon={CheckCircle2}>
           Hoàn thành {deck.length} thẻ
         </Pill>

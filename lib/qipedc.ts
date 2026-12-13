@@ -4,10 +4,10 @@ import { useEffect, useState } from "react";
 import type { Region } from "@/lib/profile";
 import { asset } from "./base";
 
-export type Variants = Partial<Record<"B" | "T" | "N" | "_", string>>; // mã video theo miền
+type Variants = Partial<Record<"B" | "T" | "N" | "_", string>>; // mã video theo miền
 
 /** Một nghĩa của từ; mỗi nghĩa có video riêng (vd. "tác động" danh từ / động từ). */
-export interface QSense {
+interface QSense {
   d: string; // nghĩa
   t: string; // từ loại
   v: Variants;
@@ -20,7 +20,7 @@ export interface QEntry {
   s: QSense[];
 }
 
-export const REGION_ORDER = ["B", "T", "N", "_"] as const;
+const REGION_ORDER = ["B", "T", "N", "_"] as const;
 export function variantsOf(sense: QSense): string[] {
   return REGION_ORDER.filter((r) => sense.v[r]);
 }

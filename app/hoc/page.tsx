@@ -23,6 +23,7 @@ import { SITUATIONS } from "@/lib/situations";
 import { BADGES, earnedBadgeIds } from "@/lib/badges";
 import { useAutoAdvance } from "@/lib/useAutoAdvance";
 import { useLabels } from "@/lib/useLabels";
+import { usePrefetchCamera } from "@/lib/usePrefetchCamera";
 import { isCorrect } from "@/lib/verdict";
 
 const ASKS = 2; // mỗi từ bị hỏi hai lần: đoán nghĩa và chọn video. Đúng cả hai thì ghi là đã học
@@ -71,6 +72,8 @@ function MixedLesson() {
   };
   useEffect(deal, [lesson]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  usePrefetchCamera(!camOn);
+
   const step = steps[at];
   const finish = () => {
     const p = loadProgress();
@@ -94,6 +97,10 @@ function MixedLesson() {
   useEffect(() => {
     shownAt.current = performance.now();
   }, [at, picked, signed]);
+  // Dùng bàn phím: nút vừa chọn bị khóa nên mất chỗ đứng, đưa sang nút Tiếp tục
+  useEffect(() => {
+    if (picked) document.querySelector<HTMLElement>(".foot-stick .btn")?.focus({ preventScroll: true });
+  }, [picked]);
   const tapNext = () => {
     if (performance.now() - shownAt.current > 350) next();
   };
@@ -153,7 +160,7 @@ function MixedLesson() {
       <main className="app app--center" style={{ gap: 18 }}>
         <div className="grow" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={asset("/img/mascot_cheer.png")} alt="" style={{ width: 132, height: 135, objectFit: "contain" }} />
+        <img src={asset("/img/mascot_cheer.webp")} alt="" style={{ width: 132, height: 135, objectFit: "contain" }} />
         <h1 className="d4">{end.learned.length ? `Xong ${end.learned.length} từ!` : "Xong lượt này!"}</h1>
         <span className="h3" style={{ color: "var(--acc)" }}>
           +{end.xp} XP

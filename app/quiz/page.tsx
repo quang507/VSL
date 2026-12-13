@@ -148,7 +148,7 @@ function QuizInner() {
           <IconBtn icon={X} label="Đóng" onClick={() => router.push("/luyen-tap")} />
         </div>
         <div className="grow" />
-        <Sticker src={asset("/img/mascot_peace.png")} size={168} border="var(--grn-bd)" />
+        <Sticker src={asset("/img/mascot_peace.webp")} size={168} border="var(--grn-bd)" />
         <h1 className="h2">Chưa có từ nào đến hạn ôn</h1>
         <p className="bm" style={{ margin: 0 }}>
           Học thêm từ mới, rồi quay lại sau để ôn cho nhớ lâu nhé.

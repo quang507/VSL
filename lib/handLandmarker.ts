@@ -26,7 +26,7 @@ const getVision = () =>
 /** Bộ dò mặt (BlazeFace tầm gần, 230 KB): chỉ cần khung mặt làm mốc cho vị trí tay.
  *  Chạy chế độ IMAGE vì mỗi frame có thể phải dò vài lần (cả khung rồi ô quanh mặt, xem detectFace);
  *  bộ dò này không theo vết giữa các frame nên chế độ VIDEO cũng không cho thêm gì. */
-export async function getFaceDetector(): Promise<FaceDetector> {
+async function getFaceDetector(): Promise<FaceDetector> {
   if (faceDetector) return faceDetector;
   const vision = await getVision();
   const make = (delegate: "GPU" | "CPU") =>
@@ -43,7 +43,7 @@ export async function getFaceDetector(): Promise<FaceDetector> {
   return faceDetector;
 }
 
-export interface FaceSeen {
+interface FaceSeen {
   /** Mặt to nhất trong frame, toạ độ như FaceRef (y đã nhân aspect) */
   face: FaceRef;
   /** Khung lúc này không đáng tin làm mốc: có điểm bàn tay nằm trong khung mặt (nới 15%),
@@ -132,7 +132,7 @@ export function detectFace(fd: FaceDetector, video: HTMLVideoElement, timestampM
   }
 }
 
-export async function getHandLandmarker(): Promise<HandLandmarker> {
+async function getHandLandmarker(): Promise<HandLandmarker> {
   if (landmarker) return landmarker;
   const vision = await getVision();
   const make = (delegate: "GPU" | "CPU") =>
