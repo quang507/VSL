@@ -9,3 +9,8 @@ export function practiceUrl(word: string, lessonId?: string) {
 export function lessonUrl(id: string) {
   return `/lesson?id=${encodeURIComponent(id)}`;
 }
+
+/** Bài học trộn nhiều kiểu (4 từ một lượt) */
+export function learnUrl(lessonId: string) {
+  return `/hoc?id=${encodeURIComponent(lessonId)}`;
+}

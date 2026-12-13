@@ -3,7 +3,7 @@
 import { asset } from "@/lib/base";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { X, ArrowRight, SkipForward, RotateCcw, CheckCircle2, AlertCircle } from "lucide-react";
+import { X, ArrowRight, SkipForward, RotateCcw } from "lucide-react";
 import { MODEL_URL, LABELS_URL, WORD_FEATURES } from "@/lib/constants";
 import SignCapture from "@/components/SignCapture";
 import LoopVideo from "@/components/LoopVideo";
@@ -16,11 +16,11 @@ import { loadProfile } from "@/lib/profile";
 import type { Prediction } from "@/lib/classifier";
 import { isCorrect } from "@/lib/verdict";
 import Flash from "@/components/Flash";
+import { MatchPairs, WordChoices } from "@/components/Exercises";
 import { Bar, Btn, IconBtn, Pill, Ring, Sticker, Segmented } from "@/components/ui";
 import { shuffle } from "@/lib/shuffle";
 
 const QUIZ_LEN = 8;
-const MATCH_ROW = "clamp(96px, 16dvh, 140px)"; // ghép cặp: đủ cao để thấy cả người lẫn bàn tay trong video
 type QuizMode = "choice" | "camera" | "match";
 
 function QuizInner() {
@@ -44,11 +44,7 @@ function QuizInner() {
 
   // State cho game nối cặp (Matching Pairs Mini-game)
   const [matchSet, setMatchSet] = useState<string[]>([]);
-  const matchVideos = useMemo(() => shuffle(matchSet), [matchSet]); // cột video phải khác thứ tự cột chữ
-  const [matchedWords, setMatchedWords] = useState<string[]>([]);
-  const [selectedText, setSelectedText] = useState<string | null>(null);
-  const [selectedVideo, setSelectedVideo] = useState<string | null>(null);
-  const [matchError, setMatchError] = useState(false);
+  const [matched, setMatched] = useState<string[]>([]);
 
   const buildDeck = (ls: string[]) => {
     if (review) return dueWords(loadProgress(), ls);
@@ -144,59 +140,6 @@ function QuizInner() {
       if (pct >= 80) recordCheckpoint(checkpoint);
     }
   }, [finished, checkpoint, score, deck.length]);
-
-  // Xử lý mini-game ghép cặp (Matching Pairs)
-  const handleSelectText = (word: string) => {
-    if (matchedWords.includes(word)) return;
-    if (selectedVideo) {
-      if (selectedVideo === word) {
-        const p = recordAttempt(word, true);
-        const prof = loadProfile();
-        signal(true, { sound: p.soundOn, vibrate: prof.vibrate });
-        fireConfetti();
-        setMatchedWords((prev) => [...prev, word]);
-        setSelectedText(null);
-        setSelectedVideo(null);
-      } else {
-        const prof = loadProfile();
-        signal(false, { sound: loadProgress().soundOn, vibrate: prof.vibrate });
-        setMatchError(true);
-        setTimeout(() => {
-          setSelectedText(null);
-          setSelectedVideo(null);
-          setMatchError(false);
-        }, 500);
-      }
-    } else {
-      setSelectedText(word);
-    }
-  };
-
-  const handleSelectVideo = (word: string) => {
-    if (matchedWords.includes(word)) return;
-    if (selectedText) {
-      if (selectedText === word) {
-        const p = recordAttempt(word, true);
-        const prof = loadProfile();
-        signal(true, { sound: p.soundOn, vibrate: prof.vibrate });
-        fireConfetti();
-        setMatchedWords((prev) => [...prev, word]);
-        setSelectedText(null);
-        setSelectedVideo(null);
-      } else {
-        const prof = loadProfile();
-        signal(false, { sound: loadProgress().soundOn, vibrate: prof.vibrate });
-        setMatchError(true);
-        setTimeout(() => {
-          setSelectedText(null);
-          setSelectedVideo(null);
-          setMatchError(false);
-        }, 500);
-      }
-    } else {
-      setSelectedVideo(word);
-    }
-  };
 
   if (review && labels.length > 0 && deck.length === 0)
     return (
@@ -312,113 +255,23 @@ function QuizInner() {
             <h1 className="h3" style={{ margin: 0 }}>Ghép từ với video</h1>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 12 }}>
-            {/* Cột trái: Từ vựng */}
-            <div className="col" style={{ gap: 10 }}>
-              <span className="eyebrow" style={{ textAlign: "center" }}>Từ</span>
-              {matchSet.map((w) => {
-                const isMatched = matchedWords.includes(w);
-                const isSelected = selectedText === w;
-                return (
-                  <button
-                    key={`txt-${w}`}
-                    type="button"
-                    onClick={() => handleSelectText(w)}
-                    disabled={isMatched}
-                    className="card"
-                    style={{
-                      height: MATCH_ROW,
-                      padding: "12px 14px",
-                      textAlign: "center",
-                      justifyContent: "center",
-                      alignItems: "center",
-                      border: isMatched
-                        ? "2px solid var(--pos)"
-                        : isSelected
-                        ? matchError
-                          ? "2px solid var(--neg)"
-                          : "2px solid var(--brand)"
-                        : "1.5px solid var(--line)",
-                      background: isMatched
-                        ? "var(--grn-soft)"
-                        : isSelected
-                        ? matchError
-                          ? "var(--pnk-soft)"
-                          : "var(--brand-soft)"
-                        : "var(--surface)",
-                      color: isMatched ? "var(--grn-txt)" : isSelected ? "var(--brand)" : "var(--txt)",
-                      fontWeight: 700,
-                      opacity: isMatched ? 0.6 : 1,
-                      transition: "all 0.2s ease",
-                      boxShadow: "var(--shadow-tile)",
-                    }}
-                    aria-label={`Từ ${w} ${isMatched ? "đã ghép" : isSelected ? "đang chọn" : ""}`}
-                  >
-                    {isMatched ? `✓ ${w}` : w}
-                  </button>
-                );
-              })}
-            </div>
+          <MatchPairs
+            key={matchSet.join()}
+            words={matchSet}
+            done={matched}
+            onMatch={(w) => {
+              recordAttempt(w, true);
+              setMatched((m) => [...m, w]);
+            }}
+          />
 
-            {/* Cột phải: Video cử chỉ */}
-            <div className="col" style={{ gap: 10 }}>
-              <span className="eyebrow" style={{ textAlign: "center" }}>Video</span>
-              {matchVideos.map((w, n) => {
-                const isMatched = matchedWords.includes(w);
-                const isSelected = selectedVideo === w;
-                return (
-                  <button
-                    key={`vid-${w}`}
-                    type="button"
-                    onClick={() => handleSelectVideo(w)}
-                    disabled={isMatched}
-                    style={{
-                      height: MATCH_ROW,
-                      padding: 4,
-                      borderRadius: 16,
-                      border: isMatched
-                        ? "2px solid var(--pos)"
-                        : isSelected
-                        ? matchError
-                          ? "2px solid var(--neg)"
-                          : "2px solid var(--brand)"
-                        : "1.5px solid var(--line)",
-                      background: isMatched ? "var(--grn-soft)" : isSelected ? "var(--brand-soft)" : "#111",
-                      overflow: "hidden",
-                      position: "relative",
-                      cursor: isMatched ? "default" : "pointer",
-                      opacity: isMatched ? 0.6 : 1,
-                      boxShadow: "var(--shadow-tile)",
-                      transition: "all 0.2s ease",
-                    }}
-                    aria-label={`Video ${n + 1} ${isMatched ? "đã ghép" : isSelected ? "đang chọn" : ""}`}
-                  >
-                    {isMatched ? (
-                      <span style={{ color: "var(--grn-txt)", fontWeight: 700, fontSize: 13, display: "flex", alignItems: "center", justifyContent: "center", height: "100%" }}>✓ Đã khớp</span>
-                    ) : (
-                      <LoopVideo
-                        word={w}
-                        label={`Video ${n + 1}`}
-                        allowScrubber={false}
-                        allowSpeedToggle={false}
-                        style={{ height: "100%", aspectRatio: "1 / 1", margin: "0 auto", pointerEvents: "none" }}
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {matchedWords.length === matchSet.length && matchSet.length > 0 && (
+          {matched.length === matchSet.length && matchSet.length > 0 && (
             <div className="card" style={{ background: "var(--grn-soft)", borderColor: "var(--grn)", padding: "16px 20px", alignItems: "center", textAlign: "center", gap: 12 }}>
               <span className="h3" style={{ color: "var(--grn-txt)", margin: 0 }}>Ghép đúng hết!</span>
               <Btn
                 onClick={() => {
                   setMatchSet(shuffle(labels).slice(0, 4));
-                  setMatchedWords([]);
-                  setSelectedText(null);
-                  setSelectedVideo(null);
+                  setMatched([]);
                 }}
                 icon={RotateCcw}
               >
@@ -447,56 +300,7 @@ function QuizInner() {
             />
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-            {choices.map((c) => {
-              const isSelected = selectedChoice === c;
-              const isTarget = c === target;
-              let bg = "var(--surface)";
-              let color = "var(--txt)";
-              let border = "1.5px solid var(--line)";
-              if (graded) {
-                if (isTarget) {
-                  bg = "var(--grn-soft)";
-                  color = "var(--grn-txt)";
-                  border = "2px solid var(--grn)";
-                } else if (isSelected) {
-                  bg = "var(--red-soft)";
-                  color = "var(--red-txt)";
-                  border = "2px solid var(--red)";
-                }
-              }
-              return (
-                <button
-                  key={c}
-                  type="button"
-                  disabled={graded}
-                  onClick={() => onPickChoice(c)}
-                  style={{
-                    background: bg,
-                    color: color,
-                    border: border,
-                    borderRadius: 16,
-                    padding: "16px 12px",
-                    fontSize: 16,
-                    fontWeight: 700,
-                    minHeight: 56,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 8,
-                    cursor: graded ? "default" : "pointer",
-                    boxShadow: "var(--shadow-tile)",
-                    transition: "all 0.15s ease",
-                  }}
-                  aria-pressed={isSelected}
-                >
-                  {graded && isTarget && <CheckCircle2 size={18} color="var(--grn-txt)" aria-hidden />}
-                  {graded && isSelected && !isTarget && <AlertCircle size={18} color="var(--red-txt)" aria-hidden />}
-                  {c}
-                </button>
-              );
-            })}
-          </div>
+          <WordChoices choices={choices} answer={target} picked={selectedChoice} done={graded} onPick={onPickChoice} />
 
           {graded && (
             <div className="card card--row" style={{ padding: "14px 16px", background: correct ? "var(--grn-soft)" : "var(--red-soft)", borderColor: correct ? "var(--grn)" : "var(--red)" }}>

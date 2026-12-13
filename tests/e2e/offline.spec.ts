@@ -13,7 +13,7 @@ test("K10 · mở một lần, học một từ, rồi mất mạng vẫn dùng 
   const kept = () => page.evaluate(async () => (await (await caches.open("vslv-v2")).keys()).filter((r) => r.url.includes("Ch%C3%A0o.mp4")).length);
   await expect.poll(kept, { timeout: 15_000 }).toBe(1);
   await context.setOffline(true);
-  for (const [u, t] of [["/", "Lộ trình học"], ["/practice/?word=Ch%C3%A0o&lesson=chao-hoi", "Tự quay để so"], ["/ho-so/", "Thành tích"], ["/cai-dat/", "Sao lưu dữ liệu"]]) {
+  for (const [u, t] of [["/", "Lộ trình học"], ["/practice/?word=Ch%C3%A0o&lesson=chao-hoi", "Tự quay để so"], ["/hoc/?id=chao-hoi", "Từ mới"], ["/ho-so/", "Thành tích"], ["/cai-dat/", "Sao lưu dữ liệu"]]) {
     await page.goto(B + u);
     await expect(page.getByText(t).first()).toBeVisible();
   }

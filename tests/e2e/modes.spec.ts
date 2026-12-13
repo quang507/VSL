@@ -135,3 +135,101 @@ test("M6 · video từ điển tải xong mà đứng hình thì tự chạy ti�
   });
   await expect.poll(() => page.evaluate(() => (window as unknown as { nudge?: number }).nudge)).toBe(0.5);
 });
+
+// M7 · Bài học trộn: xem, đoán, chọn video, tình huống, ghép cặp, camera
+const wordOf = (src: string) => decodeURIComponent(src).match(/samples\/(.+)\.mp4/)![1].normalize("NFC");
+async function playRound(page: Page, wrongFirst = false) {
+  const kinds: string[] = [];
+  let wrong = wrongFirst;
+  for (let i = 0; i < 40; i++) {
+    const go = page.getByRole("button", { name: "Tiếp tục" });
+    const kind = (await page.locator("main > section").getAttribute("aria-label"))!;
+    kinds.push(kind);
+    if (kind === "Làm trước camera") return kinds;
+    if (kind === "Đoán nghĩa") {
+      const w = wordOf((await page.locator("section video").getAttribute("src"))!);
+      const opts = await page.locator("section button[aria-pressed]").allTextContents();
+      await page.getByRole("button", { name: wrong ? opts.find((o) => o !== w)! : w, exact: true }).click();
+      await expect(page.getByRole("status")).toHaveText(wrong ? `Đáp án: ${w}` : "Đúng rồi!");
+      wrong = false;
+    } else if (kind === "Chọn video" || kind === "Tình huống") {
+      const h = (await page.getByRole("heading", { level: 1 }).textContent())!;
+      const w = kind === "Chọn video" ? h.match(/“(.+)”/)![1] : SITUATIONS.find((s) => h.startsWith(s.text))!.answer;
+      const ws = await page.locator("section button video").evaluateAll((v) => v.map((x) => (x as HTMLVideoElement).src));
+      await page.locator("section button").nth(ws.map(wordOf).indexOf(w)).click();
+      await expect(page.getByRole("status")).toHaveText("Đúng rồi!");
+    } else if (kind === "Ghép cặp") {
+      for (const w of (await page.getByRole("button", { name: /^Từ / }).allTextContents()).map((t) => t.trim())) {
+        await page.getByRole("button", { name: new RegExp(`^Từ ${w}`) }).click();
+        const ws = await page.locator("button video").evaluateAll((v) => v.map((x) => (x as HTMLVideoElement).src));
+        await page.locator("button:has(video)").nth(ws.map(wordOf).indexOf(w)).click();
+      }
+    }
+    await expect(go).toBeInViewport();
+    await page.waitForTimeout(400); // nút bỏ qua cú bấm quá sớm (bấm đúp)
+    await go.click();
+  }
+  throw new Error("lượt học không kết thúc");
+}
+
+test("M7 · bài học trộn: học hết 8 từ trong hai lượt, câu sai được hỏi lại", async ({ page, browserName }) => {
+  test.skip(browserName === "webkit", "WebKit bản Windows không giải mã MP4 nên không biết video nào là từ nào");
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await seedUser(page, { progress: false });
+  await page.goto("/lesson/?id=chao-hoi");
+  await page.getByRole("link", { name: "Bắt đầu bài học" }).click();
+  await expect(page).toHaveURL(/hoc/);
+  const kinds = await playRound(page, true);
+  for (const k of ["Từ mới", "Đoán nghĩa", "Chọn video", "Tình huống", "Ghép cặp"]) expect(kinds).toContain(k);
+  expect(kinds.filter((k) => k === "Đoán nghĩa"), "4 câu + 1 câu hỏi lại").toHaveLength(5);
+  await page.getByRole("button", { name: "Để sau" }).click();
+  await expect(page.getByRole("heading", { name: "Xong 4 từ!" })).toBeVisible();
+  await expect(page.getByText("+40 XP")).toBeVisible();
+  const p = await page.evaluate(() => JSON.parse(localStorage.getItem("vsl-progress-v1")!));
+  expect(Object.keys(p.words).sort()).toEqual(["Chào", "Cảm ơn", "Xin lỗi", "Xin phép"].sort());
+  expect(Object.values(p.words as Record<string, { attempts: number }>).filter((s) => s.attempts === 2), "từ làm sai có ghi lần sai").toHaveLength(1);
+
+  await page.getByRole("button", { name: "Học tiếp" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mời vào");
+  await playRound(page);
+  await page.getByRole("button", { name: "Để sau" }).click();
+  await expect(page.getByRole("link", { name: "Thi vượt chặng" })).toBeVisible();
+  await page.getByRole("link", { name: "Về bài học" }).click();
+  await expect(page.getByText("8/8")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("M8 · bài học trộn: bấm đúp không làm trôi từ mới hay kết quả", async ({ page, browserName }) => {
+  test.skip(browserName === "webkit", "WebKit bản Windows không giải mã MP4");
+  await page.setViewportSize({ width: 740, height: 360 }); // màn thấp: nút Tiếp tục hiện đè lên đúng chỗ vừa bấm
+  await seedUser(page, { progress: false });
+  await page.goto("/hoc/?id=chao-hoi");
+  const h1 = page.getByRole("heading", { level: 1 });
+  const go = page.getByRole("button", { name: "Tiếp tục" });
+  await expect(h1).toHaveText("Chào");
+  await page.waitForTimeout(400);
+  await go.dblclick();
+  await expect(h1).toHaveText("Cảm ơn");
+  await page.waitForTimeout(400);
+  await go.click();
+  await page.locator("section button[aria-pressed]").last().dblclick();
+  await expect(page.getByRole("status")).toBeVisible();
+  await expect(h1).toHaveText("Đây là từ nào?");
+});
+
+test("M9 · bài học trộn: video không tải được thì cho đi tiếp, không trừ điểm", async ({ page }) => {
+  await seedUser(page, { progress: false });
+  await page.route("**/samples/*.mp4", (r) => r.abort());
+  await page.goto("/hoc/?id=chao-hoi");
+  for (let i = 0; i < 20 && !(await page.getByRole("button", { name: "Để sau" }).count()); i++) {
+    const go = page.getByRole("button", { name: "Tiếp tục" });
+    await expect(go).toBeVisible();
+    await page.waitForTimeout(400);
+    await go.click();
+  }
+  await page.getByRole("button", { name: "Để sau" }).click();
+  await expect(page.getByRole("heading", { name: "Xong lượt này!" })).toBeVisible();
+  const words = await page.evaluate(() => JSON.parse(localStorage.getItem("vsl-progress-v1") || '{"words":{}}').words);
+  expect(words).toEqual({});
+});

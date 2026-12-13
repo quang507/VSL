@@ -371,6 +371,12 @@ input { font: inherit; }
   box-shadow: var(--shadow-soft); overflow: hidden;
 }
 
+/* Chân trang bài học trộn: nút Tiếp tục luôn nằm trong màn hình */
+.foot-stick {
+  position: sticky; bottom: 0; z-index: 6; margin-top: auto; display: flex; flex-direction: column; gap: 10px;
+  padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--canvas) 14px);
+}
+
 /* ---------- Camera ---------- */
 .cam-wrap { display: flex; flex-direction: column; gap: 10px; scroll-margin-top: calc(env(safe-area-inset-top) + 12px); }
 /* Điện thoại cầm dọc cho khung 9:16: để rộng hết cỡ thì cao hơn cả màn hình và đẩy kết quả chấm ra ngoài.

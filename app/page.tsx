@@ -140,7 +140,7 @@ export default function Home() {
             </Btn>
           </div>
           <div className="continue-media">
-            <LoopVideo word={nextWord} allowScrubber={false} allowSpeedToggle={false} style={{ width: "100%", height: "100%", borderRadius: 0 }} />
+            <LoopVideo decor word={nextWord} allowScrubber={false} allowSpeedToggle={false} style={{ width: "100%", height: "100%", borderRadius: 0 }} />
           </div>
         </section>
       )}

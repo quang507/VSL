@@ -356,7 +356,7 @@ export default function Dictionary() {
                 <span className="t-sub">{topicOf[wordOfDay]}</span>
               </span>
               <span className="wod-media">
-                <LoopVideo word={wordOfDay} allowScrubber={false} allowSpeedToggle={false} style={{ width: "100%", height: "100%", borderRadius: 0 }} />
+                <LoopVideo decor word={wordOfDay} allowScrubber={false} allowSpeedToggle={false} style={{ width: "100%", height: "100%", borderRadius: 0 }} />
               </span>
             </Link>
           )}

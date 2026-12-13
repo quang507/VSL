@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, CheckCircle2, Eye, RotateCcw, X, XCircle } from "lucide-react";
+import { ArrowRight, Eye, RotateCcw, X } from "lucide-react";
 import { Bar, Btn, IconBtn, Pill, Ring } from "@/components/ui";
-import LoopVideo from "@/components/LoopVideo";
+import { VideoChoices } from "@/components/Exercises";
 import { SITUATIONS, type Situation } from "@/lib/situations";
 import { shuffle } from "@/lib/shuffle";
 import { isLearned, loadProgress, recordAttempt } from "@/lib/progress";
@@ -108,33 +108,7 @@ export default function SituationsPage() {
         </h1>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12, maxWidth: 560, width: "100%", margin: "0 auto" }}>
-        {choices.map((w, n) => {
-          const right = w === cur.answer;
-          const show = picked !== null;
-          const border = show && right ? "var(--grn)" : show && w === picked ? "var(--red)" : "var(--line)";
-          return (
-            <button
-              key={w}
-              type="button"
-              onClick={() => pick(w)}
-              disabled={show}
-              aria-label={show || hint ? w : `Ký hiệu ${n + 1}`}
-              className="card"
-              style={{ padding: 6, gap: 6, border: `3px solid ${border}`, alignItems: "stretch", opacity: show && !right && w !== picked ? 0.55 : 1 }}
-            >
-              <LoopVideo word={w} label={show || hint ? w : `Video ${n + 1}`} allowScrubber={false} allowSpeedToggle={false} style={{ width: "100%", aspectRatio: "1 / 1", borderRadius: 14, pointerEvents: "none" }} />
-              {(show || hint) && (
-                <span className="row bb" style={{ gap: 6, justifyContent: "center", minHeight: 24, color: "var(--txt)" }}>
-                  {show && right && <CheckCircle2 size={18} color="var(--grn-txt)" aria-hidden />}
-                  {show && w === picked && !right && <XCircle size={18} color="var(--neg)" aria-hidden />}
-                  {w}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
+      {cur && <VideoChoices choices={choices} answer={cur.answer} picked={picked} showNames={hint} onPick={pick} />}
 
       {picked ? (
         <>

@@ -44,6 +44,7 @@ export const ALL_PAGES = [
   "/tu-dien/luyen/?w=nh%C3%A2n%20vi%C3%AAn",
   "/practice/?word=Ch%C3%A0o&lesson=chao-hoi",
   "/lesson/?id=chao-hoi",
+  "/hoc/?id=chao-hoi",
   "/cau/",
   "/cau/luyen/?i=13",
   "/dich/",

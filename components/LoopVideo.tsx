@@ -8,7 +8,7 @@ import { keepOffline } from "@/lib/keepOffline";
 
 /**
  * Video ký hiệu thật, tắt tiếng, lặp lại. Chỉ chạy khi đang nằm trong màn hình
- * (đỡ tốn pin khi có nhiều video), và đứng yên ở khung đầu nếu người dùng tắt chuyển động.
+ * (đỡ tốn pin khi có nhiều video), và video trang trí (`decor`) đứng yên nếu người dùng tắt chuyển động.
  */
 export default function LoopVideo({
   word,
@@ -18,6 +18,8 @@ export default function LoopVideo({
   slow = false,
   allowSpeedToggle = false,
   allowScrubber = true,
+  decor = false,
+  onBroken,
 }: {
   word: string;
   className?: string;
@@ -26,6 +28,10 @@ export default function LoopVideo({
   slow?: boolean;
   allowSpeedToggle?: boolean;
   allowScrubber?: boolean;
+  /** Video trang trí: đứng yên khi máy tắt hiệu ứng chuyển động. Video để học thì vẫn phải chạy. */
+  decor?: boolean;
+  /** Video không tải được: nơi gọi cho người học đi tiếp thay vì bắt đoán mò */
+  onBroken?: () => void;
 }) {
   const { profile } = useProfile();
   const ref = useRef<HTMLVideoElement>(null);
@@ -52,7 +58,7 @@ export default function LoopVideo({
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
-    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const still = decor && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     if (still) return;
     const io = new IntersectionObserver(
       ([e]) => {
@@ -66,7 +72,7 @@ export default function LoopVideo({
     );
     io.observe(v);
     return () => io.disconnect();
-  }, [word, scrubbing, isPaused]);
+  }, [word, scrubbing, isPaused, decor]);
 
   const toggleSpeed = (e: React.MouseEvent) => {
     if (!allowSpeedToggle) return;
@@ -145,7 +151,10 @@ export default function LoopVideo({
                 toggleSpeed({ stopPropagation: () => {} } as React.MouseEvent);
               }
             }}
-            onError={() => setBroken(true)}
+            onError={() => {
+              setBroken(true);
+              onBroken?.();
+            }}
             aria-label={label ?? `Video mẫu ký hiệu “${word}”`}
           />
 

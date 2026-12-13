@@ -8,7 +8,7 @@ import { Bar, Btn, TopBar } from "@/components/ui";
 import { buildLessons } from "@/lib/lessons";
 import { useLabels } from "@/lib/useLabels";
 import { useProgress } from "@/lib/useProgress";
-import { practiceUrl } from "@/lib/nav";
+import { learnUrl, practiceUrl } from "@/lib/nav";
 import { isLearned, countLearned } from "@/lib/progress";
 import { TONE, lessonIcon } from "@/lib/theme";
 
@@ -37,7 +37,6 @@ function LessonInner() {
     );
 
   const done = countLearned(progress, lesson.words);
-  const firstTodo = lesson.words.find((w) => !isLearned(progress, w)) ?? lesson.words[0];
   const Icon = lessonIcon(lesson.id);
 
   return (
@@ -61,8 +60,8 @@ function LessonInner() {
         </div>
       </section>
 
-      <Btn href={practiceUrl(firstTodo, lesson.id)} icon={PlayCircle}>
-        {done === 0 ? "Bắt đầu bài học" : done === lesson.words.length ? "Ôn lại cả bài" : "Học tiếp"}
+      <Btn href={learnUrl(lesson.id)} icon={PlayCircle}>
+        {done === 0 ? "Bắt đầu bài học" : done === lesson.words.length ? "Ôn lại" : "Học tiếp"}
       </Btn>
 
       <div className="card card--list">
