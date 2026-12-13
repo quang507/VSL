@@ -194,7 +194,10 @@ function PracticeInner() {
 
       {step === "demo" ? (
         <>
-          <SampleMedia word={target} slow={slow} />
+          {/* Màn laptop thấp: thu video để nút bên dưới vẫn nằm trong màn hình */}
+          <div style={{ width: "min(100%, max(260px, 46dvh))", margin: "0 auto" }}>
+            <SampleMedia word={target} slow={slow} />
+          </div>
           {/* Xếp dọc: hai nút cạnh nhau bị xuống dòng chữ trên điện thoại 390px */}
           <div className="col" style={{ gap: 10 }}>
             <Btn icon={Camera} onClick={() => setStep("practice")}>

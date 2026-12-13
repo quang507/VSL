@@ -70,28 +70,15 @@ export default function SampleMedia({ word, slow = false, aspect = "1 / 1", cont
         </>
       )}
       {ok && controls && (
-        <div style={{ position: "absolute", top: 12, left: 12, right: 12, display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", zIndex: 2 }}>
-          <div className="row" style={{ gap: 8 }}>
-            <button
-              type="button"
-              className="pill"
-              onClick={() => setRate(rate === 1 ? 0.5 : 1)}
-              style={{ background: rate === 0.5 ? "var(--btn)" : "rgba(0,0,0,.6)", color: "#fff", border: "none", minHeight: 48, padding: "0 12px", fontWeight: 700 }}
-              aria-label="Đổi tốc độ video"
-            >
-              🐢 {rate === 1 ? "Tốc độ 1x" : "Chậm 0.5x"}
-            </button>
-            <button
-              type="button"
-              className="pill"
-              onClick={() => setFlipped(!flipped)}
-              style={{ background: flipped ? "var(--btn)" : "rgba(0,0,0,.6)", color: "#fff", border: "none", minHeight: 48, padding: "0 12px", fontWeight: 600 }}
-              aria-label="Lật video cho người thuận tay trái"
-              title="Lật video để dễ học theo nếu bạn thuận tay trái"
-            >
-              <FlipHorizontal size={16} aria-hidden /> {flipped ? "Đã lật tay trái" : "Tay trái"}
-            </button>
-          </div>
+        <div className="media-tools">
+          <button type="button" onClick={() => setRate(rate === 1 ? 0.5 : 1)} aria-pressed={rate === 0.5} aria-label="Đổi tốc độ video">
+            <span>🐢 {rate === 1 ? "1x" : "0.5x"}</span>
+          </button>
+          <button type="button" onClick={() => setFlipped(!flipped)} aria-pressed={flipped} aria-label="Lật video cho người thuận tay trái" title="Lật video cho người thuận tay trái">
+            <span>
+              <FlipHorizontal size={14} aria-hidden /> Tay trái
+            </span>
+          </button>
         </div>
       )}
     </div>

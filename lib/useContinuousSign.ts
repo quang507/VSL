@@ -83,7 +83,7 @@ export function useContinuousSign(modelUrl: string, labelsUrl: string, onResult:
 
     const classify = async (core: Float32Array[]) => {
       busy = true;
-      const seen = { bothHands: bothHandsRatio(core), tooClose: lastHint === "torso" };
+      const seen = { bothHands: bothHandsRatio(core), tooClose: lastHint === "torso" || lastHint === "tilt" };
       // Móc gỡ lỗi cho scripts/eval-auto-capture.mjs: xem app đưa gì vào model
       const dbg = (window as unknown as { __vslSegments?: number[][][] }).__vslSegments;
       if (dbg) dbg.push(core.map((f) => Array.from(f)));

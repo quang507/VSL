@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type RefObject, type ReactNode } from "react";
-import { Hand, ScanFace, CameraOff, MoveHorizontal, ZoomOut, ZoomIn, RotateCcw } from "lucide-react";
+import { Hand, ScanFace, CameraOff, MoveDown, MoveHorizontal, ZoomOut, ZoomIn, RotateCcw } from "lucide-react";
 import type { Phase } from "@/lib/useSignPractice";
 import type { Hint } from "@/lib/hint";
 import { Pill } from "./ui";
@@ -72,7 +72,7 @@ export default function CameraStage({
       <canvas ref={canvasRef} />
       <div className={`cam-frame cam-frame--${hint}`} aria-hidden />
       <div className="cam-chip" aria-live="polite">
-        <HintChip hint={hint} hands={handsVisible} twoHands={twoHands} />
+        <HintChip hint={hint} hands={handsVisible} twoHands={twoHands} tall={!!ratio && ratio[1] > ratio[0]} />
       </div>
       {phase === "recording" && (
         <div className="cam-rec">
@@ -124,11 +124,12 @@ const HINTS: Record<Hint, { text: string; icon: typeof Hand; bg: string; fg: str
   close: { text: "Lùi ra sau một chút", icon: ZoomOut, bg: "var(--yel)", fg: "var(--yel-txt)" },
   far: { text: "Tiến lại gần hơn", icon: ZoomIn, bg: "var(--yel)", fg: "var(--yel-txt)" },
   torso: { text: "Lùi ra: cần thấy từ đầu tới bụng", icon: ZoomOut, bg: "var(--yel)", fg: "var(--yel-txt)" },
+  tilt: { text: "Gập màn hình xuống một chút", icon: MoveDown, bg: "var(--yel)", fg: "var(--yel-txt)" },
   noface: { text: "Để cả mặt vào khung", icon: ScanFace, bg: "var(--yel)", fg: "var(--yel-txt)" },
   ok: { text: "Tốt rồi", icon: Hand, bg: "var(--grn-soft)", fg: "var(--grn-txt)" },
 };
 
-function HintChip({ hint, hands, twoHands }: { hint: Hint; hands: number; twoHands: boolean }) {
+function HintChip({ hint, hands, twoHands, tall }: { hint: Hint; hands: number; twoHands: boolean; tall: boolean }) {
   if (hint === "ok" && twoHands && hands < 2)
     return (
       <Pill bg="var(--yel)" fg="var(--yel-txt)" icon={Hand}>
@@ -138,7 +139,7 @@ function HintChip({ hint, hands, twoHands }: { hint: Hint; hands: number; twoHan
   const h = HINTS[hint];
   return (
     <Pill bg={h.bg} fg={h.fg} icon={h.icon}>
-      {hint === "ok" ? `${h.text} · thấy ${hands} bàn tay` : h.text}
+      {hint === "ok" ? `${h.text} · thấy ${hands} bàn tay` : hint === "tilt" && tall ? "Chúc điện thoại xuống một chút" : h.text}
     </Pill>
   );
 }

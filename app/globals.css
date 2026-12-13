@@ -384,7 +384,7 @@ input { font: inherit; }
 }
 .cam-frame { transition: border-color 200ms ease, box-shadow 200ms ease; }
 .cam-frame--ok { border: 4px solid var(--grn); box-shadow: inset 0 0 0 4px rgba(63, 171, 83, .25); }
-.cam-frame--edge, .cam-frame--close, .cam-frame--far, .cam-frame--torso { border: 4px dashed var(--yel); }
+.cam-frame--edge, .cam-frame--close, .cam-frame--far, .cam-frame--torso, .cam-frame--tilt { border: 4px dashed var(--yel); }
 .cam-chip { position: absolute; z-index: 4; top: 14px; left: 14px; right: 14px; }
 .cam-rec { position: absolute; z-index: 4; bottom: 14px; left: 14px; }
 .cam-count {
@@ -434,6 +434,11 @@ input { font: inherit; }
 /* Media mẫu */
 .media { width: 100%; aspect-ratio: 4 / 5; border-radius: 20px; overflow: hidden; background: var(--sunk); position: relative; }
 .media img, .media video { width: 100%; height: 100%; object-fit: cover; }
+/* Nút trên video mẫu nằm hai góc trên, chừa giữa khung cho mặt người làm mẫu. Vùng bấm 48px, phần thấy được nhỏ hơn. */
+.media-tools { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; z-index: 2; pointer-events: none; }
+.media-tools button { pointer-events: auto; border: none; background: none; min-width: 48px; min-height: 48px; padding: 8px; }
+.media-tools span { display: flex; align-items: center; gap: 4px; height: 32px; padding: 0 10px; border-radius: 999px; background: rgba(0, 0, 0, .6); color: #fff; font-size: 12px; font-weight: 700; }
+.media-tools button[aria-pressed="true"] span { background: var(--btn); }
 
 /* Lưới chữ cái / từ */
 .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 0 20px 4px; }

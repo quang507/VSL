@@ -116,6 +116,7 @@ const MISS_TEXT: Record<Exclude<Miss, "" | "unclear">, string> = {
 };
 
 function idleText(miss: Miss, hint: Hint, hasTarget: boolean) {
+  if (hint === "tilt") return "Cho thấy cả bụng rồi làm theo mẫu";
   if (hint === "torso") return miss ? MISS_TEXT.close : "Lùi ra xa rồi làm theo mẫu";
   if (miss === "onehand") return MISS_TEXT.onehand;
   if (miss === "unclear") return hasTarget ? "Chưa nhận ra, làm lại nhé" : "Chưa rõ, làm chậm hơn nhé";
@@ -168,6 +169,14 @@ function AutoCapture({ modelUrl, labelsUrl, features = "hands", onResult, onMiss
 
   useEffect(() => setPaused(!!locked || cooling), [locked, cooling, setPaused]);
   useEffect(() => () => clearTimeout(timer.current), []);
+  // Tay nằm ngoài khung thì app không bắt được lượt nào, nên cũng không có lượt trượt để đếm: đứng mãi không được
+  // thì vẫn tính là chưa được, để màn ngoài hiện lối ra (tự quay để so, tự xác nhận, bỏ qua)
+  const waiting = !!target && !locked && modelReady && !cameraError;
+  useEffect(() => {
+    if (!waiting) return;
+    const t = setInterval(() => missCb.current?.(), 8000);
+    return () => clearInterval(t);
+  }, [waiting, target]);
   useEffect(() => setMiss(""), [target]); // lý do trượt của từ trước không dính sang từ sau
 
   const phase = status === "loading" ? "loading" : status === "watching" && !locked ? "recording" : "ready";

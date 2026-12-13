@@ -50,9 +50,18 @@ test("chưa dò được mặt thì không nhắc lùi", () => {
 });
 
 test("computeHint: ngồi quá sát được nhắc TRƯỚC mọi thứ khác, kể cả khi chưa thấy tay", () => {
-  const near = { cx: 0.5, cy: 0.31, w: 0.2 };
+  const near = { cx: 0.5, cy: 0.25, w: 0.2 }; // đỉnh đầu sát mép trên
   expect(computeHint([], near, WIDE)).toBe("torso");
   expect(computeHint([hand(0.5, 0.3)], near, WIDE)).toBe("torso");
+});
+
+test("computeHint: đầu ở giữa khung, trên đầu trống nhiều thì nhắc gập màn hình, chưa vội bắt lùi", () => {
+  const desk = { cx: 0.5, cy: 0.32, w: 0.165 }; // ảnh người dùng gửi 13/12/2026, từ "Chào"
+  expect(computeHint([], desk, WIDE)).toBe("tilt");
+  expect(computeHint([], { ...desk, cy: 0.24 }, WIDE)).toBe("torso"); // gập hết cỡ mà vẫn thiếu bụng: giờ mới lùi
+  // sát ranh giới: đang nhắc gập thì giữ câu đó thêm một đoạn, không nhảy qua nhảy lại
+  expect(computeHint([], { cx: 0.5, cy: 0.235, w: 0.165 }, WIDE)).toBe("torso");
+  expect(computeHint([], { cx: 0.5, cy: 0.235, w: 0.165 }, WIDE, "tilt")).toBe("tilt");
 });
 
 test("computeHint: không có mặt (model câu giao tiếp) thì giữ luật cũ theo bàn tay", () => {

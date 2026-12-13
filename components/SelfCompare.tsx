@@ -148,12 +148,12 @@ export default function SelfCompare({ sample, onGoPractice, onSelfPass }: {
 
       {cameraError && <CameraError problem={cameraError} note="Bạn vẫn xem được video mẫu." />}
 
-      <div className="row" style={{ gap: 10 }}>
+      <div className="row" style={{ gap: 10, justifyContent: "center" }}>
         {!recordedUrl && !cameraError && (
           <button
             type="button"
-            className="btn btn--tertiary"
-            style={{ flex: 1, minHeight: 48, fontWeight: 700, color: recording ? "var(--red-txt)" : undefined }}
+            className="btn btn--tertiary btn--md"
+            style={{ flex: "1 1 0", maxWidth: 260, color: recording ? "var(--red-txt)" : undefined }}
             onClick={startSelfRecord}
             disabled={recording || phase === "loading"}
           >
@@ -161,12 +161,12 @@ export default function SelfCompare({ sample, onGoPractice, onSelfPass }: {
           </button>
         )}
         {recordedUrl && onSelfPass && (
-          <Btn level="positive" icon={CheckCircle2} onClick={onSelfPass} style={{ flex: 1 }}>
+          <Btn level="positive" size="md" icon={CheckCircle2} onClick={onSelfPass} style={{ flex: "1 1 0", maxWidth: 260 }}>
             Giống mẫu rồi
           </Btn>
         )}
         {!recordedUrl && !cameraError && onGoPractice && (
-          <Btn icon={Camera} onClick={onGoPractice} style={{ flex: 1 }}>
+          <Btn size="md" icon={Camera} onClick={onGoPractice} style={{ flex: "1 1 0", maxWidth: 260 }}>
             Chấm điểm
           </Btn>
         )}

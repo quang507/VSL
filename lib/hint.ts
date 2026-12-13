@@ -2,8 +2,9 @@
 import type { HandResult } from "./landmarks";
 import type { FaceRef } from "./faceTracker";
 
-/** torso = ngồi quá sát / camera chĩa quá cao: bụng (nơi tay đặt và nhiều ký hiệu diễn ra) nằm ngoài khung */
-export type Hint = "none" | "edge" | "close" | "far" | "ok" | "noface" | "torso";
+/** Bụng (nơi tay đặt và nhiều ký hiệu diễn ra) nằm ngoài đáy khung. tilt = trên đầu còn trống nhiều, chỉ cần chúc
+ *  camera xuống · torso = trên đầu hết chỗ rồi, phải lùi ra */
+export type Hint = "none" | "edge" | "close" | "far" | "ok" | "noface" | "torso" | "tilt";
 
 // Cổ tay lúc nghỉ nằm dưới TÂM mặt bao nhiêu lần bề ngang mặt. Dữ liệu train (3.808 video, training/visign_diagnose.py):
 // trung vị 2,29 ở khung đầu và 2,69 ở khung cuối. Model học với cả vùng này trong khung; đo 10/12/2026 bằng video
@@ -19,10 +20,17 @@ export function needsStepBack(face: FaceRef | null | undefined, aspect: number, 
   return belly > aspect - (wasAsking ? STEP_BACK_SLACK : 0);
 }
 
+// Trên đỉnh đầu (cao hơn tâm mặt một bề ngang mặt) còn trống quá chừng này chiều cao khung thì chúc máy xuống là
+// thấy thêm được người. Đo 13/12/2026, 24 video mẫu dựng theo góc webcam của người dùng ngồi bàn (đầu giữa khung): để nguyên
+// nhận đúng 3 từ, chỉ lùi 25% được 9, chỉ chúc máy được 16, cả hai được 20. Nên nhắc chúc máy TRƯỚC.
+const HEADROOM = 0.14;
+const HEADROOM_SLACK = 0.04; // đang nhắc chúc máy thì chúc dư một chút mới đổi câu nhắc
+
 /** face/aspect chỉ truyền khi model cần mặt (model từ đơn); `prev` = lần nhắc trước, để giữ ổn định ở ranh giới */
 export function computeHint(hands: HandResult[], face?: FaceRef | null, aspect = 1, prev: Hint = "none"): Hint {
   // Trước hết: khung có đủ chỗ cho động tác không. Ngồi sát thì "đưa tay vào khung" cũng vô ích.
-  if (needsStepBack(face, aspect, prev === "torso")) return "torso";
+  if (face && needsStepBack(face, aspect, prev === "torso" || prev === "tilt"))
+    return (face.cy - face.w) / aspect > HEADROOM - (prev === "tilt" ? HEADROOM_SLACK : 0) ? "tilt" : "torso";
   if (!hands.length) return "none";
   let size = 0;
   let edge = false;

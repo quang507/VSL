@@ -555,3 +555,16 @@ test("Loa chỉ đọc khi máy có giọng Việt, không đọc tiếng Việt
   await loa.click();
   expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken)).toEqual(["vi_VN:Chào"]);
 });
+
+test("Laptop màn thấp: xem mẫu vẫn thấy nút làm trước camera, nút trên video không che mặt", async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 740 });
+  await seedUser(page);
+  await page.goto("/practice/?word=M%E1%BB%9Di%20v%C3%A0o&lesson=chao-hoi");
+  await expect(page.getByRole("button", { name: "Làm trước camera" })).toBeInViewport({ ratio: 1 });
+  const v = (await page.locator(".media").boundingBox())!;
+  for (const name of ["Đổi tốc độ video", "Lật video cho người thuận tay trái"]) {
+    const b = (await page.getByRole("button", { name }).boundingBox())!;
+    const gap = Math.min(Math.abs(b.x + b.width - (v.x + v.width / 2)), Math.abs(b.x - (v.x + v.width / 2)));
+    expect(gap, `${name} cách giữa video (chỗ mặt người làm mẫu)`).toBeGreaterThan(v.width * 0.18);
+  }
+});
